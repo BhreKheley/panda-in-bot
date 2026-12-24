@@ -61,7 +61,7 @@ export {
 
 export {
     getTicketData,
-    getOpenTicketCountForUser,
+    getOpenTicketsForUser,
     saveTicketData,
     deleteTicketData,
     getTicketCounter,

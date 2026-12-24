@@ -1,32 +1,13 @@
-// ticketPermissions.js
-
-import { PermissionFlagsBits } from 'discord.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
+import { isTeamMember } from '../../services/teamRoles.js';
 import { getTicketData } from '../database.js';
 
+/** Founder dan Admin mengelola tiket. Pembuatnya hanya bisa menutup. */
 export async function getTicketPermissionContext({ client, interaction }) {
-  const guildId = interaction.guildId;
-  const channelId = interaction.channelId;
-
   const [config, ticketData] = await Promise.all([
-    getGuildConfig(client, guildId),
-    getTicketData(guildId, channelId)
+    getGuildConfig(client, interaction.guildId),
+    getTicketData(interaction.guildId, interaction.channelId),
   ]);
-
-  const hasManageChannels = interaction.member.permissions.has(PermissionFlagsBits.ManageChannels);
-  const staffRoleId = config.ticketStaffRoleId || null;
-  const hasTicketStaffRole = Boolean(staffRoleId && interaction.member.roles?.cache?.has(staffRoleId));
-  const isTicketCreator = Boolean(
-    ticketData?.userId && String(ticketData.userId) === String(interaction.user.id),
-  );
-
-  return {
-    config,
-    ticketData,
-    hasManageChannels,
-    hasTicketStaffRole,
-    isTicketCreator,
-    canManageTicket: hasManageChannels || hasTicketStaffRole,
-    canCloseTicket: hasManageChannels || hasTicketStaffRole || isTicketCreator,
-  };
+  const canManageTicket = isTeamMember(interaction.member, config);
+  return { config, ticketData, canManageTicket, canCloseTicket: canManageTicket || ticketData?.userId === interaction.user.id };
 }

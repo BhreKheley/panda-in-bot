@@ -1,14 +1,14 @@
 import {
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   MessageFlags,
   PermissionFlagsBits,
   StringSelectMenuBuilder,
   TextInputStyle,
   UserSelectMenuBuilder,
 } from 'discord.js';
-import { buildPandaEmbed } from '../ui/panda.js';
+import { buildPandaPanel, pandaButtons } from '../ui/panda.js';
+import { panelCard } from '../ui/publicPanels.js';
+import { renderCustomRoleCard } from '../utils/imageGenerator.js';
 import {
   applyRoleColors,
   deleteUserBoosterRole,
@@ -23,68 +23,26 @@ import { logger } from '../utils/logger.js';
 
 export const CUSTOM_ROLE_PREFIX = 'crole:';
 
-/**
- * Builds the official Custom & Circle Role panel (Screenshot 2).
- */
-export function buildCustomRolePanel() {
-  const embed = buildPandaEmbed({
+/** Panel publik custom role untuk Server Booster. */
+export async function buildCustomRolePanel() {
+  return buildPandaPanel({
     title: 'Custom role',
-    description:
-      'Buat dan kelola custom role sendiri.\n\n' +
-      '**Fitur yang tersedia:**\n' +
-      '• ➕ **Create Role:** Buat custom role\n' +
-      '• 🎁 **Gift Role:** Berikan custom role ke anggota lain\n' +
-      '• 👥 **Manage Gift Role:** Kelola member penerima role\n' +
-      '• ✏️ **Manage Role Name:** Kelola nama custom role\n' +
-      '• 🎨 **Manage Role Color:** Solid atau gradien\n' +
-      '• 🖼️ **Manage Role Icon:** Kelola icon custom role\n' +
-      '• 🗑️ **Delete Role:** Hapus custom role\n\n' +
-      '*Custom Role hanya tersedia untuk Server Booster.*',
-    tone: 'accent',
+    description: 'Server Booster bisa membuat role sendiri, lalu mengatur nama, warna, dan ikonnya. Role itu juga bisa diberikan ke anggota lain.',
+    card: await panelCard('custom-role', renderCustomRoleCard),
+    rows: [
+      ...pandaButtons([
+        { id: 'crole:create', label: 'Buat role', style: 'success' },
+        { id: 'crole:gift', label: 'Hadiahkan role', style: 'primary' },
+        { id: 'crole:managegift', label: 'Kelola penerima', style: 'primary' },
+        { id: 'crole:delete', label: 'Hapus role', style: 'danger' },
+      ]),
+      ...pandaButtons([
+        { id: 'crole:name', label: 'Ubah nama', style: 'primary' },
+        { id: 'crole:color', label: 'Ubah warna', style: 'primary' },
+        { id: 'crole:icon', label: 'Ubah ikon', style: 'primary' },
+      ]),
+    ],
   });
-
-  const row1 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('crole:create')
-      .setLabel('Create Role')
-      .setStyle(ButtonStyle.Success)
-      .setEmoji('➕'),
-    new ButtonBuilder()
-      .setCustomId('crole:gift')
-      .setLabel('Gift Role')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('🎁'),
-    new ButtonBuilder()
-      .setCustomId('crole:managegift')
-      .setLabel('Manage Gift Role')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('👥'),
-    new ButtonBuilder()
-      .setCustomId('crole:delete')
-      .setLabel('Delete Role')
-      .setStyle(ButtonStyle.Danger)
-      .setEmoji('🗑️')
-  );
-
-  const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('crole:name')
-      .setLabel('Manage Role Name')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('✏️'),
-    new ButtonBuilder()
-      .setCustomId('crole:color')
-      .setLabel('Manage Role Color')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('🎨'),
-    new ButtonBuilder()
-      .setCustomId('crole:icon')
-      .setLabel('Manage Role Icon')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('🖼️')
-  );
-
-  return { embeds: [embed], components: [row1, row2] };
 }
 
 /**
@@ -154,7 +112,7 @@ export async function handleCustomRoleButton(interaction, client, action) {
   // Verification that role exists for subsequent actions
   if (!userRoleData?.roleId) {
     return interaction.reply({
-      content: '⚠️ Kamu belum memiliki custom role. Klik **Create Role** terlebih dahulu!',
+      content: 'Belum ada custom role. Buat dulu lewat tombol **Buat role**.',
       flags: MessageFlags.Ephemeral,
     });
   }
@@ -189,7 +147,7 @@ export async function handleCustomRoleButton(interaction, client, action) {
     const recipients = Array.isArray(userRoleData.giftedTo) ? userRoleData.giftedTo : [];
     if (recipients.length === 0) {
       return interaction.reply({
-        content: `ℹ️ Kamu belum memberikan role ${role.toString()} ke member lain. Gunakan **Gift Role** untuk membagikannya.`,
+        content: `Role ${role.toString()} belum dibagikan ke anggota lain. Gunakan **Hadiahkan role** untuk membagikannya.`,
         flags: MessageFlags.Ephemeral,
       });
     }

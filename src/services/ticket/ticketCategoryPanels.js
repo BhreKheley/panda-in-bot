@@ -1,93 +1,67 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
-import { buildPandaEmbed } from '../../ui/panda.js';
+import { buildPandaPanel, pandaButtons } from '../../ui/panda.js';
+import { panelCard } from '../../ui/publicPanels.js';
+import { renderTicketGuideCard } from '../../utils/imageGenerator.js';
+import { createError, ErrorTypes } from '../../utils/errorHandler.js';
+import { getTeamRoleIds } from '../teamRoles.js';
 
-export const TICKET_CATEGORIES = {
+/** Tiga jenis tiket. `key` tersimpan di data tiket dan di customId tombol. */
+export const TICKET_CATEGORIES = Object.freeze({
   bantuan: {
     key: 'bantuan',
     name: 'Bantuan',
-    channelPrefix: 'help',
-    title: 'Tiket Bantuan',
-    description:
-      'Butuh bantuan?\n\n' +
-      'Gunakan ticket ini untuk mendapatkan bantuan dari tim staf.\n\n' +
-      '**Contoh:**\n' +
-      '• Pertanyaan tentang server dan materi belajar\n' +
-      '• Bantuan menggunakan fitur bot & server\n' +
-      '• Technical Issue\n' +
-      '• Request bantuan lainnya\n\n' +
-      'Klik tombol di bawah untuk membuat ticket.',
-    buttonLabel: 'Buat Ticket Bantuan',
-    buttonEmoji: '💬',
-    buttonStyle: ButtonStyle.Primary,
-    tone: 'panel',
+    channelPrefix: 'bantuan',
+    description: 'Tiket ini untuk pertanyaan dan kendala di server.',
+    examples: ['Pertanyaan tentang server dan channel belajar', 'Kendala saat memakai bot', 'Role atau akses yang belum sesuai'],
+    prompt: 'Pertanyaan atau kendala',
+    style: 'primary',
+    tone: 'accent',
   },
   report: {
     key: 'report',
-    name: 'Report',
-    channelPrefix: 'report',
-    title: 'Tiket Laporan',
-    description:
-      'Ingin melaporkan sesuatu?\n\n' +
-      'Gunakan ticket ini untuk melaporkan masalah yang terjadi di server.\n\n' +
-      '**Contoh:**\n' +
-      '• Report Member\n' +
-      '• Report Spam / Scam\n' +
-      '• Report pelanggaran server\n' +
-      '• Appeal Punishment\n' +
-      '• Request Unmute / Unban\n\n' +
-      'Mohon sertakan bukti dan informasi yang jelas jika tersedia.\n\n' +
-      'Klik tombol di bawah untuk membuat ticket.',
-    buttonLabel: 'Buat Ticket Report',
-    buttonEmoji: '🚨',
-    buttonStyle: ButtonStyle.Danger,
-    tone: 'danger',
+    name: 'Laporan',
+    channelPrefix: 'laporan',
+    description: 'Tiket ini untuk melaporkan pelanggaran di server. Sertakan bukti kalau ada.',
+    examples: ['Spam atau penipuan', 'Perundungan atau pelecehan', 'Banding atas peringatan, timeout, atau ban'],
+    prompt: 'Kejadian dan orang yang dilaporkan',
+    style: 'danger',
+    tone: 'error',
   },
   suggestion: {
     key: 'suggestion',
-    name: 'Suggestion',
+    name: 'Saran',
     channelPrefix: 'saran',
-    title: 'Tiket Saran',
-    description:
-      'Punya ide untuk server ini?\n\n' +
-      'Gunakan ticket ini untuk memberikan saran atau masukan mengenai server.\n\n' +
-      '**Contoh:**\n' +
-      '• Suggestion fitur\n' +
-      '• Suggestion channel\n' +
-      '• Suggestion event\n' +
-      '• Suggestion sistem server\n' +
-      '• Ide pengembangan komunitas\n\n' +
-      'Jelaskan idenya dengan rinci agar lebih mudah dipertimbangkan.\n\n' +
-      'Klik tombol di bawah untuk membuat ticket.',
-    buttonLabel: 'Buat Ticket Suggestion',
-    buttonEmoji: '💡',
-    buttonStyle: ButtonStyle.Primary,
+    description: 'Tiket ini untuk ide dan masukan tentang server.',
+    examples: ['Ide fitur bot', 'Ide channel baru', 'Ide acara'],
+    prompt: 'Isi saran',
+    style: 'primary',
     tone: 'accent',
   },
-};
+});
 
-/**
- * Builds the per-category ticket panel matching Screenshots 3, 4, 5.
- */
-export function buildCategoryTicketPanel(categoryKey) {
-  const cat = TICKET_CATEGORIES[categoryKey] || TICKET_CATEGORIES.bantuan;
+export const ticketCategory = (key) => (Object.hasOwn(TICKET_CATEGORIES, key ?? '') ? TICKET_CATEGORIES[key] : TICKET_CATEGORIES.bantuan);
 
-  const embed = buildPandaEmbed({
-    title: cat.title,
-    description: cat.description,
+export async function buildCategoryTicketPanel(categoryKey) {
+  const cat = ticketCategory(categoryKey);
+  return buildPandaPanel({
+    title: `Tiket ${cat.name.toLowerCase()}`,
+    description: `${cat.description}\n\n${cat.examples.map((line) => `• ${line}`).join('\n')}`,
+    note: 'Isi tiket hanya terlihat oleh pembuatnya, Founder, dan Admin. Satu orang bisa membuka satu tiket per jenis.',
     tone: cat.tone,
+    card: await panelCard(`tiket-${cat.key}`, () => renderTicketGuideCard({ category: cat.key })),
+    rows: pandaButtons([{ id: `ticket_create_cat:${cat.key}`, label: `Buka tiket ${cat.name.toLowerCase()}`, style: cat.style }]),
   });
+}
 
-  const button = new ButtonBuilder()
-    .setCustomId(`ticket_create_cat:${cat.key}`)
-    .setLabel(cat.buttonLabel)
-    .setStyle(cat.buttonStyle)
-    .setEmoji(cat.buttonEmoji);
+/** Hal yang belum diatur, atau null kalau tiket sudah siap dipakai. */
+export function ticketSetupProblem(guild, config) {
+  if (!getTeamRoleIds(guild, config).length) return 'Role Founder dan Admin belum diatur. Atur lewat `/pengaturan`, menu Tim inti.';
+  if (!config.ticketLogsChannelId) return 'Channel ticket-logs belum diatur. Atur lewat `/pengaturan`, menu Tiket.';
+  return null;
+}
 
-  const row = new ActionRowBuilder().addComponents(button);
-
-  return { embeds: [embed], components: [row] };
+/** Pasang panel tiket. Dipakai /pengaturan dan /kelola tiket deploy. */
+export async function deployTicketPanel(guild, config, channel, categoryKey) {
+  const problem = ticketSetupProblem(guild, config);
+  if (problem) throw createError('Ticket setup incomplete', ErrorTypes.CONFIGURATION, problem);
+  await channel.send(await buildCategoryTicketPanel(categoryKey));
 }

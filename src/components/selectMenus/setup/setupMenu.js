@@ -7,6 +7,8 @@ import { renderBirthdaySubPanel } from '../../../ui/panels/birthdaySubPanel.js';
 import { renderBoosterSubPanel } from '../../../ui/panels/boosterSubPanel.js';
 import { renderMusicSubPanel } from '../../../ui/panels/musicSubPanel.js';
 import { renderModerationSubPanel } from '../../../ui/panels/moderationSubPanel.js';
+import { renderTeamSubPanel } from '../../../ui/panels/teamSubPanel.js';
+import { renderTrapSubPanel } from '../../../ui/panels/trapSubPanel.js';
 import { renderCircleSubPanel } from '../../../ui/panels/circleSubPanel.js';
 import { renderRulesGuideSubPanel } from '../../../ui/panels/rulesGuideSubPanel.js';
 import { renderLevelingSubPanel } from '../../../ui/panels/levelingSubPanel.js';
@@ -28,9 +30,13 @@ import { handleJtcConfigAction } from '../../../services/jtcConfigActions.js';
 import { handleServerStatsConfigAction } from '../../../services/serverStatsConfigActions.js';
 import { setTrackedBotIds } from '../../../services/musicTrackerService.js';
 import { handleGuideSelect } from '../../../services/guideConfigActions.js';
+import { handleTeamSelect } from '../../../services/teamConfigActions.js';
+import { handleTrapConfigAction } from '../../../services/trapConfigActions.js';
+import { handleModerationSelect } from '../../../services/moderationConfigActions.js';
 import { denyIfNoSetupAccess } from '../../../utils/setupGuard.js';
 
 const PANELS = {
+  team: renderTeamSubPanel,
   modules: renderModulesSubPanel,
   welcome: renderWelcomeSubPanel,
   verification: renderVerificationSubPanel,
@@ -45,6 +51,7 @@ const PANELS = {
   music: renderMusicSubPanel,
   circle: renderCircleSubPanel,
   moderation: renderModerationSubPanel,
+  trap: renderTrapSubPanel,
 };
 
 async function render(client, guild, value) {
@@ -60,6 +67,9 @@ async function render(client, guild, value) {
 
 async function execute(interaction, client, [kind, ...rest] = []) {
   if (await denyIfNoSetupAccess(interaction)) return;
+  if (kind === 'team') return handleTeamSelect(interaction, client, rest);
+  if (kind === 'trap') return handleTrapConfigAction(interaction, client, rest);
+  if (kind === 'moderation') return handleModerationSelect(interaction, client, rest);
   if (kind === 'welcome') return handleWelcomeSelect(interaction, client, rest);
   if (kind === 'verif') return handleVerificationConfigAction(interaction, client);
   if (kind === 'ticket') return handleTicketConfigAction(interaction, client);

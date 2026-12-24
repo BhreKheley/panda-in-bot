@@ -4,9 +4,11 @@ import { renderWelcomeCard, renderBoostCard } from '../src/utils/imageGenerator.
 import { safeModal, safeTextInputRow, MODAL_LIMITS } from '../src/utils/modalHelper.js';
 import { buildCustomRolePanel, isBoosterOrAdmin } from '../src/services/customRoleService.js';
 import { buildCategoryTicketPanel, TICKET_CATEGORIES } from '../src/services/ticket/ticketCategoryPanels.js';
-import { buildStaffListEmbed } from '../src/commands/Community/staff.js';
 import { resolveBoostChannel } from '../src/services/boostHallService.js';
 import { PermissionFlagsBits } from 'discord.js';
+
+/** Tombol di dalam panel Components V2. */
+const panelButtons = (panel) => panel.components[0].toJSON().components.filter((c) => c.type === 1).flatMap((row) => row.components);
 
 test('imageGenerator menghasilkan buffer PNG valid untuk Welcome & Boost card', async () => {
   const welcomeBuffer = await renderWelcomeCard({
@@ -52,12 +54,8 @@ test('modalHelper memotong label <= 45 karakter dan placeholder <= 100 karakter'
   assert.ok(modal.data.title.length <= MODAL_LIMITS.TITLE_MAX);
 });
 
-test('customRoleService: buildCustomRolePanel membuat panel 7 tombol interaktif', () => {
-  const panel = buildCustomRolePanel();
-  assert.equal(panel.embeds.length, 1);
-  assert.equal(panel.components.length, 2);
-
-  const allButtonIds = panel.components.flatMap((r) => r.components.map((c) => c.data.custom_id));
+test('customRoleService: buildCustomRolePanel membuat panel 7 tombol interaktif', async () => {
+  const allButtonIds = panelButtons(await buildCustomRolePanel()).map((b) => b.custom_id);
   assert.deepEqual(allButtonIds, [
     'crole:create',
     'crole:gift',
@@ -73,14 +71,12 @@ test('customRoleService: buildCustomRolePanel membuat panel 7 tombol interaktif'
   assert.equal(isBoosterOrAdmin({ premiumSince: null, permissions: { has: (p) => p === PermissionFlagsBits.Administrator } }), true);
 });
 
-test('ticketCategoryPanels: membuat panel mandiri untuk bantuan, report, dan suggestion', () => {
+test('ticketCategoryPanels: membuat panel mandiri untuk bantuan, report, dan suggestion', async () => {
   for (const key of ['bantuan', 'report', 'suggestion']) {
-    const panel = buildCategoryTicketPanel(key);
-    assert.equal(panel.embeds.length, 1);
-    assert.equal(panel.components.length, 1);
-    const btn = panel.components[0].components[0];
-    assert.equal(btn.data.custom_id, `ticket_create_cat:${key}`);
-    assert.match(btn.data.label, new RegExp(TICKET_CATEGORIES[key].name, 'i'));
+    const buttons = panelButtons(await buildCategoryTicketPanel(key));
+    assert.equal(buttons.length, 1);
+    assert.equal(buttons[0].custom_id, `ticket_create_cat:${key}`);
+    assert.match(buttons[0].label, new RegExp(TICKET_CATEGORIES[key].name, 'i'));
   }
 });
 

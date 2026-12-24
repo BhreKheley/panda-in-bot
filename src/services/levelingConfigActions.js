@@ -1,9 +1,7 @@
-import { AttachmentBuilder } from 'discord.js';
 import { getGuildConfig, setGuildConfig } from './config/guildConfig.js';
 import { renderLevelingSubPanel } from '../ui/panels/levelingSubPanel.js';
-import { renderLevelGuideCard } from '../utils/imageGenerator.js';
+import { buildLevelGuidePanel } from '../ui/publicPanels.js';
 import { logger } from '../utils/logger.js';
-import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
 
 export async function handleLevelingConfigAction(interaction, client) {
   const customId = interaction.customId;
@@ -42,23 +40,7 @@ export async function handleLevelingConfigAction(interaction, client) {
         ? '🔔 Notifikasi pesan naik level telah **diaktifkan**.'
         : '🔕 Notifikasi pesan naik level dibuat **senyap**.';
     } else if (customId === 'setup:leveling:send_card') {
-      const cardBuffer = await renderLevelGuideCard();
-      const files = [new AttachmentBuilder(cardBuffer, { name: 'level-guide.png' })];
-
-      const guideEmbed = pandaEmbed()
-        .setColor(PANDA_COLORS.accent)
-        .setTitle('Level dan XP')
-        .setDescription(
-          'Setiap pesan di channel diskusi memberi XP. XP menentukan level dan posisi di papan peringkat.\n\n' +
-          '• **Level:** Gunakan `/level rank` untuk melihat kartu profil XP.\n' +
-          '• **Papan Peringkat:** Gunakan `/level top` untuk melihat sepuluh anggota paling aktif.'
-        )
-        .setImage('attachment://level-guide.png');
-
-      await interaction.channel.send({
-        embeds: [guideEmbed],
-        files,
-      });
+      await interaction.channel.send(await buildLevelGuidePanel());
 
       notice = `Panduan level sudah dikirim ke channel ini.`;
     }

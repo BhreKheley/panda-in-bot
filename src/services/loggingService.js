@@ -201,6 +201,7 @@ export async function logEvent({
   eventType,
   data = {},
   attachments = [],
+  components = [],
   content = null,
   channelId: overrideChannelId = null,
 }) {
@@ -216,11 +217,14 @@ export async function logEvent({
     const config = await getGuildConfig(client, guildId);
     const ignore = getIgnoreList(config);
 
-    if (data?.userId && ignore.users?.includes(data.userId)) {
-      return null;
-    }
-    if (data?.channelId && ignore.channels?.includes(data.channelId)) {
-      return null;
+    // Daftar abaikan tidak berlaku untuk tindakan moderasi: semuanya harus tercatat.
+    if (!eventType?.startsWith('moderation.')) {
+      if (data?.userId && ignore.users?.includes(data.userId)) {
+        return null;
+      }
+      if (data?.channelId && ignore.channels?.includes(data.channelId)) {
+        return null;
+      }
     }
 
     if (!isEventEnabled(config, eventType)) {
@@ -254,6 +258,9 @@ export async function logEvent({
     }
     if (attachments.length > 0) {
       messageOptions.files = attachments;
+    }
+    if (components.length > 0) {
+      messageOptions.components = components;
     }
 
     const sent = await channel.send(messageOptions);

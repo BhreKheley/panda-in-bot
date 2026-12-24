@@ -13,7 +13,7 @@ Bot hanya punya 14 slash command. Fitur yang mirip dikelompokkan dalam satu comm
 | `/pengaturan` | Administrator | Dashboard semua pengaturan fitur |
 | `/kelola` | Pengurus | Pengaturan per fitur lewat ketikan: `tiket`, `verifikasi`, `level`, `logging`, `reaksi`, `statistik`, `voice`, `sticky`, `command`, `menfess`, `giveaway`, `ultah`, `lapor`, `circle`, `staff`, `customrole`, `boosthall` |
 | `/mod` | Moderator | `timeout`, `untimeout`, `kick`, `ban`, `unban`, `warn`, `warnings`, `purge`, `cases`, `lock`, `menfess` (telusuri pengirim) |
-| `/tiket` | Staff tiket | `claim`, `close`, `priority` |
+| `/tiket` | Founder dan Admin | `claim`, `close`, `priority` |
 | `/umumkan` | Pengurus | `buat`: editor pengumuman berdesain |
 | `/panda` | Semua | `bantuan`, `status`, `info`, `lapor`, `daftar`, `staff`, `sambutan`, `panduan`, `hapus-data` |
 | `/verify` | Semua | Verifikasi akun dengan satu tombol |

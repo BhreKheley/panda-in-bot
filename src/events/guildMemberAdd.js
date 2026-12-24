@@ -36,17 +36,7 @@ export default {
             if (permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages])) {
                 let cardFile = null;
                 try {
-                    let inviterTag = 'Direct / Discovery';
-                    if (inviterId) {
-                        const inviterUser = await member.client.users.fetch(inviterId).catch(() => null);
-                        if (inviterUser) inviterTag = `@${inviterUser.username}`;
-                    }
-                    const cardBuffer = await renderWelcomeCard({
-                        member,
-                        guild,
-                        inviterTag,
-                        memberCount: guild.memberCount,
-                    });
+                    const cardBuffer = await renderWelcomeCard({ member, memberCount: guild.memberCount });
                     if (cardBuffer) {
                         cardFile = new AttachmentBuilder(cardBuffer, { name: 'welcome-card.png' });
                     }

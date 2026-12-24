@@ -77,13 +77,13 @@ function inspectPngIhdr(buffer, expectedWidth, expectedHeight) {
 
 test('Adversarial M3 Suite 1: PNG Buffer Integrity & IHDR Validation Across All 7 Cards', async (t) => {
   const cardSpecs = [
-    { name: 'renderWelcomeGuideCard', fn: () => renderWelcomeGuideCard(), width: 800, height: 360 },
-    { name: 'renderHelpGuideCard', fn: () => renderHelpGuideCard(), width: 800, height: 320 },
-    { name: 'renderRankCard', fn: () => renderRankCard(), width: 800, height: 260 },
-    { name: 'renderLevelGuideCard', fn: () => renderLevelGuideCard(), width: 800, height: 300 },
-    { name: 'renderConfessionGuideCard', fn: () => renderConfessionGuideCard(), width: 800, height: 320 },
-    { name: 'renderRulesGuideCard', fn: () => renderRulesGuideCard(), width: 800, height: 340 },
-    { name: 'renderVoiceGuideCard', fn: () => renderVoiceGuideCard(), width: 800, height: 280 },
+    { name: 'renderWelcomeGuideCard', fn: () => renderWelcomeGuideCard(), width: 1200, height: 400 },
+    { name: 'renderHelpGuideCard', fn: () => renderHelpGuideCard(), width: 1200, height: 400 },
+    { name: 'renderRankCard', fn: () => renderRankCard(), width: 1200, height: 480 },
+    { name: 'renderLevelGuideCard', fn: () => renderLevelGuideCard(), width: 1200, height: 400 },
+    { name: 'renderConfessionGuideCard', fn: () => renderConfessionGuideCard(), width: 1200, height: 400 },
+    { name: 'renderRulesGuideCard', fn: () => renderRulesGuideCard(), width: 1200, height: 400 },
+    { name: 'renderVoiceGuideCard', fn: () => renderVoiceGuideCard(), width: 1200, height: 400 },
   ];
 
   for (const spec of cardSpecs) {
@@ -107,14 +107,14 @@ test('Adversarial M3 Suite 1: PNG Buffer Integrity & IHDR Validation Across All 
       member: { user: { username: 'maba_test' } },
       guild: { name: 'Panda.in' },
     });
-    const welcomeInfo = inspectPngIhdr(welcome, 800, 340);
+    const welcomeInfo = inspectPngIhdr(welcome, 1200, 480);
     assert.ok(welcomeInfo.length > 30000);
 
     const boost = await renderBoostCard({
       member: { user: { username: 'booster_test' } },
       guild: { name: 'Panda.in' },
     });
-    const boostInfo = inspectPngIhdr(boost, 800, 340);
+    const boostInfo = inspectPngIhdr(boost, 1200, 480);
     assert.ok(boostInfo.length > 30000);
   });
 });
@@ -178,7 +178,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
       xp: 400,
       xpNeeded: 1000,
     });
-    inspectPngIhdr(buffer, 800, 260);
+    inspectPngIhdr(buffer, 1200, 480);
     assert.ok(buffer.length > 30000);
   });
 
@@ -191,7 +191,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
         },
       },
     });
-    inspectPngIhdr(buffer, 800, 260);
+    inspectPngIhdr(buffer, 1200, 480);
     assert.ok(buffer.length > 30000);
   });
 
@@ -204,7 +204,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
         },
       },
     });
-    inspectPngIhdr(buffer, 800, 260);
+    inspectPngIhdr(buffer, 1200, 480);
     assert.ok(buffer.length > 30000);
   });
 
@@ -217,7 +217,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
         },
       },
     });
-    inspectPngIhdr(buffer, 800, 260);
+    inspectPngIhdr(buffer, 1200, 480);
     assert.ok(buffer.length > 30000);
   });
 
@@ -230,7 +230,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
         },
       },
     });
-    inspectPngIhdr(buffer, 800, 260);
+    inspectPngIhdr(buffer, 1200, 480);
     assert.ok(buffer.length > 30000);
   });
 
@@ -254,7 +254,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
           },
         },
       });
-      inspectPngIhdr(buffer, 800, 260);
+      inspectPngIhdr(buffer, 1200, 480);
       assert.ok(buffer.length > 30000);
     }
   });
@@ -276,7 +276,7 @@ test('Adversarial M3 Suite 2: Avatar Offline Fallback Robustness under CDN Failu
 
     for (const payload of payloads) {
       const buffer = await renderRankCard(payload);
-      inspectPngIhdr(buffer, 800, 260);
+      inspectPngIhdr(buffer, 1200, 480);
       assert.ok(buffer.length > 30000);
     }
   });
@@ -420,7 +420,7 @@ test('Adversarial M3 Suite 4: Adversarial Typography, Ellipsis & Boundary Inputs
   await t.test('renderWelcomeGuideCard with 0, 1, or extreme number of steps', async () => {
     // 0 steps
     const emptySteps = await renderWelcomeGuideCard({ guideSteps: [] });
-    inspectPngIhdr(emptySteps, 800, 360);
+    inspectPngIhdr(emptySteps, 1200, 400);
 
     // Extreme text lengths in steps
     const extremeSteps = await renderWelcomeGuideCard({
@@ -438,7 +438,7 @@ test('Adversarial M3 Suite 4: Adversarial Typography, Ellipsis & Boundary Inputs
         },
       ],
     });
-    inspectPngIhdr(extremeSteps, 800, 360);
+    inspectPngIhdr(extremeSteps, 1200, 400);
   });
 
   await t.test('renderVoiceGuideCard with extreme channel names and owner names', async () => {
@@ -446,15 +446,15 @@ test('Adversarial M3 Suite 4: Adversarial Typography, Ellipsis & Boundary Inputs
       channelName: 'Super Extremely Long Voice Channel Name That Exceeds Normal Length Bounds By A Lot'.repeat(2),
       ownerName: 'Super Extremely Long Owner Name With Special Unicode: 🚀 🎧 🔥 💻'.repeat(2),
     });
-    inspectPngIhdr(extremeVoice, 800, 280);
+    inspectPngIhdr(extremeVoice, 1200, 400);
   });
 
   await t.test('renderRulesGuideCard with undefined, null, or extreme guildName', async () => {
     const bufNull = await renderRulesGuideCard({ guildName: null });
-    inspectPngIhdr(bufNull, 800, 340);
+    inspectPngIhdr(bufNull, 1200, 400);
 
     const bufLong = await renderRulesGuideCard({ guildName: 'Universitas Indonesia Fakultas Ilmu Komputer '.repeat(5) });
-    inspectPngIhdr(bufLong, 800, 340);
+    inspectPngIhdr(bufLong, 1200, 400);
   });
 
   await t.test('renderRankCard with extreme XP, level, rank, and division numbers', async () => {
@@ -471,6 +471,6 @@ test('Adversarial M3 Suite 4: Adversarial Typography, Ellipsis & Boundary Inputs
       totalXp: 99999999999,
       rankPosition: 999999,
     });
-    inspectPngIhdr(extremeRank, 800, 260);
+    inspectPngIhdr(extremeRank, 1200, 480);
   });
 });

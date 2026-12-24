@@ -127,7 +127,7 @@ export function accessView({ disabledCommands, disabledCategories, notice }) {
 }
 
 export const OTHER_DASHBOARDS = [
-  ['🎫 Tiket Bantuan', '/kelola tiket dashboard'],
+  ['🎫 Tiket', '/kelola tiket deploy'],
   ['📝 Audit Logging', '/kelola logging dashboard'],
   ['✅ Verifikasi Anggota', '/kelola verifikasi dashboard'],
   ['📊 Leveling & XP', '/kelola level dashboard'],
@@ -147,9 +147,9 @@ export function otherView({ notice } = {}) {
   });
 
   const row1 = pandaButtons([
-    { id: 'setup:act:deploy_ticket_cat_bantuan', label: 'Tiket Bantuan', emoji: '💬', style: 'primary' },
-    { id: 'setup:act:deploy_ticket_cat_report', label: 'Tiket Report', emoji: '🚨', style: 'danger' },
-    { id: 'setup:act:deploy_ticket_cat_suggestion', label: 'Tiket Suggestion', emoji: '💡', style: 'primary' },
+    { id: 'setup:act:deploy_ticket_cat_bantuan', label: 'Tiket bantuan', emoji: '💬', style: 'primary' },
+    { id: 'setup:act:deploy_ticket_cat_report', label: 'Tiket laporan', emoji: '🚨', style: 'danger' },
+    { id: 'setup:act:deploy_ticket_cat_suggestion', label: 'Tiket saran', emoji: '💡', style: 'primary' },
   ]);
 
   const row2 = pandaButtons([

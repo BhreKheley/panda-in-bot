@@ -1,187 +1,413 @@
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+// Kartu gambar Pajri. Rancangannya ada di docs/referensi/kartu.
+// Latar, pose, dan teks tetap dirender sekali per kartu lalu disimpan di BASES.
+// Yang digambar setiap kali hanya avatar, nama, dan angka.
+
+import { fileURLToPath } from 'node:url';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import axios from 'axios';
 import { logger } from './logger.js';
 
-// Palet Panda.in dan turunannya
-const COLORS = {
-  navyDark: '#101239',
-  navyMid: '#1b1d55',
-  navyLight: '#2b2d78',
-  gold: '#F5C443',
-  goldLight: '#F5C443',
-  goldGlow: 'rgba(245, 196, 67, 0.45)',
-  textPrimary: '#ffffff',
-  textSecondary: '#C3BFF5',
-  textMuted: '#9D99DE',
-  cardBg: 'rgba(16, 18, 57, 0.75)',
-  cardBorder: '#2F3178',
-  innerBoxBg: 'rgba(11, 13, 43, 0.85)',
-  success: '#C3BFF5',
-  warning: '#F5C443',
-  error: '#D94848',
-  info: '#6763E2',
-  rose: '#C3BFF5',
-};
+const asset = (path) => fileURLToPath(new URL(`../../assets/${path}`, import.meta.url));
+
+if (!GlobalFonts.registerFromPath(asset('fonts/outfit-latin-wght-normal.woff2'), 'Outfit')) {
+  logger.warn('Font Outfit gagal dimuat; kartu memakai font bawaan sistem.');
+}
+
+const C = Object.freeze({
+  ink: '#101239', violet: '#6763E2', ground: '#544EC2', lavender: '#C3BFF5', pale: '#ECEBFC', yellow: '#F5C443', white: '#ffffff',
+});
+const TEXT_X = 56;
+const POSE_CENTER_X = 955;
+const POSE_MAX_WIDTH = 420;
+
+export const PROFILE_CARD_SIZE = Object.freeze({ width: 1200, height: 480 });
+export const GUIDE_CARD_SIZE = Object.freeze({ width: 1200, height: 400 });
+
+// ---------------------------------------------------------------- teks
 
 /**
- * Safely fetches an image buffer or returns null.
+ * Nama Discord boleh berisi huruf hias, emoji, dan aksara yang tidak ada di font Outfit.
+ * Huruf hias dikembalikan ke huruf biasa, sisanya dibuang supaya tidak muncul kotak kosong.
  */
+export function cardText(value, fallback = '') {
+  const text = String(value ?? '')
+    .normalize('NFKC')
+    .replace(/[^\u0000-\u00FF]/g, (ch) => (/[\u2010-\u2026]/.test(ch) ? ch : ch.normalize('NFD').replace(/[^\u0020-\u00FF]/g, '')))
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || fallback;
+}
+
+function setFont(ctx, size, weight) {
+  ctx.font = `${weight} ${size}px Outfit, sans-serif`;
+  ctx.letterSpacing = `${size * (size > 50 ? -0.03 : -0.01)}px`;
+}
+
+function truncate(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  const chars = [...text].slice(0, 200);
+  while (chars.length && ctx.measureText(`${chars.join('').trimEnd()}…`).width > maxWidth) chars.pop();
+  return `${chars.join('').trimEnd()}…`;
+}
+
+/** Satu baris. Teks mengecil sampai `min`, lalu dipotong dengan elipsis kalau masih kepanjangan. */
+export function fitLine(ctx, text, { size, weight = 800, maxWidth, min = Math.round(size * 0.6) }) {
+  let current = size;
+  setFont(ctx, current, weight);
+  while (current > min && ctx.measureText(text).width > maxWidth) {
+    current -= 2;
+    setFont(ctx, current, weight);
+  }
+  return { size: current, text: truncate(ctx, text, maxWidth) };
+}
+
+/** `y` adalah sisi atas baris berukuran `size`, sama seperti di contoh kartu. */
+function drawLine(ctx, text, x, y, { size, weight = 800, color = C.white, maxWidth, min }) {
+  const fitted = fitLine(ctx, text, { size, weight, maxWidth, min });
+  ctx.fillStyle = color;
+  ctx.fillText(fitted.text, x, y + size * 0.93);
+}
+
+function drawParagraph(ctx, text, x, y, { size, weight = 600, color = C.white, maxWidth, maxLines }) {
+  setFont(ctx, size, weight);
+  const lines = [];
+  for (const part of String(text).split('\n')) {
+    let line = '';
+    for (const word of part.split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    lines.push(line);
+  }
+  const shown = lines.slice(0, maxLines);
+  if (lines.length > maxLines) shown[maxLines - 1] = `${shown[maxLines - 1]} ${lines[maxLines]}`;
+  ctx.fillStyle = color;
+  shown.forEach((line, i) => ctx.fillText(truncate(ctx, line, maxWidth), x, y + size * (0.93 + i * 1.12)));
+}
+
+const count = (value) => Math.max(0, Math.floor(Number.isFinite(Number(value)) ? Number(value) : 0));
+const number = (value) => count(value).toLocaleString('id-ID');
+
+// ---------------------------------------------------------------- bentuk
+
+function circle(ctx, x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function box(ctx, x, y, w, h, radius, fill, border = 6) {
+  ctx.beginPath();
+  ctx.roundRect(x + border / 2, y + border / 2, w - border, h - border, Math.max(0, radius - border / 2));
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = border;
+  ctx.stroke();
+}
+
+function drawSnow(ctx, width, height, amount = 26) {
+  let seed = 7;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  ctx.globalAlpha = 0.55;
+  for (let placed = 0; placed < amount;) {
+    const x = 10 + random() * (width - 24);
+    const y = 10 + random() * (height - 20);
+    if (x <= 730 && y >= 42) continue; // jangan menimpa teks
+    circle(ctx, x, y, [2, 2.5, 3, 4][Math.floor(random() * 4)], C.lavender);
+    placed += 1;
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Kain sarung kotak-kotak di tepi bawah kartu. */
+function drawSarung(ctx, width, height, tall) {
+  const top = height - tall;
+  const reach = width + height;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, top, width, tall);
+  ctx.clip();
+  ctx.fillStyle = C.violet;
+  ctx.fillRect(0, top, width, tall);
+  ctx.translate(0, top);
+  ctx.rotate((28 * Math.PI) / 180);
+  for (const [color, alpha, offset, thick] of [[C.ink, 0.5, 0, 60], [C.white, 1, 87.5, 5]]) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    for (let i = -Math.ceil(reach / 120); i <= reach / 120; i++) {
+      ctx.fillRect(i * 120 + offset, -reach, thick, reach * 2);
+      ctx.fillRect(-reach, i * 120 + offset, reach * 2, thick);
+    }
+  }
+  ctx.restore();
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(0, top, width, 10);
+}
+
+/** Label kain "panda.in" yang ditempel miring. */
+function drawLabel(ctx, x, y, degrees) {
+  setFont(ctx, 30, 800);
+  const parts = [['panda', C.ink], ['.', C.violet], ['in', C.ink]].map(([text, color]) => ({ text, color, width: ctx.measureText(text).width }));
+  const width = parts.reduce((sum, part) => sum + part.width, 0) + 56;
+  const height = 72;
+  ctx.save();
+  ctx.translate(x + width / 2, y + height / 2);
+  ctx.rotate((degrees * Math.PI) / 180);
+  ctx.translate(-width / 2, -height / 2);
+  box(ctx, 0, 0, width, height, 10, C.white);
+  ctx.setLineDash([9, 6]);
+  ctx.strokeStyle = C.violet;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(12.5, 12.5, width - 25, height - 25, 4);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  let cursor = 28;
+  for (const part of parts) {
+    ctx.fillStyle = part.color;
+    ctx.fillText(part.text, cursor, 46);
+    cursor += part.width;
+  }
+  ctx.restore();
+}
+
+/** Kotak angka: label kecil di atas, nilai besar di bawah. */
+function drawStat(ctx, x, y, w, label, value) {
+  box(ctx, x, y, w, 100, 18, C.pale);
+  drawLine(ctx, label, x + 26, y + 17, { size: 23, weight: 600, color: C.ink, maxWidth: w - 52 });
+  drawLine(ctx, value, x + 26, y + 41, { size: 38, color: C.ink, maxWidth: w - 52, min: 20 });
+}
+
+function drawBar(ctx, x, y, w, ratio, h = 34) {
+  box(ctx, x, y, w, h, h / 2, C.pale);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x + 6, y + 6, w - 12, h - 12, h / 2 - 6);
+  ctx.clip();
+  ctx.fillStyle = C.yellow;
+  ctx.fillRect(x + 6, y + 6, (w - 12) * Math.min(1, Math.max(0, ratio)), h - 12);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- latar tersimpan
+
+const BASES = new Map();
+
+/** Latar satu kartu: bulan, sarung, pose, label, dan teks yang tidak pernah berubah. */
+function cardBase(key, { width, height }, pose, drawStatic) {
+  if (!BASES.has(key)) {
+    const pending = (async () => {
+      const canvas = createCanvas(width, height);
+      const ctx = canvas.getContext('2d');
+      const sarung = height > 420 ? 64 : 56;
+      const moon = height - 40;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, width, height, 28);
+      ctx.clip();
+      ctx.fillStyle = C.ground;
+      ctx.fillRect(0, 0, width, height);
+      drawSnow(ctx, width, height - sarung - 10);
+      circle(ctx, POSE_CENTER_X, height / 2 + 10, moon / 2, C.lavender);
+      drawSarung(ctx, width, height, sarung);
+      const image = await loadImage(asset(`pajri/${pose}.png`));
+      const scale = Math.min((height - 60) / image.height, POSE_MAX_WIDTH / image.width);
+      const poseHeight = image.height * scale;
+      ctx.drawImage(image, POSE_CENTER_X - (image.width * scale) / 2, height - 36 - poseHeight, image.width * scale, poseHeight);
+      if (height > 420) drawLabel(ctx, 978, 398, -3);
+      else drawLabel(ctx, TEXT_X, 304, -2);
+      drawStatic?.(ctx);
+      return canvas;
+    })();
+    pending.catch(() => BASES.delete(key));
+    BASES.set(key, pending);
+  }
+  return BASES.get(key);
+}
+
+async function compose(base, draw) {
+  const canvas = createCanvas(base.width, base.height);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(base, 0, 0);
+  await draw?.(ctx);
+  return canvas.encode('png');
+}
+
+// ---------------------------------------------------------------- avatar
+
 async function fetchImageSafe(url, timeoutMs = 3500) {
   if (!url || typeof url !== 'string' || !url.startsWith('http')) return null;
   try {
-    const res = await axios.get(url, {
-      responseType: 'arraybuffer',
-      timeout: timeoutMs,
-      headers: { 'User-Agent': 'PajriBot' },
-    });
-    return Buffer.from(res.data);
+    const res = await axios.get(url, { responseType: 'arraybuffer', timeout: timeoutMs, headers: { 'User-Agent': 'PajriBot' } });
+    return await loadImage(Buffer.from(res.data));
   } catch (err) {
-    logger.warn('Gagal mengunduh avatar untuk canvas:', err.message);
+    logger.warn('Gagal mengunduh avatar untuk kartu:', err.message);
     return null;
   }
 }
 
-/**
- * Draws a rounded rectangle.
- */
-function roundRect(ctx, x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + width - radius, y);
-  ctx.arcTo(x + width, y, x + width, y + radius, radius);
-  ctx.lineTo(x + width, y + height - radius);
-  ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius);
-  ctx.lineTo(x + radius, y + height);
-  ctx.arcTo(x, y + height, x, y + height - radius, radius);
-  ctx.lineTo(x, y + radius);
-  ctx.arcTo(x, y, x + radius, y, radius);
-  ctx.closePath();
-}
-
-/**
- * Draws subtle grid lines across background.
- */
-function drawTechGrid(ctx, width, height) {
+/** Avatar pengganti: lingkaran kuning dengan huruf depan nama. */
+export function drawAvatarFallback(ctx, x, y, radius, name = 'P') {
+  circle(ctx, x, y, radius, C.yellow);
   ctx.save();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
-  ctx.lineWidth = 1;
-
-  const step = 28;
-  for (let x = 0; x <= width; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= height; y += step) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
-  }
+  setFont(ctx, radius * 0.9, 800);
+  ctx.letterSpacing = '0px';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.ink;
+  ctx.fillText((cardText(name).match(/[\p{L}\p{N}]/u)?.[0] ?? 'P').toUpperCase(), x, y + radius * 0.32);
   ctx.restore();
 }
 
-/**
- * Draws corner bracket accents.
- */
-function drawCornerAccents(ctx, width, height, inset = 35, length = 13) {
+function memberName(member) {
+  const user = member?.user;
+  return [member?.displayName, user?.globalName, user?.username].map((name) => cardText(name)).find(Boolean) ?? 'Anggota';
+}
+
+async function drawAvatar(ctx, member, name) {
+  const [radius, border] = [56, 8];
+  const [x, y] = [TEXT_X + radius, 56 + radius];
+  let url = null;
+  try {
+    const source = typeof member?.displayAvatarURL === 'function' ? member : member?.user;
+    url = source?.displayAvatarURL?.({ extension: 'png', size: 256, forceStatic: true });
+  } catch (err) {
+    logger.warn('Alamat avatar tidak bisa dibaca:', err.message);
+  }
+  const image = await fetchImageSafe(url);
+  circle(ctx, x, y, radius, C.ink);
+  if (!image) {
+    drawAvatarFallback(ctx, x, y, radius - border, name);
+    return;
+  }
   ctx.save();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  // Top-left corner
   ctx.beginPath();
-  ctx.moveTo(inset, inset + length);
-  ctx.lineTo(inset, inset);
-  ctx.lineTo(inset + length, inset);
-  ctx.stroke();
-  // Bottom-right corner
-  ctx.beginPath();
-  ctx.moveTo(width - inset - length, height - inset);
-  ctx.lineTo(width - inset, height - inset);
-  ctx.lineTo(width - inset, height - inset - length);
-  ctx.stroke();
+  ctx.arc(x, y, radius - border, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(image, x - radius + border, y - radius + border, (radius - border) * 2, (radius - border) * 2);
   ctx.restore();
 }
 
-/**
- * Draws wrapped multi-line text with truncation ellipsis.
- */
-function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
-  if (!text) return;
-  const words = String(text).split(' ');
-  let line = '';
-  let lineCount = 0;
-
-  for (let n = 0; n < words.length; n++) {
-    const testLine = line + words[n] + ' ';
-    const metrics = ctx.measureText(testLine);
-    if (metrics.width > maxWidth && n > 0) {
-      ctx.fillText(line.trim(), x, y + lineCount * lineHeight);
-      line = words[n] + ' ';
-      lineCount++;
-      if (lineCount >= maxLines - 1 && n < words.length - 1) {
-        let remaining = words.slice(n).join(' ');
-        // Pre-clamp to avoid quadratic character-by-character trimming
-        const estCharCount = Math.max(10, Math.ceil(maxWidth / 5));
-        if (remaining.length > estCharCount * 2) {
-          remaining = remaining.slice(0, estCharCount * 2);
-        }
-        while (ctx.measureText(remaining + '…').width > maxWidth && remaining.length > 0) {
-          remaining = remaining.slice(0, -1);
-        }
-        ctx.fillText(remaining.trim() + '…', x, y + lineCount * lineHeight);
-        return;
-      }
-    } else {
-      line = testLine;
-    }
-  }
-  ctx.fillText(line.trim(), x, y + lineCount * lineHeight);
+/** Kepala kartu anggota: avatar, baris kecil, lalu baris besar. */
+async function drawHeader(ctx, member, { small, big }) {
+  await drawAvatar(ctx, member, memberName(member));
+  drawLine(ctx, small, 192, 64, { size: 30, weight: 600, color: C.lavender, maxWidth: 530, min: 24 });
+  drawLine(ctx, big, 192, 98, { size: 64, maxWidth: 530, min: 34 });
 }
 
-/**
- * In-memory cache for static and semi-static visual guide card buffers.
- */
+// ---------------------------------------------------------------- kartu anggota
+
+const bodyText = (text) => (ctx) => drawParagraph(ctx, text, TEXT_X, 204, { size: 36, maxWidth: 660, maxLines: 2 });
+
+export async function renderWelcomeCard({ member, memberCount } = {}) {
+  const base = await cardBase('welcome', PROFILE_CARD_SIZE, 'lari', bodyText('Selamat datang di Panda.in.\nBaca aturannya, lalu kenalan dulu ya.'));
+  return compose(base, async (ctx) => {
+    await drawHeader(ctx, member, { small: 'Anggota baru', big: memberName(member) });
+    if (count(memberCount)) drawStat(ctx, TEXT_X, 304, 240, 'Anggota ke', number(memberCount));
+  });
+}
+
+export async function renderRankCard({ member, level = 1, xp = 0, xpNeeded = 1000, totalXp = 0, rankPosition = 1 } = {}) {
+  const base = await cardBase('rank', PROFILE_CARD_SIZE, 'kopi');
+  return compose(base, async (ctx) => {
+    const needed = count(xpNeeded);
+    await drawHeader(ctx, member, { small: memberName(member), big: `Level ${number(level)}` });
+    drawLine(ctx, `Peringkat ${number(Math.max(1, count(rankPosition)))}, total ${number(totalXp)} poin.`, TEXT_X, 212, { size: 34, weight: 600, maxWidth: 640 });
+    drawBar(ctx, TEXT_X, 312, 640, needed ? count(xp) / needed : 0);
+    drawLine(ctx, `${number(xp)} dari ${number(needed)} poin ke level ${number(count(level) + 1)}`, TEXT_X, 356, { size: 26, weight: 600, color: C.lavender, maxWidth: 640 });
+  });
+}
+
+export async function renderBoostCard({ member, totalBoosts = 1, boostTier = 1 } = {}) {
+  const base = await cardBase('boost', PROFILE_CARD_SIZE, 'kasir', bodyText('Makasih udah boost server ini.\nGw catat namanya.'));
+  return compose(base, async (ctx) => {
+    await drawHeader(ctx, member, { small: 'Boost baru', big: memberName(member) });
+    drawStat(ctx, TEXT_X, 304, 220, 'Total boost', number(totalBoosts));
+    drawStat(ctx, 296, 304, 220, 'Level server', number(boostTier));
+  });
+}
+
+export async function renderBirthdayCard({
+  member,
+  dateString = 'Hari ini',
+  wish = 'Selamat ulang tahun. Libur ngerjain soal sehari juga nggak apa-apa.',
+} = {}) {
+  const base = await cardBase('birthday', PROFILE_CARD_SIZE, 'kopi');
+  return compose(base, async (ctx) => {
+    await drawHeader(ctx, member, { small: 'Ulang tahun', big: memberName(member) });
+    bodyText(cardText(wish))(ctx);
+    drawStat(ctx, TEXT_X, 304, 320, 'Tanggal', cardText(dateString, 'Hari ini'));
+  });
+}
+
+// ---------------------------------------------------------------- kartu panduan
+
+const GUIDE_CARDS = Object.freeze({
+  welcome: ['Mulai di sini', 'Baca aturan, ambil role, lalu kenalan di channel perkenalan.', 'lari'],
+  help: ['Daftar perintah', 'Pilih kategori di bawah untuk melihat perintah yang tersedia.', 'catat'],
+  verify: ['Verifikasi', 'Tekan tombol di bawah untuk membuka channel lain.', 'stempel'],
+  'ticket:bantuan': ['Tiket bantuan', 'Untuk pertanyaan dan kendala. Hanya terlihat oleh pembuat dan tim.', 'pusing'],
+  'ticket:report': ['Tiket laporan', 'Untuk melaporkan pelanggaran. Sertakan bukti kalau ada.', 'jaga'],
+  'ticket:suggestion': ['Tiket saran', 'Untuk ide dan masukan soal server.', 'catat'],
+  customrole: ['Custom role', 'Buat role sendiri, lalu atur nama, warna, dan ikonnya.', 'stempel'],
+  level: ['Level', 'Poin didapat dari obrolan. Level naik saat poinnya cukup.', 'kopi'],
+  confession: ['Menfess', 'Kirim pesan tanpa nama. Moderator tetap bisa melihat pengirimnya.', 'toa'],
+  rules: ['Aturan server', 'Berlaku untuk semua anggota di semua channel.', 'jaga'],
+  voice: ['Ruang belajar', 'Atur nama, kuota, dan siapa yang boleh masuk lewat tombol di bawah.', 'catat'],
+  birthday: ['Ulang tahun', 'Simpan tanggal lahir supaya diumumkan di harinya.', 'kopi'],
+  mod: ['Moderasi', 'Riwayat tindakan moderator.', 'jaga'],
+  stats: ['Statistik server', 'Jumlah anggota diperbarui otomatis di daftar channel.', 'toa'],
+  trap: ['Jangan kirim pesan', 'Siapa pun yang mengirim pesan di channel ini langsung diban.', 'jaga'],
+});
+
+async function guideCard(key, title) {
+  const [defaultTitle, description, pose] = GUIDE_CARDS[key];
+  const base = await cardBase(`guide:${key}`, GUIDE_CARD_SIZE, pose, (ctx) => drawParagraph(ctx, description, TEXT_X, 176, { size: 34, maxWidth: 620, maxLines: 3 }));
+  return compose(base, (ctx) => drawLine(ctx, cardText(title, defaultTitle), TEXT_X, 60, { size: 92, maxWidth: 650, min: 48 }));
+}
+
+export const renderWelcomeGuideCard = () => guideCard('welcome');
+export const renderHelpGuideCard = () => guideCard('help');
+export const renderVerifyGuideCard = () => guideCard('verify');
+export const renderTicketGuideCard = ({ category = 'bantuan' } = {}) => guideCard(GUIDE_CARDS[`ticket:${category}`] ? `ticket:${category}` : 'ticket:bantuan');
+export const renderCustomRoleCard = () => guideCard('customrole');
+export const renderLevelGuideCard = () => guideCard('level');
+export const renderConfessionGuideCard = () => guideCard('confession');
+export const renderRulesGuideCard = () => guideCard('rules');
+export const renderVoiceGuideCard = ({ channelName } = {}) => guideCard('voice', channelName);
+export const renderBirthdayGuideCard = () => guideCard('birthday');
+export const renderModGuideCard = () => guideCard('mod');
+export const renderServerStatsGuideCard = () => guideCard('stats');
+export const renderTrapGuideCard = () => guideCard('trap');
+
+// ---------------------------------------------------------------- simpanan PNG
+
+/** Simpanan PNG kartu panduan yang isinya tidak berubah. */
 export const TEMPLATE_CACHE = new Map();
 const IN_FLIGHT_PROMISES = new Map();
 
-/**
- * Gets a cached guide card buffer or executes renderFn and caches the result.
- * Coalesces in-flight requests to eliminate cache stampedes.
- * @param {string} templateKey
- * @param {Function} renderFn
- * @param {...any} args
- * @returns {Promise<Buffer>}
- */
+/** Ambil kartu dari simpanan, atau render sekali walau diminta bersamaan. */
 export async function getCachedGuideCard(templateKey, renderFn, ...args) {
-  if (TEMPLATE_CACHE.has(templateKey)) {
-    return TEMPLATE_CACHE.get(templateKey);
-  }
-  if (IN_FLIGHT_PROMISES.has(templateKey)) {
-    return IN_FLIGHT_PROMISES.get(templateKey);
-  }
+  if (TEMPLATE_CACHE.has(templateKey)) return TEMPLATE_CACHE.get(templateKey);
+  if (IN_FLIGHT_PROMISES.has(templateKey)) return IN_FLIGHT_PROMISES.get(templateKey);
 
   const promise = (async () => {
     try {
       const buffer = await renderFn(...args);
-      if (buffer) {
-        TEMPLATE_CACHE.set(templateKey, buffer);
-      }
+      if (buffer) TEMPLATE_CACHE.set(templateKey, buffer);
       return buffer;
     } finally {
       IN_FLIGHT_PROMISES.delete(templateKey);
     }
   })();
-
   IN_FLIGHT_PROMISES.set(templateKey, promise);
   return promise;
 }
 
-/**
- * Clears the guide card cache completely or for a specific key.
- * @param {string|null} templateKey
- */
 export function clearGuideCardCache(templateKey = null) {
   if (templateKey) {
     TEMPLATE_CACHE.delete(templateKey);
@@ -190,2516 +416,4 @@ export function clearGuideCardCache(templateKey = null) {
     TEMPLATE_CACHE.clear();
     IN_FLIGHT_PROMISES.clear();
   }
-}
-
-/**
- * Renders modern dynamic Welcome Card image for #arrival (Screenshot 1).
- */
-export async function renderWelcomeCard({
-  member,
-  guild,
-  inviterTag = 'Direct / Discovery',
-  memberCount = 1,
-}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // 1. Background Gradient
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  // 2. Tech Grid Lines
-  drawTechGrid(ctx, width, height);
-
-  // 3. Subtle Glowing Ambient Lights
-  const glowGrad = ctx.createRadialGradient(160, 170, 20, 160, 170, 240);
-  glowGrad.addColorStop(0, 'rgba(103, 99, 226, 0.4)');
-  glowGrad.addColorStop(1, 'transparent');
-  ctx.fillStyle = glowGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  // Top-right Gold Glow
-  const goldAura = ctx.createRadialGradient(720, 40, 10, 720, 40, 180);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.12)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // 4. Main Outer Card Frame with subtle border
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  // 5. Corner Accents (Modern Minimalist brackets)
-  ctx.save();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  // Top-left corner
-  ctx.beginPath();
-  ctx.moveTo(35, 48);
-  ctx.lineTo(35, 35);
-  ctx.lineTo(48, 35);
-  ctx.stroke();
-  // Bottom-right corner
-  ctx.beginPath();
-  ctx.moveTo(width - 48, height - 35);
-  ctx.lineTo(width - 35, height - 35);
-  ctx.lineTo(width - 35, height - 48);
-  ctx.stroke();
-  ctx.restore();
-
-  // 6. Top Right Pill: "MEMBER KE- #..."
-  const pillText = `MEMBER KE- #${memberCount}`;
-  ctx.font = 'bold 12px sans-serif';
-  const pillWidth = Math.max(120, ctx.measureText(pillText).width + 24);
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(27, 29, 85, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // 7. Avatar (Circle with Dual Ring & Gold Glow)
-  const avatarX = 135;
-  const avatarY = 170;
-  const avatarRadius = 66;
-
-  // Outer Gold Ring & Glow
-  ctx.save();
-  ctx.shadowColor = COLORS.goldGlow;
-  ctx.shadowBlur = 18;
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius + 4, 0, Math.PI * 2);
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  // Inner subtle cyan ring
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius + 1, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Draw Avatar Image or Fallback
-  const avatarUrl = member?.user?.displayAvatarURL?.({ extension: 'png', size: 256 })
-    || member?.displayAvatarURL?.({ extension: 'png', size: 256 });
-  const avatarBuffer = await fetchImageSafe(avatarUrl);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
-  ctx.closePath();
-  ctx.clip();
-
-  if (avatarBuffer) {
-    try {
-      const img = await loadImage(avatarBuffer);
-      ctx.drawImage(img, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
-    } catch {
-      drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, member?.user?.username || 'U');
-    }
-  } else {
-    drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, member?.user?.username || 'U');
-  }
-  ctx.restore();
-
-  // 8. Text Information on Right Side
-  const textLeft = 230;
-
-  // Badge: "ANGGOTA BARU"
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('ANGGOTA BARU', textLeft, 105);
-  ctx.restore();
-
-  // Big Username
-  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Anggota Baru';
-  const displayName = rawName.length > 20 ? rawName.slice(0, 19) + '…' : rawName;
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 32px sans-serif';
-  ctx.fillText(displayName, textLeft, 145);
-  ctx.restore();
-
-  // Server Subtext
-  const serverName = guild?.name || 'Panda.in';
-  const cleanServer = serverName.length > 32 ? serverName.slice(0, 31) + '…' : serverName;
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '15px sans-serif';
-  ctx.fillText(`Telah bergabung ke ${cleanServer}`, textLeft, 175);
-  ctx.restore();
-
-  // 9. Bottom Meta Cards (DIUNDANG OLEH & TOTAL MEMBER)
-  const boxY = 210;
-  const boxHeight = 64;
-
-  // Box 1: Invited by
-  const box1Width = 270;
-  ctx.save();
-  roundRect(ctx, textLeft, boxY, box1Width, boxHeight, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('DIUNDANG OLEH', textLeft + 16, boxY + 24);
-
-  const cleanInviter = inviterTag.length > 24 ? inviterTag.slice(0, 23) + '…' : inviterTag;
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText(cleanInviter, textLeft + 16, boxY + 48);
-  ctx.restore();
-
-  // Box 2: Total Member
-  const box2X = textLeft + box1Width + 16;
-  const box2Width = 180;
-  ctx.save();
-  roundRect(ctx, box2X, boxY, box2Width, boxHeight, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('TOTAL MEMBER', box2X + 16, boxY + 24);
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(String(memberCount), box2X + 16, boxY + 49);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Fallback avatar drawer if image fails to download or user has no avatar.
- */
-export function drawAvatarFallback(ctx, x, y, radius, name = 'U') {
-  const safeName = typeof name === 'string' && name.length > 0 ? name : 'U';
-  const grad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
-  grad.addColorStop(0, '#6763E2');
-  grad.addColorStop(1, '#F5C443');
-  ctx.fillStyle = grad;
-  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `bold ${Math.floor(radius)}px sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(safeName.charAt(0).toUpperCase(), x, y);
-}
-
-/**
- * Renders modern dynamic Server Boost Card image for #boost-hall.
- */
-export async function renderBoostCard({
-  member,
-  guild,
-  totalBoosts = 1,
-  boostTier = 1,
-}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#171a4e');
-  bgGrad.addColorStop(0.5, '#14163f');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Celebratory golden aura
-  const goldAura = ctx.createRadialGradient(400, 170, 20, 400, 170, 320);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.22)');
-  goldAura.addColorStop(0.7, 'rgba(195, 191, 245, 0.08)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  // Top Right Badge: SERVER BOOSTER
-  const pillText = `SERVER BOOSTER TIER ${boostTier}`;
-  ctx.font = 'bold 12px sans-serif';
-  const pillWidth = Math.max(160, ctx.measureText(pillText).width + 24);
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.18)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Avatar with Glowing Halo
-  const avatarX = 135;
-  const avatarY = 170;
-  const avatarRadius = 66;
-
-  ctx.save();
-  ctx.shadowColor = '#C3BFF5';
-  ctx.shadowBlur = 24;
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius + 4, 0, Math.PI * 2);
-  ctx.strokeStyle = '#C3BFF5';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.restore();
-
-  const avatarUrl = member?.user?.displayAvatarURL?.({ extension: 'png', size: 256 })
-    || member?.displayAvatarURL?.({ extension: 'png', size: 256 });
-  const avatarBuffer = await fetchImageSafe(avatarUrl);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
-  ctx.closePath();
-  ctx.clip();
-
-  if (avatarBuffer) {
-    try {
-      const img = await loadImage(avatarBuffer);
-      ctx.drawImage(img, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
-    } catch {
-      drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, member?.user?.username || 'B');
-    }
-  } else {
-    drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, member?.user?.username || 'B');
-  }
-  ctx.restore();
-
-  // Text Information
-  const textLeft = 230;
-
-  ctx.save();
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('TERIMA KASIH TELAH MEM-BOOST KAMI!', textLeft, 105);
-  ctx.restore();
-
-  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Booster Hebat';
-  const displayName = rawName.length > 20 ? rawName.slice(0, 19) + '…' : rawName;
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 32px sans-serif';
-  ctx.fillText(displayName, textLeft, 145);
-  ctx.restore();
-
-  const serverName = guild?.name || 'Panda.in';
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '15px sans-serif';
-  ctx.fillText(`Server Booster di ${serverName}`, textLeft, 175);
-  ctx.restore();
-
-  // Meta Cards
-  const boxY = 210;
-  const boxHeight = 64;
-
-  // Box 1: Perk Status
-  const box1Width = 240;
-  ctx.save();
-  roundRect(ctx, textLeft, boxY, box1Width, boxHeight, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('STATUS HAK ISTIMEWA', textLeft + 16, boxY + 24);
-
-  ctx.fillStyle = '#C3BFF5';
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('Custom role terbuka', textLeft + 16, boxY + 48);
-  ctx.restore();
-
-  // Box 2: Total Server Boosts
-  const box2X = textLeft + box1Width + 16;
-  const box2Width = 210;
-  ctx.save();
-  roundRect(ctx, box2X, boxY, box2Width, boxHeight, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('TOTAL SERVER BOOSTS', box2X + 16, boxY + 24);
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(`${totalBoosts} Boosts`, box2X + 16, boxY + 49);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders modern dynamic Birthday Card image for Panda.in members (800x340).
- */
-export async function renderBirthdayCard({
-  member,
-  guild,
-  dateString = 'Hari Ini',
-  wish = 'Selamat ulang tahun. Libur ngerjain soal sehari juga nggak apa-apa.',
-} = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#14163f');
-  bgGrad.addColorStop(0.5, '#101239');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Golden celebratory aura
-  const goldAura = ctx.createRadialGradient(400, 170, 20, 400, 170, 320);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.25)');
-  goldAura.addColorStop(0.6, 'rgba(245, 196, 67, 0.08)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height, 32, 14);
-
-  // Top Right Pill
-  const pillText = 'ULANG TAHUN ANGGOTA';
-  ctx.save();
-  ctx.font = 'bold 12px sans-serif';
-  const pillWidth = Math.max(180, ctx.measureText(pillText).width + 24);
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.2)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Avatar with Glowing Gold Halo
-  const avatarX = 135;
-  const avatarY = 170;
-  const avatarRadius = 66;
-
-  ctx.save();
-  ctx.shadowColor = COLORS.goldGlow;
-  ctx.shadowBlur = 22;
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius + 4, 0, Math.PI * 2);
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.restore();
-
-  const avatarUrl = member?.user?.displayAvatarURL?.({ extension: 'png', size: 256 })
-    || member?.displayAvatarURL?.({ extension: 'png', size: 256 });
-  const avatarBuffer = await fetchImageSafe(avatarUrl);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
-  ctx.closePath();
-  ctx.clip();
-
-  if (avatarBuffer) {
-    try {
-      const img = await loadImage(avatarBuffer);
-      ctx.drawImage(img, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
-    } catch {
-      drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, member?.user?.username || 'P');
-    }
-  } else {
-    drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, member?.user?.username || 'P');
-  }
-  ctx.restore();
-
-  // Text Information
-  const textLeft = 230;
-
-  // Header Subtitle
-  ctx.save();
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('SELAMAT ULANG TAHUN', textLeft, 105);
-  ctx.restore();
-
-  // Display Name
-  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Anggota';
-  const displayName = rawName.length > 20 ? rawName.slice(0, 19) + '…' : rawName;
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 32px sans-serif';
-  ctx.fillText(displayName, textLeft, 145);
-  ctx.restore();
-
-  // Server Subtitle
-  const serverName = guild?.name || 'Panda.in';
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '15px sans-serif';
-  ctx.fillText(`Dari teman-teman di ${serverName}`, textLeft, 175);
-  ctx.restore();
-
-  // Meta Cards
-  const boxY = 210;
-  const boxHeight = 64;
-
-  // Box 1: Tanggal
-  const box1Width = 190;
-  ctx.save();
-  roundRect(ctx, textLeft, boxY, box1Width, boxHeight, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('TANGGAL SPESIAL', textLeft + 16, boxY + 24);
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 15px sans-serif';
-  ctx.fillText(dateString, textLeft + 16, boxY + 48);
-  ctx.restore();
-
-  // Box 2: Wishes
-  const box2X = textLeft + box1Width + 14;
-  const box2Width = 270;
-  ctx.save();
-  roundRect(ctx, box2X, boxY, box2Width, boxHeight, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('DOA & HARAPAN', box2X + 16, boxY + 24);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '11px sans-serif';
-  drawWrappedText(ctx, wish, box2X + 16, boxY + 42, box2Width - 32, 14, 2);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders modern visual guide card for one-click verification (#verifikasi).
- */
-export async function renderVerifyGuideCard({ guildName = 'Panda.in' } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Subtle ambient gold glow
-  const goldAura = ctx.createRadialGradient(400, 60, 10, 400, 60, 240);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.16)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame & corners
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Top Right Badge
-  const pillText = 'SATU KLIK';
-  ctx.font = 'bold 11px sans-serif';
-  const pillWidth = ctx.measureText(pillText).width + 24;
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Left Verification Emblem Icon
-  const iconX = 120;
-  const iconY = 170;
-  const iconR = 64;
-
-  ctx.save();
-  ctx.shadowColor = COLORS.goldGlow;
-  ctx.shadowBlur = 16;
-  ctx.beginPath();
-  ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  // Draw Shield / Graduation symbol inside
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 44px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('P', iconX, iconY);
-  ctx.restore();
-
-  // Right Side Titles
-  const textLeft = 210;
-
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(guildName.toUpperCase().slice(0, 40), textLeft, 85);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('VERIFIKASI ANGGOTA', textLeft, 120);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '14px sans-serif';
-  ctx.fillText('Tekan tombol verifikasi untuk membuka akses channel server.', textLeft, 145);
-  ctx.restore();
-
-  // 3 Process Step Boxes
-  const stepY = 180;
-  const stepH = 75;
-  const stepW = 168;
-  const steps = [
-    { num: '01', title: 'Baca Aturan', desc: 'Pahami tata tertib server' },
-    { num: '02', title: 'Tekan Verifikasi', desc: 'Tombolnya ada di bawah pesan ini' },
-    { num: '03', title: 'Role Terpasang', desc: 'Akses channel langsung terbuka' },
-  ];
-
-  steps.forEach((step, idx) => {
-    const sX = textLeft + idx * (stepW + 16);
-    ctx.save();
-    roundRect(ctx, sX, stepY, stepW, stepH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(step.num, sX + 12, stepY + 22);
-
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(step.title, sX + 12, stepY + 42);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '10px sans-serif';
-    drawWrappedText(ctx, step.desc, sX + 12, stepY + 58, stepW - 24, 12, 2);
-    ctx.restore();
-  });
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders modern visual guide card for Helpdesk & Ticket panels (#bantuan, #report, #suggestion).
- */
-export async function renderTicketGuideCard({ category = 'bantuan', guildName = 'Panda.in' } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Frame & corners
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  const catConfigs = {
-    bantuan: {
-      tag: 'PUSAT BANTUAN & HELPDESK',
-      title: 'LAYANAN BANTUAN',
-      icon: 'P',
-      desc: 'Bantuan seputar server, bot, materi belajar, dan kendala teknis',
-      accent: COLORS.gold,
-    },
-    report: {
-      tag: 'KETERTIBAN & LAPORAN',
-      title: 'LAPORAN PELANGGARAN SERVER',
-      icon: 'P',
-      desc: 'Laporkan spam, pelecehan, pelanggaran aturan, atau appeal punishment',
-      accent: '#D94848',
-    },
-    suggestion: {
-      tag: 'KOTAK SARAN & ASPIRASI',
-      title: 'SARAN PENGEMBANGAN SERVER',
-      icon: 'P',
-      desc: 'Kirimkan ide fitur, channel baru, event seru, dan masukan komunitas',
-      accent: '#F5C443',
-    },
-  };
-
-  const currentCat = catConfigs[category] || catConfigs.bantuan;
-
-  // Header Pill
-  ctx.font = 'bold 11px sans-serif';
-  const pillWidth = ctx.measureText(currentCat.tag).width + 24;
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(27, 29, 85, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = currentCat.accent;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = currentCat.accent;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(currentCat.tag, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Emblem Left
-  const emblemX = 120;
-  const emblemY = 170;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(emblemX, emblemY, 60, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.8)';
-  ctx.fill();
-  ctx.strokeStyle = currentCat.accent;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = currentCat.accent;
-  ctx.font = 'bold 40px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(currentCat.icon, emblemX, emblemY);
-  ctx.restore();
-
-  // Titles
-  const textLeft = 210;
-  ctx.save();
-  ctx.fillStyle = currentCat.accent;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('PANDA.IN • BANTUAN', textLeft, 90);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText(currentCat.title, textLeft, 125);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '14px sans-serif';
-  ctx.fillText(currentCat.desc, textLeft, 155);
-  ctx.restore();
-
-  // Bottom Notice Cards
-  const bY = 195;
-  const bH = 80;
-  const bW = 250;
-
-  // Box 1: Etika
-  ctx.save();
-  roundRect(ctx, textLeft, bY, bW, bH, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('PANDUAN PEMBUATAN', textLeft + 14, bY + 22);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  drawWrappedText(ctx, 'Jelaskan kendala dengan sopan, santun, dan sertakan bukti screenshot jika ada.', textLeft + 14, bY + 40, bW - 28, 16, 2);
-  ctx.restore();
-
-  // Box 2: Staff Desk
-  const b2X = textLeft + bW + 16;
-  const b2W = 260;
-  ctx.save();
-  roundRect(ctx, b2X, bY, b2W, bH, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('TIM PENANGANAN', b2X + 14, bY + 22);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  drawWrappedText(ctx, 'Tiket ditangani langsung oleh tim staf server.', b2X + 14, bY + 40, b2W - 28, 16, 2);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders modern visual guide card for Booster Perks & Custom Roles (#custom-role).
- */
-export async function renderCustomRoleCard({ guildName = 'Panda.in' } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#171a4e');
-  bgGrad.addColorStop(0.5, '#14163f');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Outer frame & corners
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Top Right Badge
-  const pillText = 'EKSKLUSIF SERVER BOOSTER';
-  ctx.font = 'bold 11px sans-serif';
-  const pillWidth = ctx.measureText(pillText).width + 24;
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.18)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Emblem Left
-  const emblemX = 120;
-  const emblemY = 170;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(emblemX, emblemY, 60, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(43, 45, 120, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 38px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('P', emblemX, emblemY);
-  ctx.restore();
-
-  // Titles
-  const textLeft = 210;
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('PANDA.IN • HAK ISTIMEWA BOOSTER', textLeft, 90);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('CUSTOM ROLE', textLeft, 125);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '14px sans-serif';
-  ctx.fillText('Buat role sendiri, lalu atur nama, warna, dan ikonnya', textLeft, 155);
-  ctx.restore();
-
-  // 3 Perk boxes
-  const pY = 195;
-  const pH = 75;
-  const pW = 168;
-  const perks = [
-    { title: 'Warna Personal', desc: 'Pilihan solid hex, gradien, & ikon role' },
-    { title: 'Gift Role', desc: 'Bagikan custom role ke anggota lain' },
-    { title: 'Ubah Kapan Saja', desc: 'Nama, warna, dan ikon bisa diganti' },
-  ];
-
-  perks.forEach((p, idx) => {
-    const pX = textLeft + idx * (pW + 16);
-    ctx.save();
-    roundRect(ctx, pX, pY, pW, pH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(p.title, pX + 12, pY + 24);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '10px sans-serif';
-    drawWrappedText(ctx, p.desc, pX + 12, pY + 42, pW - 24, 13, 2);
-    ctx.restore();
-  });
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide card for new member orientation / #arrival (800x360).
- */
-export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
-  const width = 800;
-  const height = 360;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Subtle ambient gold glow
-  const goldAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 260);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Header Title
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('PANDA.IN • PANDUAN ANGGOTA BARU', 42, 58);
-
-  const serverName = guildName || 'Panda.in';
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '13px sans-serif';
-  ctx.fillText(`Selamat datang di ${serverName} • Ikuti 3 langkah awal berikut untuk memulai:`, 42, 82);
-  ctx.restore();
-
-  // Top Right Pill
-  const badgeText = 'MULAI DARI SINI';
-  ctx.save();
-  ctx.font = 'bold 11px sans-serif';
-  const badgeW = ctx.measureText(badgeText).width + 24;
-  const badgeX = width - 42 - badgeW;
-  roundRect(ctx, badgeX, 42, badgeW, 26, 13);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(badgeText, badgeX + badgeW / 2, 55);
-  ctx.restore();
-
-  // 3-Kolom Alur Langkah Pertama
-  const defaultSteps = [
-    {
-      num: '1',
-      title: 'Baca Aturan',
-      desc: 'Pahami tata tertib sebelum ikut berdiskusi.',
-    },
-    {
-      num: '2',
-      title: 'Pilih Role',
-      desc: 'Ambil role yang sesuai di channel pilihan role.',
-    },
-    {
-      num: '3',
-      title: 'Mulai Belajar',
-      desc: 'Buka channel diskusi dan ruang suara untuk belajar bareng.',
-    },
-  ];
-
-  const steps = Array.isArray(guideSteps) && guideSteps.length === 3 ? guideSteps : defaultSteps;
-  const colW = 226;
-  const colH = 170;
-  const startX = 42;
-  const gap = 19;
-  const colY = 105;
-
-  for (let i = 0; i < 3; i++) {
-    const s = steps[i] || defaultSteps[i];
-    const boxX = startX + i * (colW + gap);
-
-    ctx.save();
-    roundRect(ctx, boxX, colY, colW, colH, 12);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Step Number Badge (Gold circle)
-    const circX = boxX + 28;
-    const circY = colY + 30;
-    const circR = 14;
-    ctx.beginPath();
-    ctx.arc(circX, circY, circR, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.gold;
-    ctx.fill();
-    ctx.fillStyle = COLORS.navyDark;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(s.num || String(i + 1), circX, circY);
-
-    // Title
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText(s.title || `Langkah ${i + 1}`, boxX + 50, colY + 35);
-
-    // Divider
-    ctx.beginPath();
-    ctx.moveTo(boxX + 16, colY + 54);
-    ctx.lineTo(boxX + colW - 16, colY + 54);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Desc wrapped
-    ctx.fillStyle = COLORS.textSecondary;
-    ctx.font = '12px sans-serif';
-    drawWrappedText(ctx, s.desc || '', boxX + 16, colY + 76, colW - 32, 18, 4);
-    ctx.restore();
-  }
-
-  // Bottom tip bar
-  const tipY = 292;
-  const tipH = 34;
-  const tipW = width - 84;
-  ctx.save();
-  roundRect(ctx, 42, tipY, tipW, tipH, 8);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Butuh bantuan? Buka tiket atau ketik /panda bantuan', width / 2, tipY + tipH / 2);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual help and directory hub card for /panda bantuan (800x320).
- */
-export async function renderHelpGuideCard({ client, guildId } = {}) {
-  const width = 800;
-  const height = 320;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Radial Gold Glow
-  const goldAura = ctx.createRadialGradient(400, 60, 10, 400, 60, 260);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Header Title
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('PUSAT BANTUAN DAN DAFTAR FITUR PANDA.IN', 42, 56);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  ctx.fillText('Komunitas belajar UTBK-SNBT 2027', 42, 78);
-  ctx.restore();
-
-  // Status Pill: ALL SYSTEMS OPERATIONAL
-  const pillText = 'ALL SYSTEMS OPERATIONAL';
-  ctx.save();
-  ctx.font = 'bold 10px sans-serif';
-  const pillW = ctx.measureText(pillText).width + 20;
-  const pillX = width - 42 - pillW;
-  roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.success;
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ctx.fillStyle = COLORS.success;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillW / 2, 53);
-  ctx.restore();
-
-  // 4 Feature Module Boxes
-  const modules = [
-    { name: 'MUSIK', desc: 'Lavalink streaming, autoplay, dan lirik lagu berkualitas tinggi.' },
-    { name: 'LEVELING', desc: 'Sistem XP interaksi, rank card grafis, dan leaderboard server.' },
-    { name: 'MODERASI', desc: 'Proteksi server, tiket bantuan, dan log audit otomatis.' },
-    { name: 'KOMUNITAS', desc: 'Custom role, hall of fame booster, dan daftar staf server.' },
-  ];
-
-  const colW = 168;
-  const colH = 138;
-  const startX = 42;
-  const gap = 16;
-  const colY = 96;
-
-  for (let i = 0; i < 4; i++) {
-    const mod = modules[i];
-    const boxX = startX + i * (colW + gap);
-
-    ctx.save();
-    roundRect(ctx, boxX, colY, colW, colH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Module Icon & Name
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(mod.name, boxX + 14, colY + 30);
-
-    // Divider
-    ctx.beginPath();
-    ctx.moveTo(boxX + 14, colY + 44);
-    ctx.lineTo(boxX + colW - 14, colY + 44);
-    ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Module Desc
-    ctx.fillStyle = COLORS.textSecondary;
-    ctx.font = '11px sans-serif';
-    drawWrappedText(ctx, mod.desc, boxX + 14, colY + 64, colW - 28, 16, 4);
-    ctx.restore();
-  }
-
-  // Footer Strip
-  const footerY = 252;
-  const footerH = 34;
-  const footerW = width - 84;
-  ctx.save();
-  roundRect(ctx, 42, footerY, footerW, footerH, 8);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Gunakan dropdown menu di bawah untuk membuka detail command per divisi', width / 2, footerY + footerH / 2);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders modern graphic rank card for member profile in /level rank (800x260).
- */
-export async function renderRankCard({
-  member,
-  level = 1,
-  xp = 0,
-  xpNeeded = 1000,
-  totalXp = 0,
-  rankPosition = 1,
-} = {}) {
-  const width = 800;
-  const height = 260;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#1b1d55');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Auras
-  const avatarAura = ctx.createRadialGradient(105, 105, 10, 105, 105, 160);
-  avatarAura.addColorStop(0, 'rgba(103, 99, 226, 0.45)');
-  avatarAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = avatarAura;
-  ctx.fillRect(0, 0, width, height);
-
-  const goldAura = ctx.createRadialGradient(720, 50, 10, 720, 50, 160);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 16, 16, width - 32, height - 32, 14);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height, 28, 12);
-
-  // 1. Avatar Area
-  const avatarX = 105;
-  const avatarY = 105;
-  const avatarRadius = 50;
-
-  // Dual rings
-  ctx.save();
-  ctx.shadowColor = COLORS.goldGlow;
-  ctx.shadowBlur = 16;
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius + 4, 0, Math.PI * 2);
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius + 1, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Avatar loading with fallback
-  const rawUsername = member?.user?.username || member?.displayName || 'Anggota';
-  const avatarUrl = member?.user?.displayAvatarURL?.({ extension: 'png', size: 256 })
-    || member?.displayAvatarURL?.({ extension: 'png', size: 256 });
-  const avatarBuffer = await fetchImageSafe(avatarUrl);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
-  ctx.closePath();
-  ctx.clip();
-
-  if (avatarBuffer) {
-    try {
-      const img = await loadImage(avatarBuffer);
-      ctx.drawImage(img, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
-    } catch {
-      drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, rawUsername);
-    }
-  } else {
-    drawAvatarFallback(ctx, avatarX, avatarY, avatarRadius, rawUsername);
-  }
-  ctx.restore();
-
-  // Level Pill Badge beneath avatar
-  const pillW = 110;
-  const pillH = 26;
-  const pillX = avatarX - pillW / 2;
-  const pillY = 172;
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillW, pillH, 13);
-  const lvlGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
-  lvlGrad.addColorStop(0, COLORS.gold);
-  lvlGrad.addColorStop(1, COLORS.goldLight);
-  ctx.fillStyle = lvlGrad;
-  ctx.fill();
-
-  ctx.fillStyle = COLORS.navyDark;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`LEVEL ${level}`, avatarX, pillY + pillH / 2);
-  ctx.restore();
-
-  // 2. User Info & Rank
-  const textLeft = 195;
-
-  const rawDisplayName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Anggota';
-  const cleanDisplayName = rawDisplayName.length > 20 ? rawDisplayName.slice(0, 19) + '…' : rawDisplayName;
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText(cleanDisplayName, textLeft, 58);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '13px sans-serif';
-  const handle = `@${member?.user?.username || 'member'}`;
-  ctx.fillText(handle, textLeft, 80);
-
-  ctx.restore();
-
-  // Rank in Top Right Corner
-  ctx.save();
-  ctx.textAlign = 'right';
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('RANK', 750, 48);
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText(`#${rankPosition}`, 750, 80);
-  ctx.restore();
-
-  // 3. Progress Bar
-  const curXp = Number.isFinite(xp) ? Math.max(0, xp) : 0;
-  const reqXp = Number.isFinite(xpNeeded) && xpNeeded > 0 ? xpNeeded : 1000;
-  const pct = Math.min(1, Math.max(0, curXp / reqXp));
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('PROGRESS XP', textLeft, 108);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`${curXp.toLocaleString()} / ${reqXp.toLocaleString()} XP (${Math.round(pct * 100)}%)`, 750, 108);
-  ctx.restore();
-
-  const barY = 118;
-  const barW = 555;
-  const barH = 20;
-  ctx.save();
-  roundRect(ctx, textLeft, barY, barW, barH, 10);
-  ctx.fillStyle = '#1b1d55';
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  if (pct > 0) {
-    const fillW = Math.max(10, Math.floor(barW * pct));
-    roundRect(ctx, textLeft, barY, fillW, barH, 10);
-    const barGrad = ctx.createLinearGradient(textLeft, barY, textLeft + fillW, barY);
-    barGrad.addColorStop(0, '#6763E2');
-    barGrad.addColorStop(1, COLORS.gold);
-    ctx.fillStyle = barGrad;
-    ctx.fill();
-  }
-  ctx.restore();
-
-  // 4. Bottom Stats (Mini Cards)
-  const cardY = 155;
-  const cardW = 265;
-  const cardH = 55;
-
-  // Mini-card 1: Total XP
-  ctx.save();
-  roundRect(ctx, textLeft, cardY, cardW, cardH, 8);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 9px sans-serif';
-  ctx.fillText('TOTAL XP DIKUMPULKAN', textLeft + 14, cardY + 20);
-
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 15px sans-serif';
-  const effectiveTotal = totalXp || curXp;
-  ctx.fillText(`${effectiveTotal.toLocaleString()} XP`, textLeft + 14, cardY + 42);
-  ctx.restore();
-
-  // Mini-card 2: Next Level
-  const card2X = textLeft + cardW + 25;
-  ctx.save();
-  roundRect(ctx, card2X, cardY, cardW, cardH, 8);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.textMuted;
-  ctx.font = 'bold 9px sans-serif';
-  ctx.fillText('MENUJU LEVEL BERIKUTNYA', card2X + 14, cardY + 20);
-
-  const neededNext = Math.max(0, reqXp - curXp);
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 15px sans-serif';
-  ctx.fillText(`+${neededNext.toLocaleString()} XP`, card2X + 14, cardY + 42);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide for leveling mechanics and role rewards (800x300).
- */
-export async function renderLevelGuideCard() {
-  const width = 800;
-  const height = 300;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  const goldAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 240);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Header Title
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('PANDUAN LEVEL DAN XP', 42, 56);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  ctx.fillText('XP didapat dari diskusi. Role hadiah diatur oleh admin server.', 42, 78);
-  ctx.restore();
-
-  // Top Right Pill
-  const pillText = 'LEVEL SYSTEM';
-  ctx.save();
-  ctx.font = 'bold 10px sans-serif';
-  const pillW = ctx.measureText(pillText).width + 22;
-  const pillX = width - 42 - pillW;
-  roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillW / 2, 53);
-  ctx.restore();
-
-  // 2 Columns
-  const boxW = 345;
-  const boxH = 150;
-  const boxY = 88;
-
-  // Box 1: Mekanisme XP
-  ctx.save();
-  roundRect(ctx, 42, boxY, boxW, boxH, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('ATURAN PEROLEHAN XP', 58, boxY + 28);
-
-  ctx.beginPath();
-  ctx.moveTo(58, boxY + 40);
-  ctx.lineTo(42 + boxW - 16, boxY + 40);
-  ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  const rules = [
-    '• 15 - 25 XP per pesan (cooldown 60 detik)',
-    '• Jeda dan jumlah XP bisa diatur admin',
-    '• Channel spam & bot otomatis dikecualikan',
-    '• Pengali XP bisa dipasang saat event',
-  ];
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  rules.forEach((r, idx) => {
-    ctx.fillText(r, 58, boxY + 65 + idx * 22);
-  });
-  ctx.restore();
-
-  // Box 2: Tingkatan Role Reward
-  const box2X = 413;
-  ctx.save();
-  roundRect(ctx, box2X, boxY, boxW, boxH, 10);
-  ctx.fillStyle = COLORS.innerBoxBg;
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('TINGKATAN ROLE REWARD', box2X + 16, boxY + 28);
-
-  ctx.beginPath();
-  ctx.moveTo(box2X + 16, boxY + 40);
-  ctx.lineTo(box2X + boxW - 16, boxY + 40);
-  ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  const rewards = [
-    { badge: 'Lv 5', color: '#C3BFF5', title: 'Tahap awal', desc: 'Role hadiah bila diatur admin' },
-    { badge: 'Lv 10', color: '#C3BFF5', title: 'Mulai rutin', desc: 'Role hadiah bila diatur admin' },
-    { badge: 'Lv 20', color: '#F5C443', title: 'Konsisten', desc: 'Role hadiah bila diatur admin' },
-    { badge: 'Lv 50', color: '#C3BFF5', title: 'Paling tekun', desc: 'Role hadiah bila diatur admin' },
-  ];
-
-  rewards.forEach((rw, idx) => {
-    const itemY = boxY + 54 + idx * 23;
-    roundRect(ctx, box2X + 16, itemY, 40, 18, 9);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fill();
-    ctx.strokeStyle = rw.color;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = rw.color;
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(rw.badge, box2X + 36, itemY + 13);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(rw.title, box2X + 66, itemY + 13);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '11px sans-serif';
-    ctx.fillText(`• ${rw.desc}`, box2X + 165, itemY + 13);
-  });
-  ctx.restore();
-
-  // Bottom tip
-  const tipY = 248;
-  const tipH = 30;
-  const tipW = width - 84;
-  ctx.save();
-  roundRect(ctx, 42, tipY, tipW, tipH, 8);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Ketik /level rank untuk melihat profil level atau /level top untuk daftar teratas', width / 2, tipY + tipH / 2);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide for anonymous campus confessions & menfess (/kelola menfess panel) (800x320).
- */
-export async function renderConfessionGuideCard() {
-  const width = 800;
-  const height = 320;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#171a4e');
-  bgGrad.addColorStop(0.5, '#14163f');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Rose Gold and Gold Ambient Glow
-  const roseAura = ctx.createRadialGradient(250, 60, 10, 250, 60, 220);
-  roseAura.addColorStop(0, 'rgba(195, 191, 245, 0.18)');
-  roseAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = roseAura;
-  ctx.fillRect(0, 0, width, height);
-
-  const goldAura = ctx.createRadialGradient(650, 60, 10, 650, 60, 220);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Header Title
-  ctx.save();
-  ctx.fillStyle = '#C3BFF5';
-  ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('PANDA.IN MENFESS', 42, 56);
-
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  ctx.fillText('Ruang berbagi pesan, curhat, dan apresiasi secara anonim', 42, 78);
-  ctx.restore();
-
-  // Top Right Pill
-  const pillText = 'ANONIM';
-  ctx.save();
-  ctx.font = 'bold 10px sans-serif';
-  const pillW = ctx.measureText(pillText).width + 22;
-  const pillX = width - 42 - pillW;
-  roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(195, 191, 245, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = '#C3BFF5';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = '#C3BFF5';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillW / 2, 53);
-  ctx.restore();
-
-  // 3 Pillar Boxes
-  const pillars = [
-    {
-      title: 'ANONIM',
-      desc: 'Identitas pengirim tidak ditampilkan. Moderator tetap bisa melihatnya.',
-    },
-    {
-      title: 'FORMAT RAPI',
-      desc: 'Pilihan kolom From (samaran), To (target), dan Message curhat terstruktur.',
-    },
-    {
-      title: 'THREAD BALASAN',
-      desc: 'Setiap pesan menfess otomatis membuat thread diskusi interaktif anonim.',
-    },
-  ];
-
-  const colW = 226;
-  const colH = 118;
-  const startX = 42;
-  const gap = 19;
-  const colY = 92;
-
-  for (let i = 0; i < 3; i++) {
-    const p = pillars[i];
-    const boxX = startX + i * (colW + gap);
-
-    ctx.save();
-    roundRect(ctx, boxX, colY, colW, colH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(p.title, boxX + 16, colY + 28);
-
-    ctx.beginPath();
-    ctx.moveTo(boxX + 16, colY + 38);
-    ctx.lineTo(boxX + colW - 16, colY + 38);
-    ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.textSecondary;
-    ctx.font = '11px sans-serif';
-    drawWrappedText(ctx, p.desc, boxX + 16, colY + 56, colW - 32, 16, 3);
-    ctx.restore();
-  }
-
-  // Warning Banner at Bottom
-  const warnY = 222;
-  const warnH = 66;
-  const warnW = width - 84;
-  ctx.save();
-  roundRect(ctx, 42, warnY, warnW, warnH, 10);
-  ctx.fillStyle = 'rgba(217, 72, 72, 0.12)';
-  ctx.fill();
-  ctx.strokeStyle = '#D94848';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-
-  ctx.fillStyle = '#D94848';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('ETIKA & KETENTUAN PENGIRIMAN MENFESS', 60, warnY + 24);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '11px sans-serif';
-  ctx.fillText('Dilarang menyebarkan data pribadi (doxxing), fitnah, pelecehan, atau ujaran kebencian.', 60, warnY + 44);
-  ctx.fillText('Moderator memantau kepatuhan etika secara berkala demi kenyamanan bersama.', 60, warnY + 59);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide for community rules and code of conduct (/panda panduan) (800x340).
- */
-export async function renderRulesGuideCard({ guildName } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  const goldAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 260);
-  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
-  goldAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = goldAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Header Title
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('TATA TERTIB PANDA.IN', 42, 56);
-
-  const serverName = guildName || 'Panda.in';
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  ctx.fillText(`${serverName} • Aturan bersama supaya server tetap nyaman`, 42, 78);
-  ctx.restore();
-
-  // Top Right Pill
-  const pillText = 'CODE OF CONDUCT';
-  ctx.save();
-  ctx.font = 'bold 10px sans-serif';
-  const pillW = ctx.measureText(pillText).width + 22;
-  const pillX = width - 42 - pillW;
-  roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillW / 2, 53);
-  ctx.restore();
-
-  // 4 Pilar Tata Tertib (2x2 Grid)
-  const rules = [
-    {
-      title: 'Kejujuran Belajar',
-      desc: 'Dilarang membagikan bocoran soal, menawarkan joki, atau menyalin karya orang lain tanpa izin.',
-    },
-    {
-      title: 'Saling Menghargai',
-      desc: 'Dilarang merendahkan orang lain karena sekolah, pilihan jurusan, suku, agama, ras, atau gender.',
-    },
-    {
-      title: 'Keamanan & Privasi',
-      desc: 'Jaga data pribadi semua anggota. Dilarang menyebarkan percakapan privat tanpa izin.',
-    },
-    {
-      title: 'Saluran Tepat Topik',
-      desc: 'Gunakan channel sesuai topiknya, baik untuk diskusi soal maupun obrolan santai.',
-    },
-  ];
-
-  const colW = 345;
-  const rowH = 98;
-  const startX1 = 42;
-  const startX2 = 413;
-  const startY1 = 96;
-  const startY2 = 208;
-
-  const positions = [
-    { x: startX1, y: startY1 },
-    { x: startX2, y: startY1 },
-    { x: startX1, y: startY2 },
-    { x: startX2, y: startY2 },
-  ];
-
-  for (let i = 0; i < 4; i++) {
-    const r = rules[i];
-    const pos = positions[i];
-
-    ctx.save();
-    roundRect(ctx, pos.x, pos.y, colW, rowH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(r.title, pos.x + 14, pos.y + 24);
-
-    ctx.beginPath();
-    ctx.moveTo(pos.x + 14, pos.y + 34);
-    ctx.lineTo(pos.x + colW - 14, pos.y + 34);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.textSecondary;
-    ctx.font = '11px sans-serif';
-    drawWrappedText(ctx, r.desc, pos.x + 14, pos.y + 52, colW - 28, 16, 3);
-    ctx.restore();
-  }
-
-  // Bottom gold subtle line
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(42, 318);
-  ctx.lineTo(width - 42, 318);
-  ctx.strokeStyle = 'rgba(245, 196, 67, 0.35)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide for temporary voice rooms (Join-to-Create) (800x280).
- */
-export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
-  const width = 800;
-  const height = 280;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  const cyanAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 240);
-  cyanAura.addColorStop(0, 'rgba(103, 99, 226, 0.18)');
-  cyanAura.addColorStop(1, 'transparent');
-  ctx.fillStyle = cyanAura;
-  ctx.fillRect(0, 0, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 18, 18, width - 36, height - 36, 14);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height, 28, 12);
-
-  // Header Title
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('PANDUAN KONTROL RUANG SUARA (JTC)', 42, 54);
-
-  const cleanRoom = channelName || 'Private Room';
-  const cleanOwner = ownerName || 'Host Ruang';
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '12px sans-serif';
-  ctx.fillText(`Ruang: ${cleanRoom} • Pemilik: ${cleanOwner}`, 42, 74);
-  ctx.restore();
-
-  // Top Right Pill
-  const pillText = 'VOICE ROOM ACTIVE';
-  ctx.save();
-  ctx.font = 'bold 10px sans-serif';
-  const pillW = ctx.measureText(pillText).width + 20;
-  const pillX = width - 42 - pillW;
-  roundRect(ctx, pillX, 38, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.info;
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ctx.fillStyle = '#C3BFF5';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillW / 2, 51);
-  ctx.restore();
-
-  // 6 Action Buttons (3 cols x 2 rows)
-  const buttons = [
-    { title: 'Kunci / Buka', desc: 'Batasi akses hanya untuk teman tertentu.' },
-    { title: 'Sembunyikan', desc: 'Buat ruang tidak terlihat oleh member lain.' },
-    { title: 'Ganti Nama', desc: 'Sesuaikan nama ruang (contoh: Bahas Soal PU).' },
-    { title: 'Batas User', desc: 'Atur kuota maksimal peserta (1 - 99 orang).' },
-    { title: 'Bitrate Suara', desc: 'Sesuaikan kualitas audio (64 - 384 kbps).' },
-    { title: 'Klaim / Transfer', desc: 'Pindahkan host jika ketua offline.' },
-  ];
-
-  const colW = 226;
-  const rowH = 58;
-  const startX = 42;
-  const gapX = 19;
-  const startY1 = 88;
-  const startY2 = 154;
-
-  for (let i = 0; i < 6; i++) {
-    const btn = buttons[i];
-    const colIdx = i % 3;
-    const rowIdx = Math.floor(i / 3);
-    const boxX = startX + colIdx * (colW + gapX);
-    const boxY = rowIdx === 0 ? startY1 : startY2;
-
-    ctx.save();
-    roundRect(ctx, boxX, boxY, colW, rowH, 8);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(btn.title, boxX + 12, boxY + 22);
-
-    ctx.fillStyle = COLORS.textSecondary;
-    ctx.font = '10px sans-serif';
-    drawWrappedText(ctx, btn.desc, boxX + 12, boxY + 40, colW - 24, 14, 2);
-    ctx.restore();
-  }
-
-  // Bottom Etika Mini-Banner
-  const bannerY = 222;
-  const bannerH = 30;
-  const bannerW = width - 84;
-  ctx.save();
-  roundRect(ctx, 42, bannerY, bannerW, bannerH, 8);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
-  ctx.fill();
-  ctx.strokeStyle = '#2F3178';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Gunakan fitur mute/push-to-talk di ruang publik agar diskusi tetap kondusif.', width / 2, bannerY + bannerH / 2);
-  ctx.restore();
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide card for the Birthday feature (800x340).
- */
-export async function renderBirthdayGuideCard({ guildName = 'Panda.in' } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Outer frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Top pill
-  const pillText = 'KALENDER ULANG TAHUN';
-  ctx.font = 'bold 11px sans-serif';
-  const pillWidth = ctx.measureText(pillText).width + 24;
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.goldLight;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Emblem Left
-  const iconX = 120;
-  const iconY = 170;
-  const iconR = 64;
-
-  ctx.save();
-  ctx.shadowColor = COLORS.goldGlow;
-  ctx.shadowBlur = 16;
-  ctx.beginPath();
-  ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 44px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('P', iconX, iconY);
-  ctx.restore();
-
-  // Right Side Titles
-  const textLeft = 210;
-
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`PENGINGAT HARI SPESIAL • ${guildName.toUpperCase()}`, textLeft, 85);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('ULANG TAHUN ANGGOTA', textLeft, 120);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '14px sans-serif';
-  ctx.fillText('Simpan tanggalnya, ucapan dikirim otomatis pada harinya', textLeft, 145);
-  ctx.restore();
-
-  // 3 Process Step Boxes
-  const stepY = 180;
-  const stepH = 75;
-  const stepW = 168;
-  const steps = [
-    { num: '01', title: 'Atur Tanggal', desc: 'Gunakan /ultah set untuk mencatat tanggal ultah' },
-    { num: '02', title: 'Ucapan Otomatis', desc: 'Kartu ucapan spesial di channel pengumuman' },
-    { num: '03', title: 'Role Perayaan', desc: 'Dapatkan role khusus ulang tahun selama hari H' },
-  ];
-
-  steps.forEach((step, idx) => {
-    const sX = textLeft + idx * (stepW + 16);
-    ctx.save();
-    roundRect(ctx, sX, stepY, stepW, stepH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(step.num, sX + 12, stepY + 22);
-
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(step.title, sX + 12, stepY + 42);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '10px sans-serif';
-    drawWrappedText(ctx, step.desc, sX + 12, stepY + 58, stepW - 24, 12, 2);
-    ctx.restore();
-  });
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide card for Moderation & Server Conduct (800x340).
- */
-export async function renderModGuideCard({ guildName = 'Panda.in' } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Top Pill
-  const pillText = 'TATA TERTIB & MODERASI';
-  ctx.font = 'bold 11px sans-serif';
-  const pillWidth = ctx.measureText(pillText).width + 24;
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.gold;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Emblem Left
-  const iconX = 120;
-  const iconY = 170;
-  const iconR = 64;
-
-  ctx.save();
-  ctx.shadowColor = COLORS.goldGlow;
-  ctx.shadowBlur = 16;
-  ctx.beginPath();
-  ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 44px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('P', iconX, iconY);
-  ctx.restore();
-
-  // Right Side Titles
-  const textLeft = 210;
-
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`STANDAR KOMUNITAS • ${guildName.toUpperCase()}`, textLeft, 85);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('ATURAN ANGGOTA', textLeft, 120);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '14px sans-serif';
-  ctx.fillText('Menjaga ruang belajar tetap aman dan nyaman untuk semua', textLeft, 145);
-  ctx.restore();
-
-  // 3 Boxes
-  const stepY = 180;
-  const stepH = 75;
-  const stepW = 168;
-  const rules = [
-    { num: '01', title: 'Saling Menghormati', desc: 'Jaga kesopanan kepada semua anggota' },
-    { num: '02', title: 'Bebas Spam & Iklan', desc: 'Dilarang broadcast DM, phishing, atau spam invite' },
-    { num: '03', title: 'Eskalasi Terukur', desc: 'Sanksi bertahap mulai dari warn, timeout, hingga sanksi tegas' },
-  ];
-
-  rules.forEach((rule, idx) => {
-    const sX = textLeft + idx * (stepW + 16);
-    ctx.save();
-    roundRect(ctx, sX, stepY, stepW, stepH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.gold;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(rule.num, sX + 12, stepY + 22);
-
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(rule.title, sX + 12, stepY + 42);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '10px sans-serif';
-    drawWrappedText(ctx, rule.desc, sX + 12, stepY + 58, stepW - 24, 12, 2);
-    ctx.restore();
-  });
-
-  return canvas.toBuffer('image/png');
-}
-
-/**
- * Renders visual guide card for Server Stats (800x340).
- */
-export async function renderServerStatsGuideCard({ guildName = 'Panda.in' } = {}) {
-  const width = 800;
-  const height = 340;
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#171a4e');
-  bgGrad.addColorStop(1, '#0b0d2b');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  drawTechGrid(ctx, width, height);
-
-  // Frame
-  ctx.save();
-  roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = COLORS.cardBorder;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  drawCornerAccents(ctx, width, height);
-
-  // Top Pill
-  const pillText = 'LIVE TELEMETRI SERVER';
-  ctx.font = 'bold 11px sans-serif';
-  const pillWidth = ctx.measureText(pillText).width + 24;
-  const pillHeight = 28;
-  const pillX = width - 45 - pillWidth;
-  const pillY = 38;
-
-  ctx.save();
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(27, 29, 85, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = '#C3BFF5';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = '#C3BFF5';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
-  ctx.restore();
-
-  // Emblem Left
-  const iconX = 120;
-  const iconY = 170;
-  const iconR = 64;
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
-  ctx.fill();
-  ctx.strokeStyle = '#C3BFF5';
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = '#C3BFF5';
-  ctx.font = 'bold 44px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('P', iconX, iconY);
-  ctx.restore();
-
-  // Right Side Titles
-  const textLeft = 210;
-
-  ctx.save();
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`STATISTIK POPULASI • ${guildName.toUpperCase()}`, textLeft, 85);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('CHANNEL COUNTER REAL-TIME', textLeft, 120);
-  ctx.restore();
-
-  ctx.save();
-  ctx.fillStyle = COLORS.textSecondary;
-  ctx.font = '14px sans-serif';
-  ctx.fillText('Jumlah anggota dan bot dihitung otomatis', textLeft, 145);
-  ctx.restore();
-
-  // 3 Stat Boxes
-  const stepY = 180;
-  const stepH = 75;
-  const stepW = 168;
-  const items = [
-    { num: '01', title: 'Total Member', desc: 'Menghitung seluruh pengguna yang bergabung di server' },
-    { num: '02', title: 'Anggota', desc: 'Menghitung anggota tanpa menyertakan bot' },
-    { num: '03', title: 'Voice & Bot', desc: 'Pemantauan channel voice aktif dan layanan bot' },
-  ];
-
-  items.forEach((item, idx) => {
-    const sX = textLeft + idx * (stepW + 16);
-    ctx.save();
-    roundRect(ctx, sX, stepY, stepW, stepH, 10);
-    ctx.fillStyle = COLORS.innerBoxBg;
-    ctx.fill();
-    ctx.strokeStyle = '#2F3178';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = '#C3BFF5';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(item.num, sX + 12, stepY + 22);
-
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(item.title, sX + 12, stepY + 42);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '10px sans-serif';
-    drawWrappedText(ctx, item.desc, sX + 12, stepY + 58, stepW - 24, 12, 2);
-    ctx.restore();
-  });
-
-  return canvas.toBuffer('image/png');
 }

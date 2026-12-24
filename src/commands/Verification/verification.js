@@ -185,7 +185,7 @@ async function handleSetup(interaction, guild, client) {
     await InteractionHelper.safeDefer(interaction);
 
     const verifyMessage = await verificationChannel.send(
-        await buildVerificationPanelMessage(guild, { message, buttonText })
+        await buildVerificationPanelMessage({ message, buttonText })
     );
 
     guildConfig.verification = {

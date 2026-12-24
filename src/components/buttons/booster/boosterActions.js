@@ -71,7 +71,7 @@ export default {
       const existing = await getUserBoosterRole(client, interaction.guildId, interaction.user.id);
       if (!existing) {
         return interaction.reply({
-          content: '❌ Kamu belum memiliki custom role. Buat terlebih dahulu dengan tombol **Create Role**!',
+          content: 'Belum ada custom role. Buat dulu lewat tombol **Buat role**.',
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -98,7 +98,7 @@ export default {
       const existing = await getUserBoosterRole(client, interaction.guildId, interaction.user.id);
       if (!existing) {
         return interaction.reply({
-          content: '❌ Kamu belum memiliki custom role. Buat terlebih dahulu dengan tombol **Create Role**!',
+          content: 'Belum ada custom role. Buat dulu lewat tombol **Buat role**.',
           flags: MessageFlags.Ephemeral,
         });
       }

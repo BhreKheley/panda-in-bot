@@ -1,86 +1,48 @@
-import { AttachmentBuilder } from 'discord.js';
 import { getGuildConfig, patchGuildConfig } from './config/guildConfig.js';
 import { renderTicketSubPanel } from '../ui/panels/ticketSubPanel.js';
-import { buildCategoryTicketPanel } from './ticket/ticketCategoryPanels.js';
-import { renderTicketGuideCard } from '../utils/imageGenerator.js';
+import { deployTicketPanel, ticketCategory } from './ticket/ticketCategoryPanels.js';
+import { visibleToEveryone } from '../utils/channelPrivacy.js';
 import { logger } from '../utils/logger.js';
 
-let selectedDeployChannel = null;
+const targetChannels = new Map(); // pilihan channel tujuan per server dan per admin
 
 export async function handleTicketConfigAction(interaction, client) {
-  const customId = interaction.customId;
-  const guild = interaction.guild;
-  const guildConfig = await getGuildConfig(client, guild.id);
+  const { guild } = interaction;
+  const [, , action, arg] = interaction.customId.split(':');
+  const picked = interaction.values?.[0] ?? null;
+  const targetKey = `${guild.id}:${interaction.user.id}`;
+  const show = async (notice) => interaction.update(await renderTicketSubPanel(client, guild, { notice }));
 
-  // 1. Staff Role Select
-  if (customId === 'setup:ticket:staff_role') {
-    const roleId = interaction.values?.[0] || null;
-    await patchGuildConfig(client, guild.id, { ticketStaffRoleId: roleId });
-    const panel = await renderTicketSubPanel(client, guild, {
-      notice: roleId ? `✅ Role staff tiket diatur ke <@&${roleId}>.` : 'ℹ️ Role staff tiket dikosongkan.',
-    });
-    return interaction.update(panel);
+  if (action === 'category') {
+    await patchGuildConfig(client, guild.id, { ticketCategoryId: picked });
+    return show(picked ? `Tiket baru dibuat di kategori <#${picked}>.` : 'Kategori dikosongkan. Bot memakai kategori bernama Tiket.');
+  }
+  if (action === 'logs') {
+    await patchGuildConfig(client, guild.id, { ticketLogsChannelId: picked, ticketTranscriptChannelId: picked });
+    if (!picked) return show('Channel ticket-logs dikosongkan. Tiket tidak bisa dihapus sampai channel ini diatur.');
+    return show(`Catatan dan transkrip tiket dikirim ke <#${picked}>.${visibleToEveryone(guild, picked) ? '\n**Peringatan:** channel itu terlihat oleh semua anggota, jadi isi transkrip ikut terbaca.' : ''}`);
+  }
+  if (action === 'target_channel') {
+    if (picked) targetChannels.set(targetKey, picked);
+    else targetChannels.delete(targetKey);
+    return show(picked ? `Channel tujuan: <#${picked}>. Tekan tombol jenis tiket untuk memasang panelnya.` : 'Channel tujuan dikosongkan. Panel dipasang di channel ini.');
   }
 
-  // 2. Target Channel Select
-  if (customId === 'setup:ticket:target_channel') {
-    selectedDeployChannel = interaction.values?.[0] || null;
-    const panel = await renderTicketSubPanel(client, guild, {
-      notice: selectedDeployChannel
-        ? `🎯 Channel target dipilih: <#${selectedDeployChannel}>. Klik tombol kategori di bawah untuk memasang.`
-        : 'ℹ️ Pilihan channel target dibatalkan.',
-    });
-    return interaction.update(panel);
+  const config = await getGuildConfig(client, guild.id);
+  if (action === 'toggle_dm') {
+    const next = config.dmOnClose === false;
+    await patchGuildConfig(client, guild.id, { dmOnClose: next });
+    return show(next ? 'Pembuat tiket dikirimi DM saat tiketnya ditutup.' : 'DM penutupan tiket dimatikan.');
   }
-
-  // 3. Toggle DM on Close
-  if (customId === 'setup:ticket:toggle_dm') {
-    const next = !(guildConfig.ticketDmOnClose ?? true);
-    await patchGuildConfig(client, guild.id, { ticketDmOnClose: next });
-    const panel = await renderTicketSubPanel(client, guild, {
-      notice: next ? '🔔 Notifikasi DM saat tiket ditutup diaktifkan.' : '🔕 Notifikasi DM saat tiket ditutup dinonaktifkan.',
-    });
-    return interaction.update(panel);
-  }
-
-  // 4. Deploy Category Panels (bantuan, report, suggestion)
-  if (customId.startsWith('setup:ticket:deploy:')) {
-    const category = customId.split(':')[3];
-    const targetChannelId = selectedDeployChannel || interaction.channelId;
-    const channel = guild.channels.cache.get(targetChannelId);
-
-    if (!channel) {
-      const panel = await renderTicketSubPanel(client, guild, {
-        notice: '❌ Channel tujuan tidak ditemukan.',
-      });
-      return interaction.update(panel);
-    }
-
+  if (action === 'deploy') {
+    const channel = guild.channels.cache.get(targetChannels.get(targetKey) ?? interaction.channelId);
+    if (!channel) return show('Channel tujuan tidak ditemukan.');
     try {
-      const panelPayload = buildCategoryTicketPanel(category);
-      const cardBuffer = await renderTicketGuideCard({ category, guildName: guild.name });
-      const file = new AttachmentBuilder(cardBuffer, { name: `ticket-${category}-guide.png` });
-
-      if (panelPayload.embeds && panelPayload.embeds[0]) {
-        panelPayload.embeds[0].setImage(`attachment://ticket-${category}-guide.png`);
-      }
-
-      await channel.send({
-        ...panelPayload,
-        files: [file],
-      });
-
-      const panel = await renderTicketSubPanel(client, guild, {
-        notice: `🚀 Panel Tiket **${category.toUpperCase()}** berhasil dipasang di ${channel.toString()}!`,
-      });
-      return interaction.update(panel);
-    } catch (err) {
-      logger.error(`Error deploying ticket panel (${category}):`, err);
-      const panel = await renderTicketSubPanel(client, guild, {
-        notice: `❌ Gagal memasang panel tiket: ${err.message}`,
-      });
-      return interaction.update(panel);
+      await deployTicketPanel(guild, config, channel, arg);
+      return show(`Panel tiket ${ticketCategory(arg).name.toLowerCase()} terpasang di <#${channel.id}>.`);
+    } catch (error) {
+      if (!error.userMessage) logger.error(`Panel tiket ${arg} gagal dipasang:`, error);
+      return show(error.userMessage ?? 'Panel gagal dipasang. Periksa izin bot di channel tujuan.');
     }
   }
 }
-

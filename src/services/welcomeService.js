@@ -6,7 +6,7 @@ import { formatWelcomeMessage } from '../utils/welcome.js';
 
 export const WELCOME_DEFAULT_MESSAGE =
   'Halo {user}. Ini **{server}**, tempat belajar bareng buat pejuang PTN. Gw Pajri. Cari kursi, terus buka soalnya.';
-export const GOODBYE_DEFAULT_MESSAGE = '**{user.username}** telah meninggalkan **{server}**. Sampai jumpa!';
+export const GOODBYE_DEFAULT_MESSAGE = '**{user.username}** keluar dari **{server}**. Kursinya gw simpenin dulu.';
 export const WELCOME_DEFAULT_TITLE = 'Selamat Datang, {user.username}!';
 export const GOODBYE_DEFAULT_TITLE = 'Sampai Jumpa';
 export const MAX_AUTOROLES = 5;
@@ -35,8 +35,8 @@ export function buildWelcomeEmbed({ member, config, inviterId = null, guideChann
   const { user, guild } = member;
   const data = { user, guild, member };
   const fields = [
-    { name: '📍 Member Ke-', value: `#${guild.memberCount}`, inline: true },
-    { name: '🔗 Diundang oleh', value: inviterId ? `<@${inviterId}>` : 'Tidak terdeteksi (link langsung)', inline: true },
+    { name: 'Anggota ke', value: String(guild.memberCount), inline: true },
+    ...(inviterId ? [{ name: 'Diundang oleh', value: `<@${inviterId}>`, inline: true }] : []),
   ];
   if (guideChannelId) {
     fields.push({ name: 'Langkah pertama', value: `Baca panduan di <#${guideChannelId}> dulu. Habis itu ambil role lu.`, inline: false });
@@ -65,7 +65,7 @@ export function buildGoodbyeEmbed({ member, config }) {
     tone: 'panel',
     thumbnail: resolveThumbnail(config.goodbyeThumbnail, user, guild),
     image: config.goodbyeImage || undefined,
-    fields: [{ name: '👥 Jumlah Member', value: String(guild.memberCount), inline: true }],
+    fields: [{ name: 'Jumlah anggota', value: String(guild.memberCount), inline: true }],
   });
 }
 

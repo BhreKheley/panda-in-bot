@@ -1,4 +1,4 @@
-import { ChannelType, PermissionFlagsBits, AttachmentBuilder } from 'discord.js';
+import { ChannelType, PermissionFlagsBits } from 'discord.js';
 import {
   getServerCounters,
   saveServerCounters,
@@ -7,8 +7,7 @@ import {
   getCounterTypeLabel,
 } from './serverstatsService.js';
 import { renderServerStatsSubPanel } from '../ui/panels/serverStatsSubPanel.js';
-import { getCachedGuideCard, renderServerStatsGuideCard } from '../utils/imageGenerator.js';
-import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
+import { buildServerStatsPanel } from '../ui/publicPanels.js';
 import { logger } from '../utils/logger.js';
 
 export async function handleServerStatsConfigAction(interaction, client) {
@@ -68,25 +67,7 @@ export async function handleServerStatsConfigAction(interaction, client) {
       }
       notice = `🔄 Berhasil memperbarui **${updatedCount}/${counters.length}** counter statistik server!`;
     } else if (customId === 'setup:stats:send_card') {
-      const cardBuffer = await getCachedGuideCard('stats-guide-card', renderServerStatsGuideCard, {
-        guildName: guild.name,
-      });
-      const files = [new AttachmentBuilder(cardBuffer, { name: 'stats-guide.png' })];
-
-      const embed = pandaEmbed()
-        .setColor(PANDA_COLORS.accent)
-        .setTitle('Statistik server')
-        .setDescription(
-          'Channel statistik server diperbarui secara berkala oleh bot untuk menampilkan jumlah anggota.\n\n' +
-          '• **Akurat & Terkunci:** Channel berbentuk voice channel yang terkunci (hanya dapat dilihat).\n' +
-          '• **Real-Time Update:** Jumlah diperbarui secara otomatis saat ada anggota yang bergabung atau keluar.'
-        )
-        .setImage('attachment://stats-guide.png');
-
-      await interaction.channel.send({
-        embeds: [embed],
-        files,
-      });
+      await interaction.channel.send(await buildServerStatsPanel());
 
       notice = '🖼️ Banner panduan statistik berhasil dipasang di channel ini!';
     }

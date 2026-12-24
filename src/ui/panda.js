@@ -1,13 +1,20 @@
 // Builder bersama untuk tampilan Panda.in.
-// SATU-SATUNYA tempat embed dibuat: warna, footer, dan format teks diambil dari
+// Panel publik (Components V2) lewat buildPandaPanel, embed lewat buildPandaEmbed.
+// SATU-SATUNYA tempat keduanya dibuat: warna, footer, dan format teks diambil dari
 // botConfig.embeds (sumber kebenaran tunggal), sehingga semua fitur tampil seragam.
 
 import {
   ActionRowBuilder,
+  AttachmentBuilder,
   ButtonBuilder,
   ButtonStyle,
+  ContainerBuilder,
   EmbedBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   MessageFlags,
+  SeparatorBuilder,
+  TextDisplayBuilder,
 } from 'discord.js';
 import { getColor, botConfig } from '../config/bot.js';
 
@@ -122,6 +129,50 @@ export function buildPandaEmbed({
   return embed;
 }
 
+const PANEL_TEXT_MAX = 4000; // batas Discord untuk seluruh teks satu pesan Components V2
+
+/**
+ * Pesan panel publik: gambar, judul, penjelasan, garis pemisah, lalu tombol dalam satu bingkai.
+ * Hasilnya langsung dipakai di `channel.send()`. Pesan Components V2 tidak boleh ditambah `content` atau `embeds`.
+ * Mention dimatikan karena, berbeda dengan embed, mention di teks panel benar-benar mengirim notifikasi.
+ * @param {{
+ *   title: string, description?: string, fields?: {name:string,value:string}[], note?: string,
+ *   card?: {name:string, buffer:Buffer}, rows?: ActionRowBuilder[], tone?: keyof typeof PANDA_TOKENS,
+ * }} opts
+ */
+export function buildPandaPanel({ title, description, fields = [], note, card, rows = [], tone = 'accent' }) {
+  const container = new ContainerBuilder().setAccentColor(resolveColor(undefined, tone));
+  const files = [];
+  let left = PANEL_TEXT_MAX;
+  const addText = (text) => {
+    const content = clip(cleanText(text), left);
+    if (!content) return;
+    left -= content.length;
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
+  };
+  const addSeparator = () => container.addSeparatorComponents(new SeparatorBuilder());
+
+  if (card?.buffer) {
+    files.push(new AttachmentBuilder(card.buffer, { name: card.name }));
+    container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
+      new MediaGalleryItemBuilder().setURL(`attachment://${card.name}`).setDescription(clip(title, 256)),
+    ));
+  }
+  addText([`## ${title}`, description].filter(Boolean).join('\n'));
+  const body = fields.filter((f) => f?.name && f?.value).map((f) => `**${f.name}**\n${f.value}`).join('\n\n');
+  if (body) {
+    addSeparator();
+    addText(body);
+  }
+  if (rows.length) {
+    addSeparator();
+    container.addActionRowComponents(...rows);
+  }
+  if (note) addText(`-# ${note}`);
+
+  return { components: [container], files, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } };
+}
+
 /** Embed dasar Panda.in (warna + footer + timestamp) untuk dirangkai lewat method EmbedBuilder. */
 export function pandaEmbed(opts = {}) {
   return buildPandaEmbed(opts);
@@ -170,7 +221,7 @@ export function parsePandaId(customId = '') {
 
 /** Balasan ephemeral standar: pemanggil selalu tahu hasilnya. */
 export function ephemeral(payload) {
-  return { ...payload, flags: MessageFlags.Ephemeral };
+  return { ...payload, flags: (payload.flags ?? 0) | MessageFlags.Ephemeral };
 }
 
 function capitalize(s) {

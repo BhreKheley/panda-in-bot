@@ -26,7 +26,7 @@ export default buildComposite({
   category: 'Admin',
   defaultPermissions: PermissionFlagsBits.ManageGuild,
   entries: [
-    { kind: 'group', name: 'tiket', description: 'Atur sistem tiket', module: ticket, category: 'Ticket', only: ['setup', 'deploy', 'dashboard'] },
+    { kind: 'group', name: 'tiket', description: 'Atur sistem tiket', module: ticket, category: 'Ticket', only: ['deploy'] },
     { kind: 'group', name: 'verifikasi', description: 'Atur verifikasi anggota', module: verification, category: 'Verification' },
     { kind: 'group', name: 'level', description: 'Atur leveling dan XP member', module: level, category: 'Leveling' },
     { kind: 'group', name: 'logging', description: 'Atur log aktivitas server', module: logging, category: 'Logging' },

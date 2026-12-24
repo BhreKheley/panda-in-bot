@@ -288,15 +288,19 @@ export const JtcConfigSchema = z
 // 7. Moderation Policy Schema
 export const ModerationEscalationSchema = z
   .object({
-    enabled: z.boolean().default(false),
+    enabled: z.boolean().default(true),
     timeoutAt: z.number().int().min(0).max(20).default(3),
     timeoutMinutes: z.number().int().min(1).max(40320).default(60),
+    timeout2At: z.number().int().min(0).max(20).default(5),
+    timeout2Minutes: z.number().int().min(1).max(40320).default(1440),
     kickAt: z.number().int().min(0).max(20).default(0),
   })
   .default({
-    enabled: false,
+    enabled: true,
     timeoutAt: 3,
     timeoutMinutes: 60,
+    timeout2At: 5,
+    timeout2Minutes: 1440,
     kickAt: 0,
   });
 
@@ -308,9 +312,11 @@ export const ModerationPolicySchema = z
     logChannel: z.string().nullable().optional().default(null),
     appealsEnabled: z.boolean().default(false),
     escalation: ModerationEscalationSchema.optional().default({
-      enabled: false,
+      enabled: true,
       timeoutAt: 3,
       timeoutMinutes: 60,
+      timeout2At: 5,
+      timeout2Minutes: 1440,
       kickAt: 0,
     }),
   })
@@ -322,9 +328,11 @@ export const ModerationPolicySchema = z
     logChannel: null,
     appealsEnabled: false,
     escalation: {
-      enabled: false,
+      enabled: true,
       timeoutAt: 3,
       timeoutMinutes: 60,
+      timeout2At: 5,
+      timeout2Minutes: 1440,
       kickAt: 0,
     },
   });
@@ -452,6 +460,19 @@ export const GuildConfigSchema = z
     welcomeMessage: z.string().optional(),
     autoRole: z.string().nullable().optional(),
     dmOnClose: z.boolean().optional(),
+    // Tim inti (src/services/teamRoles.js).
+    founderRoleId: z.string().nullable().optional(),
+    adminRoleId: z.string().nullable().optional(),
+    ticketCategoryId: z.string().nullable().optional(),
+    ticketLogsChannelId: z.string().nullable().optional(),
+    ticketTranscriptChannelId: z.string().nullable().optional(),
+    // Channel jebakan (src/services/trapService.js).
+    trap: z.object({
+      enabled: z.boolean().default(false),
+      channelId: z.string().nullable().default(null),
+      messageId: z.string().nullable().default(null),
+      appeal: z.string().max(500).default(''),
+    }).optional(),
     reportChannelId: z.string().nullable().optional(),
     birthdayChannelId: z.string().nullable().optional(),
     premiumRoleId: z.string().nullable().optional(),
@@ -660,7 +681,8 @@ export function normalizeModerationPolicy(raw = {}, defaults = {}) {
   merged.autoMuteDuration = typeof timeoutMins === 'number' && Number.isFinite(timeoutMins) ? Math.min(Math.max(timeoutMins, 1), 40320) : 60;
 
   merged.escalation = {
-    enabled: Boolean(esc.enabled),
+    ...esc,
+    enabled: typeof esc.enabled === 'boolean' ? esc.enabled : true,
     timeoutAt: merged.maxWarnings,
     timeoutMinutes: merged.autoMuteDuration,
     kickAt: typeof esc.kickAt === 'number' && Number.isFinite(esc.kickAt) ? Math.min(Math.max(esc.kickAt, 0), 20) : 0,
