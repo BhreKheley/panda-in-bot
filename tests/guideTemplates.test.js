@@ -34,9 +34,9 @@ test('M3 Visual Guide Templates: PNG 8-byte signature and byte threshold (>30,00
     assert.ok(defaultBuffer.length > 30000, `Buffer length (${defaultBuffer.length}) must be > 30,000 bytes`);
 
     const customBuffer = await renderWelcomeGuideCard({
-      guildName: 'Komunitas Fasilkom UI 2026',
+      guildName: 'Komunitas Panda.in 2026',
       guideSteps: [
-        { num: 'A', title: 'Verifikasi SIAK', desc: 'Lakukan verifikasi akun SIAK-NG Anda.' },
+        { num: 'A', title: 'Baca Aturan', desc: 'Pahami tata tertib server.' },
         { num: 'B', title: 'Pilih Peminatan', desc: 'Pilih jalur Ilkom atau SI.' },
         { num: 'C', title: 'Eksplorasi Lab', desc: 'Kunjungi lab riset dan circle nugas.' },
       ],
@@ -47,7 +47,7 @@ test('M3 Visual Guide Templates: PNG 8-byte signature and byte threshold (>30,00
 
   await t.test('renderHelpGuideCard generates valid PNG > 30,000 bytes', async () => {
     const buffer = await renderHelpGuideCard({
-      client: { user: { username: 'Pacil-Bot' } },
+      client: { user: { username: 'Pajri' } },
       guildId: 'mock-guild-id',
     });
     assert.ok(Buffer.isBuffer(buffer), 'Output must be a Buffer');
@@ -59,7 +59,7 @@ test('M3 Visual Guide Templates: PNG 8-byte signature and byte threshold (>30,00
     const buffer = await renderRankCard({
       member: {
         user: {
-          username: 'akame_fasilkom',
+          username: 'akame_panda',
           globalName: 'Akame Mahasiswa',
         },
       },
@@ -89,7 +89,7 @@ test('M3 Visual Guide Templates: PNG 8-byte signature and byte threshold (>30,00
   });
 
   await t.test('renderRulesGuideCard generates valid PNG > 30,000 bytes', async () => {
-    const buffer = await renderRulesGuideCard({ guildName: 'FASILKOM UI' });
+    const buffer = await renderRulesGuideCard({ guildName: 'PANDA.IN' });
     assert.ok(Buffer.isBuffer(buffer), 'Output must be a Buffer');
     assertValidPng(buffer, 30000);
     assert.ok(buffer.length > 30000, `Buffer length (${buffer.length}) must be > 30,000 bytes`);
@@ -108,7 +108,7 @@ test('M3 Visual Guide Templates: PNG 8-byte signature and byte threshold (>30,00
   await t.test('Preserves existing renderWelcomeCard and renderBoostCard', async () => {
     const welcome = await renderWelcomeCard({
       member: { user: { username: 'newbie' } },
-      guild: { name: 'Fasilkom UI' },
+      guild: { name: 'Panda.in' },
       inviterTag: 'Akame#0001',
       memberCount: 300,
     });
@@ -116,27 +116,27 @@ test('M3 Visual Guide Templates: PNG 8-byte signature and byte threshold (>30,00
 
     const boost = await renderBoostCard({
       member: { user: { username: 'booster_hero' } },
-      guild: { name: 'Fasilkom UI' },
+      guild: { name: 'Panda.in' },
       totalBoosts: 8,
       boostTier: 2,
     });
     assertValidPng(boost, 30000);
 
     const birthday = await renderBirthdayCard({
-      member: { user: { username: 'MahasiswaPacil' } },
-      guild: { name: 'Fasilkom UI' },
+      member: { user: { username: 'AnggotaPanda' } },
+      guild: { name: 'Panda.in' },
       dateString: '12 September',
-      wish: 'Selamat ulang tahun dari Fasilkom UI!',
+      wish: 'Selamat ulang tahun dari Panda.in!',
     });
     assertValidPng(birthday, 30000);
 
-    const bdayGuide = await renderBirthdayGuideCard({ guildName: 'Fasilkom UI' });
+    const bdayGuide = await renderBirthdayGuideCard({ guildName: 'Panda.in' });
     assertValidPng(bdayGuide, 30000);
 
-    const modGuide = await renderModGuideCard({ guildName: 'Fasilkom UI' });
+    const modGuide = await renderModGuideCard({ guildName: 'Panda.in' });
     assertValidPng(modGuide, 30000);
 
-    const statsGuide = await renderServerStatsGuideCard({ guildName: 'Fasilkom UI' });
+    const statsGuide = await renderServerStatsGuideCard({ guildName: 'Panda.in' });
     assertValidPng(statsGuide, 30000);
   });
 });

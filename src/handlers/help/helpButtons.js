@@ -2,7 +2,7 @@ import { createEmbed } from '../../utils/embeds.js';
 import { createAllCommandsMenu } from './helpSelectMenus.js';
 import { createInitialHelpMenu } from '../../commands/Core/help.js';
 import { buildStatusEmbed, buildStatusActionRow } from '../../commands/Core/status.js';
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 
 const BACK_BUTTON_ID = "help-back-to-main";
@@ -85,28 +85,19 @@ export const statusRefreshButton = {
 export const helpBugReportButton = {
     name: BUG_REPORT_BUTTON_ID,
     async execute(interaction, client) {
-        const supportButton = new ButtonBuilder()
-            .setLabel('Masuk Discord Pacil Baik').setEmoji('💬')
-            .setStyle(ButtonStyle.Link)
-            .setURL('https://discord.gg/QnWNz2dKCE');
-
-        const bugRow = new ActionRowBuilder().addComponents(supportButton);
-
         const bugReportEmbed = createEmbed({
-            title: '🐛 Lapor Bug & Kendala Command',
+            title: 'Lapor bug',
             description: [
-                'Menemukan command yang error atau fitur bot yang bermasalah di server **pacil baik**?',
+                'Pakai langkah ini bila ada command yang error.',
                 '',
-                '**Cara Melaporkan ke Tim Dev Pacil:**',
-                '• 📝 Sebutkan nama command yang bermasalah (misal: `/musik play` atau `/level rank`)',
-                '• 📋 Ceritakan pesan error atau screenshot kendala yang muncul',
-                '• 💻 Tag komti atau admin server di channel `#bot-support` / `#lapor-bug`',
-                '',
-                '*Laporan kamu sangat membantu agar bot Pacil Baik tetap lancar nemenin nugas anak-anak Fasilkom UI!*',
+                '**Cara melaporkan:**',
+                '• Sebutkan nama command yang bermasalah (misal: `/musik play` atau `/level rank`)',
+                '• Sertakan pesan error atau tangkapan layar',
+                '• Kirim lewat `/panda lapor` atau tiket bantuan',
             ].join('\n'),
             color: 'error',
             footer: {
-                text: 'Pacil Baik • Laporan Bug',
+                text: 'Panda.in • Laporan Bug',
                 iconURL: client.user.displayAvatarURL(),
             },
             timestamp: true,
@@ -114,7 +105,6 @@ export const helpBugReportButton = {
 
         await interaction.reply({
             embeds: [bugReportEmbed],
-            components: [bugRow],
             flags: MessageFlags.Ephemeral,
         });
     },

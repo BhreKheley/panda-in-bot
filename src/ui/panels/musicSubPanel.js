@@ -5,7 +5,7 @@ import {
   ChannelType,
   UserSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { MAX_TRACKED_BOTS, getTrackedBotIds } from '../../services/musicTrackerService.js';
 
 const MUSIC_BOT_KEYWORDS = ['jockie', 'flavi', 'lofi', 'rythm', 'fredboat', 'chip', 'groovy', 'music'];
@@ -48,14 +48,14 @@ export function renderMusicStatusEmbed(guild, botIds = []) {
           return `⚪ **${b.name}** — *Offline*`;
         }
       }).join('\n')
-    : '*Belum ada bot musik yang dipantau. Admin: pilih bot lewat `/pacilsetup` → Music Bot Status.*';
+    : '*Belum ada bot musik yang dipantau. Admin: pilih bot lewat `/pengaturan` → Music Bot Status.*';
 
-  const embed = buildPacilEmbed({
-    title: '🎶 Live Music Bot Tracker — Pacil Baik',
+  const embed = buildPandaEmbed({
+    title: '🎶 Live Music Bot Tracker — Panda.in',
     description:
-      'Status ketersediaan bot musik sekunder di voice channel server Pacil Baik Fasilkom UI.\n\n' +
+      'Status ketersediaan bot musik sekunder di voice channel server ini.\n\n' +
       'Gunakan status di bawah untuk melihat bot musik mana yang sedang kosong atau sedang bernyanyi:',
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: '🤖 Status Bot Musik Terdeteksi',
@@ -64,16 +64,16 @@ export function renderMusicStatusEmbed(guild, botIds = []) {
       },
       {
         name: '📌 Keterangan Indikator',
-        value: '🟢 **Available** = Siap dipanggil ke voice channel\n🔴 **In Use** = Sedang memutar lagu untuk mahasiswa\n⚪ **Offline** = Sedang mati / gangguan',
+        value: '🟢 **Available** = Siap dipanggil ke voice channel\n🔴 **In Use** = Sedang memutar lagu untuk anggota\n⚪ **Offline** = Sedang mati / gangguan',
         inline: false,
       },
       {
-        name: '🎧 Fitur Musik Internal Pacil Bot',
-        value: 'Kamu juga bisa memutar musik berdefinisi tinggi langsung via Pacil Bot dengan command `/musik play <lagu>`!',
+        name: '🎧 Fitur Musik Internal Pajri',
+        value: 'Musik juga bisa diputar lewat Pajri dengan `/musik play <lagu>`.',
         inline: false,
       },
     ],
-    footer: 'Makara Fasilkom UI • Music Status Dashboard',
+    footer: 'Panda.in • Music Status Dashboard',
   });
 
   return embed;

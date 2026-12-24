@@ -68,7 +68,7 @@ export const DEFAULT_GUILD_CONFIG = {
         leaveEmbed: {
             title: "👋 Goodbye",
             description: "{user.tag} has left the server.",
-            color: "#EF4444",
+            color: "#D94848",
             thumbnail: true,
             footer: "Goodbye from {server}!"
         },

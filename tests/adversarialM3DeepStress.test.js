@@ -105,14 +105,14 @@ test('Adversarial M3 Suite 1: PNG Buffer Integrity & IHDR Validation Across All 
   await t.test('Legacy cards renderWelcomeCard and renderBoostCard: signature, IHDR, and size > 30KB', async () => {
     const welcome = await renderWelcomeCard({
       member: { user: { username: 'maba_test' } },
-      guild: { name: 'Fasilkom' },
+      guild: { name: 'Panda.in' },
     });
     const welcomeInfo = inspectPngIhdr(welcome, 800, 340);
     assert.ok(welcomeInfo.length > 30000);
 
     const boost = await renderBoostCard({
       member: { user: { username: 'booster_test' } },
-      guild: { name: 'Fasilkom' },
+      guild: { name: 'Panda.in' },
     });
     const boostInfo = inspectPngIhdr(boost, 800, 340);
     assert.ok(boostInfo.length > 30000);
@@ -424,7 +424,7 @@ test('Adversarial M3 Suite 4: Adversarial Typography, Ellipsis & Boundary Inputs
 
     // Extreme text lengths in steps
     const extremeSteps = await renderWelcomeGuideCard({
-      guildName: 'FASILKOM UI '.repeat(20),
+      guildName: 'PANDA.IN '.repeat(20),
       guideSteps: [
         {
           num: '999',

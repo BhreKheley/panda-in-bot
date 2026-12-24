@@ -1,6 +1,6 @@
 import { MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { createPrivateCircle, circleRequestKey } from '../../../services/circleService.js';
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 
 export default {
   name: 'circleReview',
@@ -28,7 +28,7 @@ export default {
       await user?.send(`Permintaan circle **${req.name}** belum dapat disetujui pengurus.`).catch(() => {});
     }
     return interaction.update({
-      embeds: [buildPacilEmbed({ title: '👥 Permintaan Circle', description: `**${req.name}** — <@${req.userId}>\n${verdict}`, tone: verdict.startsWith('✅') ? 'success' : 'warning' })],
+      embeds: [buildPandaEmbed({ title: '👥 Permintaan Circle', description: `**${req.name}** — <@${req.userId}>\n${verdict}`, tone: verdict.startsWith('✅') ? 'success' : 'warning' })],
       components: [],
     });
   },

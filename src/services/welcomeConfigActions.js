@@ -1,4 +1,4 @@
-// Aksi konfigurasi Welcome dari panel /pacilsetup (tombol, select, modal). Semua menulis lewat saveWelcomeConfig.
+// Aksi konfigurasi Welcome dari panel /pengaturan (tombol, select, modal). Semua menulis lewat saveWelcomeConfig.
 
 import {
   AttachmentBuilder,

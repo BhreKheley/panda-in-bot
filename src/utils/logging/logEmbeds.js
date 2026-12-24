@@ -1,6 +1,6 @@
 // logEmbeds.js — shared helpers for clean, scannable log embeds
 
-import { pacilEmbed } from '../../ui/pacil.js';
+import { pandaEmbed } from '../../ui/panda.js';
 
 
 const EMOJI_PREFIX = /^[\p{Extended_Pictographic}\uFE0F\s]+/u;
@@ -138,7 +138,7 @@ export function buildStandardLogEmbed({
   timestamp = true,
   footer,
 }) {
-  const embed = pacilEmbed().setColor(color);
+  const embed = pandaEmbed().setColor(color);
 
   if (title) embed.setTitle(title.slice(0, 256));
   if (description) embed.setDescription(description);

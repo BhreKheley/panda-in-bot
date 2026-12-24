@@ -163,7 +163,7 @@ const logger = createLogger({
     errors({ stack: true }),
     format.json()
   ),
-  defaultMeta: { service: 'pacil-bot' },
+  defaultMeta: { service: 'pajri' },
   transports: [
     new transports.DailyRotateFile({
       filename: path.join(__dirname, '../../logs/error-%DATE%.log'),

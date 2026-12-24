@@ -29,7 +29,7 @@ export async function deleteUserBoosterRole(client, guildId, userId) {
 export function parseRoleColors(input = '') {
   const parts = String(input).split(/[\s,;]+/).map((p) => p.trim().replace(/^#/, '')).filter(Boolean);
   if (parts.length < 1 || parts.length > 2 || !parts.every((p) => /^[0-9a-f]{6}$/i.test(p))) {
-    return { ok: false, error: 'Format warna tidak valid. Gunakan hex 6 digit, mis. `#F2A900`, atau dua hex untuk gradien: `#0d3a73, #f2a900`.' };
+    return { ok: false, error: 'Format warna tidak valid. Gunakan hex 6 digit, mis. `#6763E2`, atau dua hex untuk gradien: `#101239, #6763E2`.' };
   }
   const [primary, secondary] = parts.map((p) => parseInt(p, 16));
   return { ok: true, primary, secondary: secondary ?? null };

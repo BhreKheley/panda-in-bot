@@ -20,7 +20,7 @@ import {
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { successEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
-import { PacilBotError, replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
+import { PajriBotError, replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 import { getColor } from '../../config/bot.js';
 
 const MAX_FIELDS = 25;
@@ -431,7 +431,7 @@ async function handleSetFooter(selectInteraction, rootInteraction, state) {
                     .setValue(state.footer?.text || '')
                     .setMaxLength(2048)
                     .setRequired(false)
-                    .setPlaceholder('Dibuat dengan Pacil Bot'),
+                    .setPlaceholder('Dibuat dengan Pajri'),
             ),
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -1131,7 +1131,7 @@ export default {
                 } catch (error) {
                     logger.error('Error in embedbuilder collector:', error);
                     const msg =
-                        error instanceof PacilBotError
+                        error instanceof PajriBotError
                             ? error.userMessage || 'An error occurred.'
                             : 'An unexpected error occurred.';
                     if (!ci.replied && !ci.deferred) await ci.deferUpdate().catch(() => {});
@@ -1148,9 +1148,9 @@ export default {
                 }
             });
         } catch (error) {
-            if (error instanceof PacilBotError) throw error;
+            if (error instanceof PajriBotError) throw error;
             logger.error('Unexpected error in embedbuilder:', error);
-            throw new PacilBotError(
+            throw new PajriBotError(
                 `embedbuilder failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
                 'Failed to open the embed builder.',

@@ -1,5 +1,5 @@
 /**
- * Pacil-Bot Centralized Test Mock Harness
+ * Pajri Centralized Test Mock Harness
  * Exports MockDatabase, MockDiscordEntities, MockInteraction, and MockDiscordClient.
  */
 

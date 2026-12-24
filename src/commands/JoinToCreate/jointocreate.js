@@ -2,9 +2,9 @@ import {
     SlashCommandBuilder, PermissionFlagsBits, MessageFlags, ChannelType, ActionRowBuilder,
     StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, LabelBuilder,
 } from 'discord.js';
-import { pacilButtons, pacilNotice, pacilPanel } from '../../ui/pacil.js';
+import { pandaButtons, pandaNotice, pandaPanel } from '../../ui/panda.js';
 import { logger } from '../../utils/logger.js';
-import { PacilBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import {
     initializeJoinToCreate,
@@ -38,7 +38,7 @@ const NAME_TEMPLATES = [
     'Ruang {username}',
     'Ngumpul {username}',
     'Belajar bareng {username}',
-    'Ngoding {username}',
+    'Bahas Soal {username}',
     'Warroom {username}',
 ];
 
@@ -72,7 +72,7 @@ export default {
     async execute(interaction, config, client) {
         try {
             if (!hasManageGuildPermission(interaction.member)) {
-                throw new PacilBotError('User lacks ManageGuild permission', ErrorTypes.PERMISSION, 'Kamu butuh izin **Manage Server** untuk memakai command ini.');
+                throw new PajriBotError('User lacks ManageGuild permission', ErrorTypes.PERMISSION, 'Command ini memerlukan izin **Manage Server**.');
             }
             const subcommand = interaction.options.getSubcommand();
             await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
@@ -81,9 +81,9 @@ export default {
         } catch (error) {
             try {
                 let message = 'Waduh, ada kendala tak terduga. Coba lagi, atau hubungi pengurus server.';
-                if (error instanceof PacilBotError) {
+                if (error instanceof PajriBotError) {
                     message = error.userMessage || 'Terjadi kendala. Coba lagi ya.';
-                    logger.debug(`PacilBotError [${error.type}]: ${error.message}`, error.context || {});
+                    logger.debug(`PajriBotError [${error.type}]: ${error.message}`, error.context || {});
                 } else {
                     logger.error('Unexpected error in jointocreate command:', error);
                 }
@@ -117,7 +117,7 @@ async function handleSetup(interaction, client) {
                 }
             }
             if (active.length > 0) {
-                throw new PacilBotError(
+                throw new PajriBotError(
                     'Guild already has a Join to Create channel',
                     ErrorTypes.VALIDATION,
                     `Server ini sudah punya channel Join to Create: ${active[0]}\n\nPakai \`/kelola voice dashboard\` untuk mengubahnya, atau hapus dulu sebelum membuat yang baru.`,
@@ -143,7 +143,7 @@ async function handleSetup(interaction, client) {
         });
         logger.info(`Successfully created Join to Create system in guild ${guildId}`);
 
-        const embed = pacilNotice({
+        const embed = pandaNotice({
             tone: 'success',
             title: 'Join to Create siap dipakai',
             body: [
@@ -160,8 +160,8 @@ async function handleSetup(interaction, client) {
         return await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
     } catch (error) {
         logger.error('Error in handleSetup:', error);
-        if (error instanceof PacilBotError) throw error;
-        throw new PacilBotError(`Setup failed: ${error.message}`, ErrorTypes.DISCORD_API, 'Gagal menyiapkan Join to Create. Cek izin bot (Manage Channels, Move Members) lalu coba lagi.');
+        if (error instanceof PajriBotError) throw error;
+        throw new PajriBotError(`Setup failed: ${error.message}`, ErrorTypes.DISCORD_API, 'Gagal menyiapkan Join to Create. Cek izin bot (Manage Channels, Move Members) lalu coba lagi.');
     }
 }
 
@@ -184,7 +184,7 @@ function effectiveSettings(current) {
 
 function buildDashboard(triggerChannel, current, { expired = false } = {}) {
     const s = effectiveSettings(current);
-    const embed = pacilPanel({
+    const embed = pandaPanel({
         title: 'Pengaturan Join to Create',
         icon: '🎙️',
         tone: expired ? 'warning' : 'panel',
@@ -199,11 +199,11 @@ function buildDashboard(triggerChannel, current, { expired = false } = {}) {
             { name: 'Region', value: regionLabel(s.rtcRegion), inline: true },
             { name: 'Status awal ruang', value: s.defaultStatus || '—', inline: true },
         ],
-        footer: 'Pacil Baik • Hanya satu channel pemicu per server',
+        footer: 'Panda.in • Hanya satu channel pemicu per server',
     });
 
     const id = (action) => buttonId(action, triggerChannel.id);
-    const buttons = pacilButtons([
+    const buttons = pandaButtons([
         { id: id('name'), label: 'Nama', emoji: '✏️', style: 'primary', disabled: expired },
         { id: id('limit'), label: 'Batas', emoji: '👥', style: 'primary', disabled: expired },
         { id: id('bitrate'), label: 'Bitrate', emoji: '🎚️', style: 'primary', disabled: expired },
@@ -215,18 +215,18 @@ function buildDashboard(triggerChannel, current, { expired = false } = {}) {
         .setPlaceholder('Region suara bawaan…')
         .setDisabled(expired)
         .addOptions(RTC_REGIONS.map((r) => ({ label: r.label, value: r.value, default: r.rtc === (s.rtcRegion ?? null) })));
-    const remove = pacilButtons([{ id: id('delete'), label: 'Hapus Pemicu', emoji: '🗑️', style: 'danger', disabled: expired }]);
+    const remove = pandaButtons([{ id: id('delete'), label: 'Hapus Pemicu', emoji: '🗑️', style: 'danger', disabled: expired }]);
     return { embeds: [embed], components: [...buttons, new ActionRowBuilder().addComponents(region), ...remove] };
 }
 
 function buildDeleteConfirm(triggerChannel) {
     return {
-        embeds: [pacilNotice({
+        embeds: [pandaNotice({
             tone: 'warning',
             title: 'Hapus channel pemicu?',
             body: `**${triggerChannel.name}** akan dikeluarkan dari sistem Join to Create. Ruang sementara yang sedang aktif tidak ikut dihapus.\n\nTindakan ini tidak bisa dibatalkan.`,
         })],
-        components: pacilButtons([
+        components: pandaButtons([
             { id: buttonId('delyes', triggerChannel.id), label: 'Ya, Hapus', emoji: '🗑️', style: 'danger' },
             { id: buttonId('delno', triggerChannel.id), label: 'Batal', emoji: '↩️', style: 'secondary' },
         ]),
@@ -250,7 +250,7 @@ async function handleDashboard(interaction, client) {
         await InteractionHelper.safeEditReply(interaction, buildDashboard(triggerChannel, initial));
         const message = await interaction.fetchReply();
         if (typeof message?.createMessageComponentCollector !== 'function') {
-            throw new PacilBotError('Failed to fetch reply for collector', ErrorTypes.DISCORD_API, 'Gagal membuka kontrol pengaturan. Jalankan `/kelola voice dashboard` lagi.');
+            throw new PajriBotError('Failed to fetch reply for collector', ErrorTypes.DISCORD_API, 'Gagal membuka kontrol pengaturan. Jalankan `/kelola voice dashboard` lagi.');
         }
 
         const collector = message.createMessageComponentCollector({ time: DASHBOARD_TIMEOUT_MS });
@@ -287,7 +287,7 @@ async function handleDashboard(interaction, client) {
                         await triggerChannel.delete('Join to Create trigger removed by administrator').catch((e) => logger.warn(`Could not delete channel ${triggerChannel.id}: ${e.message}`));
                     }
                     collector.stop('removed');
-                    return await component.update({ embeds: [pacilNotice({ tone: 'success', title: 'Pemicu dihapus', body: `**${triggerChannel.name}** sudah dikeluarkan dari Join to Create.` })], components: [] });
+                    return await component.update({ embeds: [pandaNotice({ tone: 'success', title: 'Pemicu dihapus', body: `**${triggerChannel.name}** sudah dikeluarkan dari Join to Create.` })], components: [] });
                 }
 
                 // Aksi berbentuk modal: tampilkan, tunggu isian, lalu segarkan dashboard.
@@ -341,8 +341,8 @@ async function handleDashboard(interaction, client) {
                 return await refresh(submission);
             } catch (error) {
                 if (isModalTimeout(error)) return;
-                const text = error instanceof PacilBotError ? (error.userMessage || 'Terjadi kendala.') : 'Waduh, pengaturan tidak bisa disimpan. Coba lagi ya.';
-                if (error instanceof PacilBotError) logger.debug(`JTC dashboard validation: ${error.message}`, error.context || {});
+                const text = error instanceof PajriBotError ? (error.userMessage || 'Terjadi kendala.') : 'Waduh, pengaturan tidak bisa disimpan. Coba lagi ya.';
+                if (error instanceof PajriBotError) logger.debug(`JTC dashboard validation: ${error.message}`, error.context || {});
                 else logger.error('Unexpected error in JTC dashboard interaction:', error);
                 const payload = { content: `❌ ${text}`, flags: MessageFlags.Ephemeral };
                 await (component.deferred || component.replied ? component.followUp(payload) : component.reply(payload)).catch(() => {});
@@ -356,7 +356,7 @@ async function handleDashboard(interaction, client) {
                 .catch(() => {});
         });
     } catch (error) {
-        if (error instanceof PacilBotError) throw error;
-        throw new PacilBotError(`Dashboard failed: ${error.message}`, ErrorTypes.DATABASE, 'Gagal memuat pengaturan. Coba lagi sebentar.');
+        if (error instanceof PajriBotError) throw error;
+        throw new PajriBotError(`Dashboard failed: ${error.message}`, ErrorTypes.DATABASE, 'Gagal memuat pengaturan. Coba lagi sebentar.');
     }
 }

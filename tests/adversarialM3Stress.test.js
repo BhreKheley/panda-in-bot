@@ -62,14 +62,14 @@ test('Challenger M3 Stress Suite: Dimensions & Magic Byte Contract', async (t) =
 
 test('Challenger M3 Stress Suite: Adversarial Typography, Multilingual & Control Chars', async (t) => {
   await t.test('renderWelcomeGuideCard with long guildName, RTL, emojis, and unbroken words', async () => {
-    const longGuildName = '🏛️ Universitas Indonesia - Fasilkom - Mahasiswa Berprestasi 2026/2027';
-    const longDesc = 'Panduan lengkap mahasiswa baru Fasilkom UI edisi akademik reguler dan paralel.'.repeat(4);
-    const unbrokenWord = 'Supercalifragilisticexpialidocious_FasilkomUI_2026';
+    const longGuildName = '🏛️ Universitas Indonesia - Panda.in - Mahasiswa Berprestasi 2026/2027';
+    const longDesc = 'Panduan lengkap mahasiswa baru Panda.in edisi akademik reguler dan paralel.'.repeat(4);
+    const unbrokenWord = 'Supercalifragilisticexpialidocious_PandaIn_2026';
 
     const buffer = await renderWelcomeGuideCard({
       guildName: longGuildName,
       guideSteps: [
-        { num: '01', title: 'Verifikasi SIAK ' + '🌟'.repeat(10), desc: longDesc },
+        { num: '01', title: 'Baca Aturan ' + '🌟'.repeat(10), desc: longDesc },
         { num: '02', title: 'Unbroken Word Test', desc: unbrokenWord },
         { num: '03', title: 'RTL & Emojis', desc: 'مرحبا بكم في كلية علوم الحاسوب 🚀🎉👨‍👩‍👧‍👦🏳️‍🌈' },
       ],
@@ -129,7 +129,7 @@ test('Challenger M3 Stress Suite: Adversarial XP, Level, and Rank Calculations',
       member: {
         user: {
           username: 'very_long_username_that_should_not_overflow_or_crash_canvas_1234567890',
-          globalName: '🌟 Mahasiswa Berprestasi Fasilkom UI ' + '🏆'.repeat(15),
+          globalName: '🌟 Mahasiswa Berprestasi Panda.in ' + '🏆'.repeat(15),
         },
       },
       level: 42,

@@ -1,7 +1,7 @@
-import { pacilEmbed } from '../ui/pacil.js';
+import { pandaEmbed } from '../ui/panda.js';
 import { ComponentType } from 'discord.js';
 import { getColor } from '../config/bot.js';
-import { PacilBotError, ErrorTypes, replyUserError } from './errorHandler.js';
+import { PajriBotError, ErrorTypes, replyUserError } from './errorHandler.js';
 import { InteractionHelper } from './interactionHelper.js';
 import { logger } from './logger.js';
 
@@ -18,14 +18,14 @@ function wrapHandler(handler, interactionLabel = 'dashboard') {
         } catch (error) {
             if (error?.code === 40060) return;
 
-            if (error instanceof PacilBotError) {
+            if (error instanceof PajriBotError) {
                 logger.debug(`${interactionLabel} error: ${error.message}`);
             } else {
                 logger.error(`Unexpected ${interactionLabel} error:`, error);
             }
 
             const errorMessage =
-                error instanceof PacilBotError
+                error instanceof PajriBotError
                     ? error.userMessage || 'An error occurred while processing your selection.'
                     : 'An unexpected error occurred while updating the configuration.';
 
@@ -101,7 +101,7 @@ export async function startDashboardSession({
                 return;
             }
 
-            const timeoutEmbed = pacilEmbed()
+            const timeoutEmbed = pandaEmbed()
                 .setTitle('Dashboard Timed Out')
                 .setDescription(
                     'This dashboard has been closed due to inactivity. Please run the command again to continue.',

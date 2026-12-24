@@ -1,5 +1,5 @@
 import { PermissionsBitField } from 'discord.js';
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 import { setLogChannel } from '../../../services/loggingService.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 import { logger } from '../../../utils/logger.js';
@@ -17,10 +17,10 @@ export default {
         try {
             await setLogChannel(client, guildId, 'reports', channel.id);
 
-            const embed = buildPacilEmbed({
+            const embed = buildPandaEmbed({
                 title: 'Channel Laporan Dikonfigurasi',
                 icon: '📋',
-                description: `Seluruh laporan baru dari warga Pacil kini akan dialirkan ke channel ${channel.toString()}.\n\nPengaturan logging lainnya dapat dikelola di modul **/pacilsetup** atau \`/kelola logging dashboard\`.`,
+                description: `Laporan baru dikirim ke channel ${channel.toString()}.\n\nPengaturan logging lainnya dapat dikelola di modul **/pengaturan** atau \`/kelola logging dashboard\`.`,
                 tone: 'success',
             });
 

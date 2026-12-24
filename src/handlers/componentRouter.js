@@ -2,7 +2,10 @@
 // Handler terdaftar per `name` (segmen pertama customId) di client.buttons / selectMenus / modals.
 // customId global berbentuk "modul:aksi:arg"; ID tanpa ":" milik collector lokal dan diabaikan.
 
+import { MessageFlags } from 'discord.js';
 import { logger } from '../utils/logger.js';
+import { isModuleEnabled, moduleForComponent, moduleOffMessage } from '../config/modules.js';
+import { getGuildConfig } from '../services/config/guildConfig.js';
 import { handleApplicationModal } from '../commands/Community/apply.js';
 import { createError, ErrorTypes, handleInteractionError } from '../utils/errorHandler.js';
 import { isCollectorManagedComponent } from '../utils/collectorComponents.js';
@@ -54,6 +57,12 @@ export async function routeComponent(interaction, client, trace = {}) {
     // Tanpa ":" = milik collector lokal; biarkan collector yang menjawab.
     if (!customId.includes(':') || (kind !== 'modal' && isCollectorManagedComponent(name))) return true;
     throw createError(`No ${kind} handler found for ${name}`, ErrorTypes.CONFIGURATION, unavailable, withTraceContext({ customId }, trace));
+  }
+
+  const moduleKey = moduleForComponent(name);
+  if (moduleKey && !isModuleEnabled(await getGuildConfig(client, interaction.guildId), moduleKey)) {
+    await interaction.reply({ content: moduleOffMessage(moduleKey), flags: MessageFlags.Ephemeral });
+    return true;
   }
 
   await execute(interaction, trace, 'general', () => handler.execute(interaction, client, args));

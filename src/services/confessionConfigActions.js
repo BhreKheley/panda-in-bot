@@ -3,7 +3,7 @@ import { patchGuildConfig } from './config/guildConfig.js';
 import { getConfessionConfig } from './confessionService.js';
 import { renderConfessionSubPanel } from '../ui/panels/confessionSubPanel.js';
 import { getCachedGuideCard, renderConfessionGuideCard } from '../utils/imageGenerator.js';
-import { pacilEmbed, PACIL_COLORS } from '../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
 import { logger } from '../utils/logger.js';
 
 export async function handleConfessionConfigAction(interaction, client) {
@@ -44,8 +44,8 @@ export async function handleConfessionConfigAction(interaction, client) {
         confession: { ...currentConfig, enabled: isEnabled },
       });
       notice = isEnabled
-        ? '🟢 Fitur Menfess Warga Pacil berhasil **diaktifkan**.'
-        : '⚪ Fitur Menfess Warga Pacil telah **dinonaktifkan**.';
+        ? '🟢 Fitur menfess berhasil **diaktifkan**.'
+        : '⚪ Fitur menfess telah **dinonaktifkan**.';
     } else if (customId === 'setup:confess:toggle_approval') {
       const req = !Boolean(currentConfig.requireApproval);
       await patchGuildConfig(client, guildId, {
@@ -62,19 +62,19 @@ export async function handleConfessionConfigAction(interaction, client) {
       const cardBuffer = await getCachedGuideCard('confession-guide-card', renderConfessionGuideCard);
       const files = [new AttachmentBuilder(cardBuffer, { name: 'confession-guide.png' })];
 
-      const embed = pacilEmbed()
-        .setColor(PACIL_COLORS.gold)
-        .setTitle('Portal Menfess & Curhat Anonim Warga Pacil')
+      const embed = pandaEmbed()
+        .setColor(PANDA_COLORS.accent)
+        .setTitle('Menfess Panda.in')
         .setDescription(
-          'Punya cerita seru seputar kuliah, pesan untuk gebetan seangkatan, atau keluh kesah tugas lab?\n' +
-          'Kirimkan suaramu secara anonim tanpa ragu! Identitasmu 100% terjaga dan aman.\n\n' +
+          'Kirim cerita, salam, atau keluh kesah tanpa menampilkan nama.\n' +
+          'Identitas pengirim hanya dapat dilihat oleh moderator.\n\n' +
           '• **Klik tombol di bawah** untuk membuka formulir menfess terstruktur.\n' +
-          '• Tetap patuhi tata tertib & kode etik mahasiswa Fasilkom UI.'
+          '• Tata tertib server tetap berlaku.'
         )
         .setImage('attachment://confession-guide.png');
 
       const sendBtn = new ButtonBuilder()
-        .setCustomId('confession:open')
+        .setCustomId('confessOpen')
         .setLabel('Kirim Menfess Anonim')
         .setStyle(ButtonStyle.Primary)
         .setEmoji('💌');

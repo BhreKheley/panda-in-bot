@@ -1,7 +1,7 @@
-import { pacilEmbed, PACIL_COLORS } from '../../../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../../../ui/panda.js';
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import { logger } from '../../../utils/logger.js';
-import { PacilBotError, ErrorTypes } from '../../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../../../utils/errorHandler.js';
 import { checkUserPermissions } from '../../../utils/permissionGuard.js';
 import { addLevels, getLevelingConfig } from '../../../services/leveling/leveling.js';
 import { createEmbed } from '../../../utils/embeds.js';
@@ -42,8 +42,8 @@ export default {
     if (!levelingConfig?.enabled) {
       await InteractionHelper.safeEditReply(interaction, {
         embeds: [
-          pacilEmbed()
-            .setColor(PACIL_COLORS.gold)
+          pandaEmbed()
+            .setColor(PANDA_COLORS.accent)
             .setDescription('The leveling system is currently disabled on this server.')
         ],
         flags: MessageFlags.Ephemeral
@@ -56,7 +56,7 @@ export default {
 
     const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
     if (!member) {
-      throw new PacilBotError(
+      throw new PajriBotError(
         `User ${targetUser.id} not found in this guild`,
         ErrorTypes.USER_INPUT,
         'The specified user is not in this server.'

@@ -1,9 +1,9 @@
-import { pacilEmbed, pacilFooter } from '../../ui/pacil.js';
+import { pandaEmbed, pandaFooter } from '../../ui/panda.js';
 import { getColor } from '../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, EmbedBuilder, LabelBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
 import { createEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
-import { createError, PacilBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
+import { createError, PajriBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { createReactionRoleMessage, hasDangerousPermissions, getAllReactionRoleMessages, deleteReactionRoleMessage } from '../../services/reactionRoleService.js';
 import { logEvent, EVENT_TYPES } from '../../services/loggingService.js';
@@ -274,7 +274,7 @@ async function handleSetup(interaction) {
             )
     );
 
-    const panelEmbed = pacilEmbed()
+    const panelEmbed = pandaEmbed()
         .setTitle(title)
         .setDescription(description)
         .setColor(getColor('info'))
@@ -282,7 +282,7 @@ async function handleSetup(interaction) {
             name: 'Available Roles',
             value: roles.map(role => `• ${role}`).join('\n')
         })
-        .setFooter({ text: pacilFooter('Select roles from the dropdown menu below') });
+        .setFooter({ text: pandaFooter('Select roles from the dropdown menu below') });
 
     const message = await channel.send({
         embeds: [panelEmbed],
@@ -434,7 +434,7 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
 
     const showRepost = panelStatus?.exists === false && panelStatus?.reason === 'panel_deleted';
 
-    const embed = pacilEmbed()
+    const embed = pandaEmbed()
         .setTitle('Reaction Roles Dashboard')
         .setDescription(
             `**Title:** ${title}\n\nSelect an option below to modify a setting.${discordMsg ? `\n[Click Here to View Panel](${discordMsg.url})` : ''}`,
@@ -447,7 +447,7 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
             { name: '\u200B', value: '\u200B', inline: true },
             { name: 'Role List', value: roleList, inline: false },
         )
-        .setFooter({ text: pacilFooter('Dashboard closes after 10 minutes of inactivity') })
+        .setFooter({ text: pandaFooter('Dashboard closes after 10 minutes of inactivity') })
         .setTimestamp();
 
     const buttons = [];
@@ -534,7 +534,7 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
     const title = fallbackEmbed?.title || 'Reaction Roles';
     const description = fallbackEmbed?.description || 'Select your roles using the menu below.';
 
-    const panelEmbed = pacilEmbed()
+    const panelEmbed = pandaEmbed()
         .setTitle(title)
         .setDescription(description)
         .setColor(getColor('info'))
@@ -767,7 +767,7 @@ async function handleAddRole(selectInteraction, rootInteraction, panelData, guil
 
     await selectInteraction.followUp({
         embeds: [
-            pacilEmbed()
+            pandaEmbed()
                 .setTitle('Add Role')
                 .setDescription(
                     `**Current roles:** ${panelData.roles.length}/25\n\nSelect a role to add to this panel.`,
@@ -884,7 +884,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
 
     await selectInteraction.followUp({
         embeds: [
-            pacilEmbed()
+            pandaEmbed()
                 .setTitle('Remove Role')
                 .setDescription('Select the role you want to remove from this panel.')
                 .setColor(getColor('info')),
@@ -934,7 +934,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
             if (panels.length === 0) {
                 await InteractionHelper.safeEditReply(rootInteraction, {
                     embeds: [
-                        pacilEmbed()
+                        pandaEmbed()
                             .setTitle('Reaction Roles Dashboard')
                             .setDescription('No panels remain. Use `/kelola reaksi setup` to create one.')
                             .setColor(getColor('info')),
@@ -946,7 +946,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
 
                 await InteractionHelper.safeEditReply(rootInteraction, {
                     embeds: [
-                        pacilEmbed()
+                        pandaEmbed()
                             .setTitle('Reaction Roles Dashboard')
                             .setDescription('Panel deleted. Run `/kelola reaksi dashboard` to manage another panel.')
                             .setColor(getColor('success')),
@@ -1075,7 +1075,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
     if (panels.length === 0) {
         await InteractionHelper.safeEditReply(rootInteraction, {
             embeds: [
-                pacilEmbed()
+                pandaEmbed()
                     .setTitle('Reaction Roles Dashboard')
                     .setDescription('No panels remain. Use `/kelola reaksi setup` to create one.')
                     .setColor(getColor('info')),
@@ -1086,7 +1086,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
     } else {
         await InteractionHelper.safeEditReply(rootInteraction, {
             embeds: [
-                pacilEmbed()
+                pandaEmbed()
                     .setTitle('Reaction Roles Dashboard')
                     .setDescription('Panel deleted. Run `/kelola reaksi dashboard` to manage another panel.')
                     .setColor(getColor('success')),

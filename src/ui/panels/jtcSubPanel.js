@@ -6,7 +6,7 @@ import {
   ChannelType,
   StringSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getJoinToCreateConfig } from '../../utils/database.js';
 import { SETUP_BACK_ID } from './mainDashboard.js';
 
@@ -20,15 +20,15 @@ export async function renderJtcSubPanel(client, guild, { notice = null } = {}) {
   const defaultLimit = Number(config.userLimit || config.defaultLimit) || 0;
   const template = config.channelNameTemplate || "{username}'s Room";
 
-  const embed = buildPacilEmbed({
-    title: 'Join to Create — Ruang Suara Mandiri Mahasiswa',
+  const embed = buildPandaEmbed({
+    title: 'Join to Create: ruang suara sementara',
     icon: '🎙️',
     description: [
       notice,
-      'Sistem pembuatan voice channel otomatis untuk belajar kelompok, diskusi tugas lab, dan ngobrol santai.',
-      'Saat mahasiswa masuk ke channel pemicu, bot akan membuatkan voice room privat baru dan memindahkan mahasiswa ke dalamnya secara instan.',
+      'Sistem pembuatan voice channel otomatis untuk belajar kelompok dan mengobrol.',
+      'Saat anggota masuk ke channel pemicu, bot membuat ruang baru dan memindahkannya ke sana.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: 'Status Fitur',
@@ -92,9 +92,9 @@ export async function renderJtcSubPanel(client, guild, { notice = null } = {}) {
     .addOptions([
       { label: 'Tak Terbatas (Bebas Masuk)', value: '0', default: defaultLimit === 0, emoji: '♾️' },
       { label: '2 Orang (Duo / Mentoring / Konsul)', value: '2', default: defaultLimit === 2, emoji: '👥' },
-      { label: '4 Orang (Squad Nugas / Kelompok Lab)', value: '4', default: defaultLimit === 4, emoji: '👥' },
+      { label: '4 Orang (Kelompok Kecil)', value: '4', default: defaultLimit === 4, emoji: '👥' },
       { label: '6 Orang (Diskusi Kelas)', value: '6', default: defaultLimit === 6, emoji: '👥' },
-      { label: '8 Orang (Warroom Matkul)', value: '8', default: defaultLimit === 8, emoji: '👥' },
+      { label: '8 Orang (Kelompok Besar)', value: '8', default: defaultLimit === 8, emoji: '👥' },
     ]);
   rows.push(new ActionRowBuilder().addComponents(limitMenu));
 

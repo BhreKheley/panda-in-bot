@@ -5,7 +5,7 @@ import {
   SlashCommandBuilder,
   AttachmentBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { getModerationCases, logEvent } from '../../utils/moderation.js';
 import { WarningService } from '../../services/moderation/warningService.js';
@@ -200,13 +200,13 @@ export default {
       }
 
       if (!cases || cases.length === 0) {
-        const emptyEmbed = buildPacilEmbed({
+        const emptyEmbed = buildPandaEmbed({
           title: 'Riwayat Moderasi Bersih',
           icon: '🛡️',
           description: targetUser
             ? `Tidak ada catatan pelanggaran untuk ${targetUser.toString()}.`
             : 'Belum ada riwayat kasus moderasi yang tercatat di server ini.',
-          tone: 'navy',
+          tone: 'panel',
         });
         if (files.length) emptyEmbed.setImage('attachment://mod-guide.png');
         return InteractionHelper.safeEditReply(interaction, { embeds: [emptyEmbed], files });
@@ -217,11 +217,11 @@ export default {
         return `• **Case #${c.id || c.caseId || '-'}** | **${c.action || c.type || 'Action'}** ke <@${c.userId}>\n  *Alasan:* ${c.reason || 'Tidak ada keterangan'} ${timeStr}`;
       });
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: `Riwayat Kasus Moderasi (${cases.length})`,
         icon: '📋',
         description: caseLines.join('\n\n'),
-        tone: 'gold',
+        tone: 'accent',
       });
       if (files.length) embed.setImage('attachment://mod-guide.png');
 
@@ -231,7 +231,7 @@ export default {
     if (sub === 'warn') {
       await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       const targetUser = interaction.options.getUser('user');
-      const reason = interaction.options.getString('reason') || 'Melanggar peraturan server Fasilkom UI';
+      const reason = interaction.options.getString('reason') || 'Melanggar tata tertib server';
 
       const member = guild.members.cache.get(targetUser.id);
       if (member) {
@@ -282,7 +282,7 @@ export default {
         },
       });
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: 'Peringatan Resmi Diterbitkan',
         icon: '⚠️',
         description: `Member ${targetUser.toString()} telah diberikan peringatan resmi.\n\n• **Alasan:** ${reason}\n• **Total Peringatan Aktif:** **${totalWarns}**${escalationInfo}`,
@@ -299,11 +299,11 @@ export default {
       const warnings = await WarningService.getWarnings(guild.id, targetUser.id);
 
       if (!warnings || warnings.length === 0) {
-        const cleanEmbed = buildPacilEmbed({
+        const cleanEmbed = buildPandaEmbed({
           title: 'Tidak Ada Peringatan',
           icon: '🛡️',
           description: `Member ${targetUser.toString()} tidak memiliki catatan peringatan aktif di server ini.`,
-          tone: 'navy',
+          tone: 'panel',
         });
         return InteractionHelper.safeEditReply(interaction, { embeds: [cleanEmbed] });
       }
@@ -313,7 +313,7 @@ export default {
         return `\`#${idx + 1}\` **Alasan:** ${w.reason}\n  *Moderator:* <@${w.moderatorId}> ${timeStr}`;
       });
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: `Riwayat Peringatan • ${targetUser.username} (${warnings.length})`,
         icon: '⚠️',
         description: warnLines.join('\n\n'),
@@ -338,7 +338,7 @@ export default {
       });
 
       const deletedCount = deleted?.size || 0;
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: 'Pembersihan Pesan Selesai',
         icon: '🧹',
         description: `Berhasil menghapus **${deletedCount}** pesan di channel ${interaction.channel.toString()}.`,
@@ -363,7 +363,7 @@ export default {
         SendMessages: !locked,
       });
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: locked ? 'Channel Dikunci' : 'Channel Dibuka Kembali',
         icon: locked ? '🔒' : '🔓',
         description: locked
@@ -407,7 +407,7 @@ async function runMemberAction(sub, interaction, client) {
     if (!user) throw new Error(`User dengan ID \`${targetId}\` tidak ditemukan.`);
     const reason = interaction.options.getString('reason') || 'Unban oleh moderator';
     const result = await ModerationService.unbanUser({ guild, user, moderator, reason });
-    return buildPacilEmbed({
+    return buildPandaEmbed({
       title: 'Unban Berhasil',
       icon: '🔓',
       description: `**${user.tag}** (\`${user.id}\`) sudah bisa masuk lagi.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
@@ -422,7 +422,7 @@ async function runMemberAction(sub, interaction, client) {
   if (sub === 'ban') {
     const reason = interaction.options.getString('reason') || 'Banned oleh moderator';
     const result = await ModerationService.banUser({ guild, user: targetUser, moderator, reason });
-    return buildPacilEmbed({
+    return buildPandaEmbed({
       title: 'Member Dibanned (Ban)',
       icon: '🔨',
       description: `**${targetUser.tag}** (\`${targetUser.id}\`) telah dibanned dari server.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
@@ -436,7 +436,7 @@ async function runMemberAction(sub, interaction, client) {
   if (sub === 'kick') {
     const reason = interaction.options.getString('reason') || 'Dikeluarkan oleh moderator';
     const result = await ModerationService.kickUser({ guild, member, moderator, reason });
-    return buildPacilEmbed({
+    return buildPandaEmbed({
       title: 'Member Dikeluarkan (Kick)',
       icon: '👢',
       description: `**${targetUser.tag}** telah dikeluarkan dari server.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
@@ -447,7 +447,7 @@ async function runMemberAction(sub, interaction, client) {
   if (sub === 'untimeout') {
     const reason = interaction.options.getString('reason') || 'Timeout dicabut oleh moderator';
     const result = await ModerationService.removeTimeoutUser({ guild, member, moderator, reason });
-    return buildPacilEmbed({
+    return buildPandaEmbed({
       title: 'Timeout Dicabut',
       icon: '🔊',
       description: `${member.toString()} sudah bisa mengirim pesan lagi.\n*Alasan:* ${reason}${result?.caseId ? `\n*Case:* #${result.caseId}` : ''}`,
@@ -457,7 +457,7 @@ async function runMemberAction(sub, interaction, client) {
 
   // timeout
   const durationMin = interaction.options.getInteger('duration') || 10;
-  const reason = interaction.options.getString('reason') || 'Melanggar tata tertib server Fasilkom UI';
+  const reason = interaction.options.getString('reason') || 'Melanggar tata tertib server';
   const result = await ModerationService.timeoutUser({
     guild,
     member,
@@ -465,7 +465,7 @@ async function runMemberAction(sub, interaction, client) {
     durationMs: durationMin * 60 * 1000,
     reason,
   });
-  return buildPacilEmbed({
+  return buildPandaEmbed({
     title: 'Member Dibungkam (Timeout)',
     icon: '⏳',
     description: `${member.toString()} dibungkam selama **${durationMin} menit**.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,

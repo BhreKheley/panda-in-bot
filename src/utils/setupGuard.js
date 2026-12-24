@@ -1,4 +1,4 @@
-// Penjaga akses dashboard /pacilsetup: hanya Administrator (atau pemilik bot).
+// Penjaga akses dashboard /pengaturan: hanya Administrator (atau pemilik bot).
 
 import { MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { isBotOwner } from '../config/bot.js';

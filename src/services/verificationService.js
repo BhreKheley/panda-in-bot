@@ -93,6 +93,14 @@ export async function verifyUser(client, guildId, userId, options = {}) {
 
         await member.roles.add(verifiedRole.id, `User verified (${source})`);
 
+        // Role tamu (opsional) dicabut setelah verifikasi. Kegagalannya tidak membatalkan verifikasi.
+        const guestRoleId = guildConfig.verification.unverifiedRoleId;
+        if (guestRoleId && member.roles.cache.has(guestRoleId)) {
+            await member.roles.remove(guestRoleId, 'User verified').catch((error) => {
+                logger.warn('Gagal mencabut role tamu setelah verifikasi', { guildId, userId, roleId: guestRoleId, error: error.message });
+            });
+        }
+
         logVerificationAction(client, guildId, userId, 'verified', {
             source,
             roleId: verifiedRole.id,

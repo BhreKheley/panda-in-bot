@@ -1,7 +1,10 @@
-// Router tombol dashboard /pacilsetup. customId: setup:back | setup:act:<aksi>
+// Router tombol dashboard /pengaturan. customId: setup:back | setup:act:<aksi>
 // Nama lama (setupBackMain, setupAction) tetap terdaftar agar panel yang sudah terpasang di server tetap jalan.
 
 import { renderMainDashboard } from '../../../ui/panels/mainDashboard.js';
+import { renderModulesSubPanel } from '../../../ui/panels/modulesSubPanel.js';
+import { TOGGLE_MODULES } from '../../../config/modules.js';
+import { patchGuildConfig } from '../../../services/config/guildConfig.js';
 import { denyIfNoSetupAccess } from '../../../utils/setupGuard.js';
 import { handleSetupAction } from '../../../services/setupActions.js';
 import { handleModerationButton } from '../../../services/moderationConfigActions.js';
@@ -18,6 +21,11 @@ import { handleServerStatsConfigAction } from '../../../services/serverStatsConf
 async function route(interaction, client, [kind, action, arg]) {
   if (await denyIfNoSetupAccess(interaction)) return;
   if (kind === 'back') return interaction.update(renderMainDashboard(interaction.guild));
+  if (kind === 'module') {
+    if (!Object.hasOwn(TOGGLE_MODULES, action)) return;
+    await patchGuildConfig(client, interaction.guildId, { modules: { [action]: arg === 'on' } });
+    return interaction.update(await renderModulesSubPanel(client, interaction.guild));
+  }
   if (kind === 'verif') return handleVerificationConfigAction(interaction, client);
   if (kind === 'ticket') return handleTicketConfigAction(interaction, client);
   if (kind === 'birthday') return handleBirthdayButton(interaction, client, [action]);

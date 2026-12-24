@@ -4,7 +4,7 @@ import { buildWelcomeEmbed, buildGoodbyeEmbed, summarizeWelcome, welcomeProblems
 
 const member = {
   user: { id: '7', username: 'budi', tag: 'budi#0', toString: () => '<@7>', displayAvatarURL: () => 'https://cdn/a.png' },
-  guild: { id: 'g', name: 'Pacil Baik', memberCount: 321 },
+  guild: { id: 'g', name: 'Panda.in', memberCount: 321 },
 };
 const json = (e) => e.toJSON();
 const fieldMap = (e) => Object.fromEntries((json(e).fields ?? json(e).Fields ?? []).map((f) => [f.name, f.value]));
@@ -12,17 +12,17 @@ const fieldMap = (e) => Object.fromEntries((json(e).fields ?? json(e).Fields ?? 
 test('sambutan memakai template tersimpan, nomor member, pengundang, dan channel panduan', () => {
   const e = buildWelcomeEmbed({ member, inviterId: '99', config: { welcomeMessage: 'Hai {user} di {server}', guideChannelId: '555' } });
   const j = json(e);
-  assert.equal(j.description ?? j.Description, 'Hai <@7> di Pacil Baik');
+  assert.equal(j.description ?? j.Description, 'Hai <@7> di Panda.in');
   const f = fieldMap(e);
   assert.equal(f['📍 Member Ke-'], '#321');
   assert.equal(f['🔗 Diundang oleh'], '<@99>');
-  assert.match(f['📚 Langkah Pertama'], /<#555>/);
+  assert.match(f['Langkah pertama'], /<#555>/);
 });
 
 test('sambutan tanpa pengaturan: default Indonesia, tanpa langkah pertama', () => {
   const e = buildWelcomeEmbed({ member, config: {} });
-  assert.match(json(e).description ?? json(e).Description, /selamat datang di \*\*Pacil Baik\*\*/);
-  assert.equal(fieldMap(e)['📚 Langkah Pertama'], undefined);
+  assert.match(json(e).description ?? json(e).Description, /Ini \*\*Panda\.in\*\*/);
+  assert.equal(fieldMap(e)['Langkah pertama'], undefined);
   assert.match(fieldMap(e)['🔗 Diundang oleh'], /Tidak terdeteksi/);
 });
 

@@ -1,4 +1,4 @@
-import { pacilEmbed, PACIL_COLORS } from '../../../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../../../ui/panda.js';
 import { setBirthday } from '../../../services/birthdayService.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 
@@ -13,8 +13,8 @@ export default {
 
         const result = await setBirthday(client, guildId, userId, month, day);
 
-        const embed = pacilEmbed()
-            .setColor(PACIL_COLORS.gold)
+        const embed = pandaEmbed()
+            .setColor(PANDA_COLORS.accent)
             .setTitle('Tanggal Ulang Tahun Tersimpan')
             .setDescription(`Tanggal ulang tahunmu berhasil disimpan ke tanggal **${result.data.day} ${result.data.monthName}**.\n\nBot akan otomatis memberikan ucapan dan role perayaan saat hari ulang tahunmu tiba!`);
 

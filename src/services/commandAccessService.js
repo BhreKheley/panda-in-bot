@@ -8,6 +8,7 @@ import {
   PROTECTED_COMMANDS,
 } from '../config/commands/commandCategories.js';
 import { migrateLegacyCommandKeys } from '../config/commands/legacyCommandNames.js';
+import { isModuleEnabled, moduleForCommand, moduleOffMessage } from '../config/modules.js';
 
 /** Command nonaktif per server, dengan kunci command lama diganti kunci barunya. */
 function disabledCommandRecord(config) {
@@ -65,7 +66,7 @@ export function buildCommandRegistry(client) {
     const commandJson = command.data.toJSON?.() || {};
 
     for (const option of commandJson.options || []) {
-      // Command gabungan (/kelola, /pacil, ...): tiap subcommand ikut kategori modul asalnya.
+      // Command gabungan (/kelola, /panda, ...): tiap subcommand ikut kategori modul asalnya.
       const optionCategory = command.optionCategories?.get(option.name) || category;
       const optionCategoryKey = normalizeCategoryKey(optionCategory);
       if (!categories.has(optionCategoryKey)) {
@@ -128,6 +129,12 @@ export function isProtectedCommand(commandName) {
   return PROTECTED_COMMANDS.has(String(commandName || '').toLowerCase());
 }
 
+/** Modul yang membuat command ini mati, atau null. */
+export function disabledModuleFor(config, commandName) {
+  const key = moduleForCommand(commandName);
+  return key && !isModuleEnabled(config, key) ? key : null;
+}
+
 export function isCommandEnabledInConfig(config, commandName, category) {
   const normalizedName = String(commandName || '').toLowerCase();
 
@@ -141,6 +148,10 @@ export function isCommandEnabledInConfig(config, commandName, category) {
   // Protected commands and their subcommands should always remain enabled.
   if (isProtected) {
     return true;
+  }
+
+  if (disabledModuleFor(config, normalizedName)) {
+    return false;
   }
 
   const disabledCommands = disabledCommandRecord(config);
@@ -271,6 +282,10 @@ export async function enableCommand(client, guildId, commandName, context = {}) 
   }
 
   const config = await getGuildConfig(client, guildId, context);
+  const offModule = disabledModuleFor(config, normalizedName);
+  if (offModule) {
+    throw new Error(`${moduleOffMessage(offModule)} Nyalakan lewat /pengaturan.`);
+  }
   const disabledCommands = disabledCommandRecord(config);
   delete disabledCommands[normalizedName];
 

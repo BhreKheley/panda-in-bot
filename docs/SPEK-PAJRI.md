@@ -15,7 +15,7 @@ Catatan sumber: fitur Cozy Castle di bawah dibaca sebagai anggota biasa pada 24 
 
 | Modul | Rujukan | Fungsi | Modal di kode | Fase |
 |---|---|---|---|---|
-| Panel seragam | semua bot | Judul, penjelasan, garis pemisah, tombol | belum ada, `src/ui/pacil.js` masih embed lama | 1 |
+| Panel seragam | semua bot | Judul, penjelasan, garis pemisah, tombol | belum ada, `src/ui/panda.js` masih embed lama | 1 |
 | Sambutan | Rex | Kartu anggota baru, urutan anggota, siapa yang mengundang | `welcomeService`, `inviteTracker` | 1 |
 | Tiket | Rex | Panel, channel privat, tutup, transkrip | `services/ticket.js` | 1 |
 | Moderasi | rancangan kita | Peringatan, timeout, kasus, log | `/mod`, `ModerationService` | 1 |
@@ -132,7 +132,7 @@ Jangan minta Administrator. Yang diperlukan: kelola channel, kelola role, kick, 
 3. Tempat bot menyala terus dan database PostgreSQL. Panduannya di `docs/DEPLOY.md`.
 
 ## Status
-- [ ] Fase 0
+- [x] Fase 0
 - [ ] Fase 1
 - [ ] Fase 2
 - [ ] Fase 3

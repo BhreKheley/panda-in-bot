@@ -1,5 +1,5 @@
 // /kelola: semua pengaturan fitur dan tindakan pengurus dalam satu command.
-// Panel interaktif tetap ada di /pacilsetup; /kelola untuk pengurus yang lebih suka mengetik.
+// Panel interaktif tetap ada di /pengaturan; /kelola untuk pengurus yang lebih suka mengetik.
 import { PermissionFlagsBits } from 'discord.js';
 import { buildComposite } from '../../utils/compositeCommand.js';
 import ticket from '../Ticket/ticket.js';
@@ -27,7 +27,7 @@ export default buildComposite({
   defaultPermissions: PermissionFlagsBits.ManageGuild,
   entries: [
     { kind: 'group', name: 'tiket', description: 'Atur sistem tiket', module: ticket, category: 'Ticket', only: ['setup', 'deploy', 'dashboard'] },
-    { kind: 'group', name: 'verifikasi', description: 'Atur verifikasi SSO UI', module: verification, category: 'Verification' },
+    { kind: 'group', name: 'verifikasi', description: 'Atur verifikasi anggota', module: verification, category: 'Verification' },
     { kind: 'group', name: 'level', description: 'Atur leveling dan XP member', module: level, category: 'Leveling' },
     { kind: 'group', name: 'logging', description: 'Atur log aktivitas server', module: logging, category: 'Logging' },
     { kind: 'group', name: 'reaksi', description: 'Atur reaction role', module: reactroles, category: 'Reaction_roles' },

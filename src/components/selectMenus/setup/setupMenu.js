@@ -1,4 +1,4 @@
-// Menu modul dashboard /pacilsetup (customId: setup:menu). Merender sub-panel dengan interaction.update().
+// Menu modul dashboard /pengaturan (customId: setup:menu). Merender sub-panel dengan interaction.update().
 
 import { renderWelcomeSubPanel } from '../../../ui/panels/welcomeSubPanel.js';
 import { renderVerificationSubPanel } from '../../../ui/panels/verificationSubPanel.js';
@@ -13,6 +13,9 @@ import { renderLevelingSubPanel } from '../../../ui/panels/levelingSubPanel.js';
 import { renderConfessionSubPanel } from '../../../ui/panels/confessionSubPanel.js';
 import { renderJtcSubPanel } from '../../../ui/panels/jtcSubPanel.js';
 import { renderServerStatsSubPanel } from '../../../ui/panels/serverStatsSubPanel.js';
+import { renderModulesSubPanel } from '../../../ui/panels/modulesSubPanel.js';
+import { TOGGLE_MODULES, isModuleEnabled, moduleOffMessage } from '../../../config/modules.js';
+import { getGuildConfig } from '../../../services/config/guildConfig.js';
 import { renderMainDashboard, SETUP_MODULES } from '../../../ui/panels/mainDashboard.js';
 import { renderConfigView } from '../../../services/configHubService.js';
 import { handleWelcomeSelect } from '../../../services/welcomeConfigActions.js';
@@ -28,6 +31,7 @@ import { handleGuideSelect } from '../../../services/guideConfigActions.js';
 import { denyIfNoSetupAccess } from '../../../utils/setupGuard.js';
 
 const PANELS = {
+  modules: renderModulesSubPanel,
   welcome: renderWelcomeSubPanel,
   verification: renderVerificationSubPanel,
   ticket: renderTicketSubPanel,
@@ -47,7 +51,11 @@ async function render(client, guild, value) {
   const module = SETUP_MODULES.find((m) => m.value === value);
   if (!module) return renderMainDashboard(guild);
   if (module.kind === 'hub') return renderConfigView(client, guild, module.view);
-  return PANELS[module.value](client, guild);
+  const isOff = Object.hasOwn(TOGGLE_MODULES, value) && !isModuleEnabled(await getGuildConfig(client, guild.id), value);
+  return {
+    content: isOff ? `${moduleOffMessage(value)} Nyalakan lewat menu Nyala / Mati Modul.` : '',
+    ...(await PANELS[module.value](client, guild)),
+  };
 }
 
 async function execute(interaction, client, [kind, ...rest] = []) {
@@ -69,8 +77,8 @@ async function execute(interaction, client, [kind, ...rest] = []) {
   return interaction.update(await render(client, interaction.guild, interaction.values[0]));
 }
 
-// Nama lama (pacilSetupSelect) dipertahankan untuk panel yang sudah terpasang.
+// Nama lama (pandaSetupSelect) dipertahankan untuk panel yang sudah terpasang.
 export default [
   { name: 'setup', execute },
-  { name: 'pacilSetupSelect', execute },
+  { name: 'pandaSetupSelect', execute },
 ];

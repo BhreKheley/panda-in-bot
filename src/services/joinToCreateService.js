@@ -10,7 +10,7 @@ import {
 import { logger } from '../utils/logger.js';
 import { Mutex } from '../utils/mutex.js';
 import { RTC_REGIONS, sanitizeRoomStatus } from './voiceRoomLogic.js';
-import { PacilBotError, ErrorTypes } from '../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../utils/errorHandler.js';
 import { logEvent, EVENT_TYPES } from './loggingService.js';
 import { formatLogLine } from '../utils/logging/logEmbeds.js';
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
@@ -31,7 +31,7 @@ const ALLOWED_TEMPLATE_PLACEHOLDERS = new Set([
 
 export function validateChannelNameTemplate(template) {
     if (!template || typeof template !== 'string') {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Invalid channel template: must be a non-empty string',
             ErrorTypes.VALIDATION,
             'Channel name template must be valid text.'
@@ -41,7 +41,7 @@ export function validateChannelNameTemplate(template) {
     const normalizedTemplate = template.normalize('NFKC').replace(CONTROL_AND_INVISIBLE_CHARS_REGEX, '').trim();
 
     if (normalizedTemplate.length > CHANNEL_NAME_MAX_LENGTH) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Channel template exceeds maximum length',
             ErrorTypes.VALIDATION,
             `Channel name template cannot exceed ${CHANNEL_NAME_MAX_LENGTH} characters.`
@@ -49,7 +49,7 @@ export function validateChannelNameTemplate(template) {
     }
 
     if (/[@#:`]/.test(normalizedTemplate)) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Channel template contains forbidden characters',
             ErrorTypes.VALIDATION,
             'Channel template cannot contain @, #, :, or backtick characters.'
@@ -59,7 +59,7 @@ export function validateChannelNameTemplate(template) {
     const placeholders = normalizedTemplate.match(/\{[^}]+\}/g) || [];
     for (const placeholder of placeholders) {
         if (!ALLOWED_TEMPLATE_PLACEHOLDERS.has(placeholder)) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Channel template contains unknown placeholders',
                 ErrorTypes.VALIDATION,
                 `Unknown placeholder: ${placeholder}. Allowed placeholders are ${Array.from(ALLOWED_TEMPLATE_PLACEHOLDERS).join(', ')}`
@@ -74,7 +74,7 @@ export function validateBitrate(bitrate) {
     const bitrateNum = parseInt(bitrate);
 
     if (isNaN(bitrateNum)) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Bitrate must be a valid number',
             ErrorTypes.VALIDATION,
             'Please enter a valid number for bitrate.'
@@ -82,7 +82,7 @@ export function validateBitrate(bitrate) {
     }
 
     if (bitrateNum < 8 || bitrateNum > 384) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Bitrate out of valid range',
             ErrorTypes.VALIDATION,
             'Bitrate must be between 8 and 384 kbps.'
@@ -96,7 +96,7 @@ export function validateUserLimit(limit) {
     const limitNum = parseInt(limit);
 
     if (isNaN(limitNum)) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'User limit must be a valid number',
             ErrorTypes.VALIDATION,
             'Please enter a valid number for user limit.'
@@ -104,7 +104,7 @@ export function validateUserLimit(limit) {
     }
 
     if (limitNum < 0 || limitNum > 99) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'User limit out of valid range',
             ErrorTypes.VALIDATION,
             'User limit must be between 0 (no limit) and 99.'
@@ -120,7 +120,7 @@ export function formatChannelName(template, variables) {
         validateChannelNameTemplate(safeTemplate);
 
         if (!variables || typeof variables !== 'object') {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Invalid variables object for channel formatting',
                 ErrorTypes.VALIDATION
             );
@@ -182,7 +182,7 @@ export function formatChannelName(template, variables) {
 export async function initializeJoinToCreate(client, guildId, channelId, options = {}) {
     try {
         if (!client || !client.db) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Database service not available',
                 ErrorTypes.DATABASE,
                 'System error occurred. Please try again.'
@@ -190,7 +190,7 @@ export async function initializeJoinToCreate(client, guildId, channelId, options
         }
 
         if (!guildId || !channelId) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Missing required guild or channel ID',
                 ErrorTypes.VALIDATION,
                 'Invalid guild or channel information provided.'
@@ -210,7 +210,7 @@ export async function initializeJoinToCreate(client, guildId, channelId, options
         const config = await getJoinToCreateConfig(client, guildId);
 
         if (config.triggerChannels.includes(channelId)) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Channel already configured as Join to Create trigger',
                 ErrorTypes.VALIDATION,
                 'This channel is already set up as a Join to Create trigger.'
@@ -218,7 +218,7 @@ export async function initializeJoinToCreate(client, guildId, channelId, options
         }
 
         if (Array.isArray(config.triggerChannels) && config.triggerChannels.length > 0) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Guild already has a Join to Create trigger configured',
                 ErrorTypes.VALIDATION,
                 'This server already has a Join to Create channel configured. Use `/kelola voice dashboard` to modify it, or remove it before creating a new one.',
@@ -249,7 +249,7 @@ export async function initializeJoinToCreate(client, guildId, channelId, options
 
         const saveResult = await saveJoinToCreateConfig(client, guildId, config);
         if (!saveResult) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Failed to save Join to Create configuration',
                 ErrorTypes.DATABASE,
                 'Failed to set up Join to Create system. Please try again.'
@@ -261,10 +261,10 @@ export async function initializeJoinToCreate(client, guildId, channelId, options
         return config;
 
     } catch (error) {
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Failed to initialize Join to Create: ${error.message}`,
             ErrorTypes.DATABASE,
             'Failed to set up Join to Create system.'
@@ -284,7 +284,7 @@ export const removeTriggerChannel = (client, guildId, channelId) =>
 async function updateChannelConfigUnlocked(client, guildId, channelId, updates) {
     try {
         if (!client || !client.db) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Database service not available',
                 ErrorTypes.DATABASE,
                 'Database service is currently unavailable. Please try again later.'
@@ -294,7 +294,7 @@ async function updateChannelConfigUnlocked(client, guildId, channelId, updates) 
         const config = await getJoinToCreateConfig(client, guildId);
 
         if (!config.triggerChannels.includes(channelId)) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Channel is not configured as a Join to Create trigger',
                 ErrorTypes.VALIDATION,
                 'This channel is not set up as a Join to Create trigger.'
@@ -312,10 +312,10 @@ async function updateChannelConfigUnlocked(client, guildId, channelId, updates) 
         }
         if (updates.rtcRegion !== undefined && updates.rtcRegion !== null
             && !RTC_REGIONS.some((region) => region.rtc === updates.rtcRegion)) {
-            throw new PacilBotError('Unknown RTC region', ErrorTypes.VALIDATION, 'Region suara tidak dikenal.');
+            throw new PajriBotError('Unknown RTC region', ErrorTypes.VALIDATION, 'Region suara tidak dikenal.');
         }
         if (updates.videoQuality !== undefined && !['auto', 'full'].includes(updates.videoQuality)) {
-            throw new PacilBotError('Invalid video quality', ErrorTypes.VALIDATION, 'Mode video harus auto atau full.');
+            throw new PajriBotError('Invalid video quality', ErrorTypes.VALIDATION, 'Mode video harus auto atau full.');
         }
         if (updates.defaultStatus !== undefined) {
             updates = { ...updates, defaultStatus: sanitizeRoomStatus(updates.defaultStatus) };
@@ -340,10 +340,10 @@ async function updateChannelConfigUnlocked(client, guildId, channelId, updates) 
         return config.channelOptions[channelId];
 
     } catch (error) {
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Failed to update channel config: ${error.message}`,
             ErrorTypes.DATABASE,
             'Failed to update configuration.'
@@ -354,7 +354,7 @@ async function updateChannelConfigUnlocked(client, guildId, channelId, updates) 
 async function removeTriggerChannelUnlocked(client, guildId, channelId) {
     try {
         if (!client || !client.db) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Database service not available',
                 ErrorTypes.DATABASE,
                 'Database service is currently unavailable. Please try again later.'
@@ -365,7 +365,7 @@ async function removeTriggerChannelUnlocked(client, guildId, channelId) {
 
         const index = config.triggerChannels.indexOf(channelId);
         if (index === -1) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Channel not found in Join to Create triggers',
                 ErrorTypes.VALIDATION,
                 'This channel is not configured as a Join to Create trigger.'
@@ -394,10 +394,10 @@ async function removeTriggerChannelUnlocked(client, guildId, channelId) {
         return true;
 
     } catch (error) {
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Failed to remove trigger channel: ${error.message}`,
             ErrorTypes.DATABASE,
             'Failed to remove trigger channel.'
@@ -408,7 +408,7 @@ async function removeTriggerChannelUnlocked(client, guildId, channelId) {
 export async function getConfiguration(client, guildId) {
     try {
         if (!client || !client.db) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Database service not available',
                 ErrorTypes.DATABASE,
                 'Database service is currently unavailable. Please try again later.'
@@ -418,10 +418,10 @@ export async function getConfiguration(client, guildId) {
         return await getJoinToCreateConfig(client, guildId);
 
     } catch (error) {
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Failed to retrieve configuration: ${error.message}`,
             ErrorTypes.DATABASE,
             'Failed to retrieve settings.'
@@ -444,7 +444,7 @@ export async function getChannelConfiguration(client, guildId, channelId) {
         const config = await getConfiguration(client, guildId);
 
         if (!config.triggerChannels || !Array.isArray(config.triggerChannels) || !config.triggerChannels.includes(channelId)) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Channel is not a valid Join to Create trigger',
                 ErrorTypes.VALIDATION,
                 'This channel is not set up as a Join to Create trigger.'
@@ -457,10 +457,10 @@ export async function getChannelConfiguration(client, guildId, channelId) {
         };
 
     } catch (error) {
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Failed to get channel configuration: ${error.message}`,
             ErrorTypes.DATABASE,
             'Failed to retrieve channel configuration. Please try again.'
@@ -503,7 +503,7 @@ export async function logConfigurationChange(client, guildId, userId, action, de
 export async function createTemporaryChannel(guild, member, options = {}) {
     try {
         if (!guild || !member) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Invalid guild or member',
                 ErrorTypes.VALIDATION
             );
@@ -560,10 +560,10 @@ export async function createTemporaryChannel(guild, member, options = {}) {
         };
 
     } catch (error) {
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Failed to create temporary channel: ${error.message}`,
             ErrorTypes.DISCORD_API,
             'Failed to create your temporary voice channel. Please contact an administrator.'

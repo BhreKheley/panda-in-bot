@@ -1,4 +1,4 @@
-// /pacil: semua fitur informasi dan layanan untuk member dalam satu command.
+// /panda: semua fitur informasi dan layanan untuk member dalam satu command.
 import { buildComposite } from '../../utils/compositeCommand.js';
 import help from './help.js';
 import status from './status.js';
@@ -11,11 +11,11 @@ import guide from '../Community/guide.js';
 import wipedata from '../Utility/wipedata.js';
 
 export default buildComposite({
-  name: 'pacil',
-  description: 'Bantuan, info, dan layanan Pacil Bot untuk warga Fasilkom UI',
+  name: 'panda',
+  description: 'Bantuan, info, dan layanan Pajri di Panda.in',
   category: 'Core',
   entries: [
-    { kind: 'sub', name: 'bantuan', description: 'Panduan memakai Pacil Bot', module: help, category: 'Core' },
+    { kind: 'sub', name: 'bantuan', description: 'Panduan memakai Pajri', module: help, category: 'Core' },
     { kind: 'sub', name: 'status', description: 'Status bot dan command', module: status, category: 'Core' },
     { kind: 'group', name: 'info', description: 'Info member, server, dan avatar', module: info, category: 'Utility' },
     { kind: 'sub', name: 'lapor', description: 'Laporkan member ke moderator', module: report, category: 'Utility', from: 'file' },

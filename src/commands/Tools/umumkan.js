@@ -5,7 +5,7 @@ import embedbuilder from './embedbuilder.js';
 
 export default buildComposite({
   name: 'umumkan',
-  description: 'Buat pengumuman berdesain Pacil',
+  description: 'Buat pengumuman bergaya Panda.in',
   category: 'Tools',
   defaultPermissions: PermissionFlagsBits.ManageMessages,
   entries: [

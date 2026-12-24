@@ -29,7 +29,7 @@ export class MockDiscordClient extends EventEmitter {
       bot: {
         id: 'mock-bot-id',
         token: 'mock-bot-token',
-        name: 'Pacil Baik Bot',
+        name: 'Panda.in Bot',
       },
       ...config,
     };
@@ -50,7 +50,7 @@ export class MockDiscordClient extends EventEmitter {
       ? botUser
       : new MockUser({
         id: this.config.bot.id || 'mock-bot-id',
-        username: this.config.bot.name || 'PacilBaikBot',
+        username: this.config.bot.name || 'PajriBot',
         bot: true,
         avatar: 'mock_bot_avatar',
       });
@@ -109,7 +109,7 @@ export class MockDiscordClient extends EventEmitter {
       ? defaultGuild
       : new MockGuild({
         id: 'mock-guild-1',
-        name: 'Pacil Fasilkom UI',
+        name: 'Panda.in Uji',
         client: this,
       });
 

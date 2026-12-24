@@ -1,10 +1,10 @@
-import { pacilEmbed, pacilFooter } from '../../../ui/pacil.js';
+import { pandaEmbed, pandaFooter } from '../../../ui/panda.js';
 import { botConfig, getColor } from '../../../config/bot.js';
 import { ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelSelectMenuBuilder, RoleSelectMenuBuilder, ButtonBuilder, ButtonStyle, ChannelType, MessageFlags, ComponentType } from 'discord.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 import { successEmbed } from '../../../utils/embeds.js';
 import { logger } from '../../../utils/logger.js';
-import { PacilBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
 import { getGuildConfig, setGuildConfig } from '../../../services/config/guildConfig.js';
 import { getWelcomeConfig } from '../../../utils/database.js';
 import { botHasPermission } from '../../../utils/permissionGuard.js';
@@ -22,7 +22,7 @@ async function updateLivePanel(guild, cfg) {
         const msg = await channel.messages.fetch(cfg.messageId).catch(() => null);
         if (!msg) return;
 
-        const verifyEmbed = pacilEmbed()
+        const verifyEmbed = pandaEmbed()
             .setTitle('Server Verification')
             .setDescription(cfg.message || botConfig.verification.defaultMessage)
             .setColor(getColor('success'));
@@ -49,7 +49,7 @@ function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary 
     const buttonText = cfg.buttonText || botConfig.verification.defaultButtonText;
     const panelStatusValue = cfg.channelId ? formatPanelStatusField(panelStatus) : '`Not configured`';
 
-    const embed = pacilEmbed()
+    const embed = pandaEmbed()
         .setTitle('✅ Verification System Dashboard')
         .setDescription(`Manage verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
         .setColor(getColor('info'))
@@ -69,7 +69,7 @@ function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary 
     }
 
     return embed
-        .setFooter({ text: pacilFooter('Dashboard closes after 10 minutes of inactivity') })
+        .setFooter({ text: pandaFooter('Dashboard closes after 10 minutes of inactivity') })
         .setTimestamp();
 }
 
@@ -134,14 +134,14 @@ function buildButtonRow(cfg, guildId, disabled = false, panelStatus = null) {
 async function repostVerificationPanel(guild, cfg) {
     const channel = await guild.channels.fetch(cfg.channelId).catch(() => null);
     if (!channel) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Panel channel missing',
             ErrorTypes.CONFIGURATION,
             'The configured verification channel no longer exists. Set a new channel from the dashboard.',
         );
     }
 
-    const verifyEmbed = pacilEmbed()
+    const verifyEmbed = pandaEmbed()
         .setTitle('Server Verification')
         .setDescription(cfg.message || botConfig.verification.defaultMessage)
         .setColor(getColor('success'));
@@ -220,7 +220,7 @@ export default {
             const cfg = guildConfig.verification;
 
             if (!cfg?.channelId) {
-                throw new PacilBotError(
+                throw new PajriBotError(
                     'Verification not configured',
                     ErrorTypes.CONFIGURATION,
                     'The verification system has not been set up yet. Run `/kelola verifikasi setup` first.',
@@ -359,7 +359,7 @@ export default {
                 onTimeout: async (rootInteraction) => {
                     await InteractionHelper.safeEditReply(rootInteraction, {
                         embeds: [
-                            pacilEmbed()
+                            pandaEmbed()
                                 .setTitle('Dashboard Timed Out')
                                 .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
                                 .setColor(getColor('error')),
@@ -370,9 +370,9 @@ export default {
                 },
             });
         } catch (error) {
-            if (error instanceof PacilBotError) throw error;
+            if (error instanceof PajriBotError) throw error;
             logger.error('Unexpected error in verification_dashboard:', error);
-            throw new PacilBotError(
+            throw new PajriBotError(
                 `Verification dashboard failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
                 'Failed to open the verification dashboard.',
@@ -392,7 +392,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
     await selectInteraction.followUp({
         embeds: [
-            pacilEmbed()
+            pandaEmbed()
                 .setTitle('Change Verification Channel')
                 .setDescription(
                     `**Current:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Not set`'}\n\nSelect the channel where the verification panel will be posted.\n\n> ⚠️ The existing panel will be deleted and re-posted in the new channel.`,
@@ -437,7 +437,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
         if (cfg.enabled !== false) {
             try {
-                const verifyEmbed = pacilEmbed()
+                const verifyEmbed = pandaEmbed()
                     .setTitle('Server Verification')
                     .setDescription(cfg.message || botConfig.verification.defaultMessage)
                     .setColor(getColor('success'));
@@ -490,7 +490,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
 
     await selectInteraction.followUp({
         embeds: [
-            pacilEmbed()
+            pandaEmbed()
                 .setTitle('Change Verified Role')
                 .setDescription(
                     `**Current:** ${cfg.roleId ?`<@&${cfg.roleId}>`: '`Not set`'}\n\nSelect the role to assign when a user verifies.`,

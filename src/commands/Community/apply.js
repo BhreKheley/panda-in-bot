@@ -1,4 +1,4 @@
-import { pacilFooter } from '../../ui/pacil.js';
+import { pandaFooter } from '../../ui/panda.js';
 import { getColor, getDefaultApplicationQuestions } from '../../config/bot.js';
 import { SlashCommandBuilder, ActionRowBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { createEmbed, successEmbed } from '../../utils/embeds.js';
@@ -169,7 +169,7 @@ export async function handleApplicationModal(interaction) {
             'Application Submitted',
             `Your application for **${applicationRole.name}** has been submitted successfully!\n\n` +
             `Application ID: \`${application.id}\`\n` +
-            `You can check the status with \`/pacil daftar status id:${application.id}\``
+            `You can check the status with \`/panda daftar status id:${application.id}\``
         );
         
         await InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
@@ -243,12 +243,12 @@ async function handleList(interaction) {
             embed.addFields({
                 name: `${index + 1}. ${appRole.name}`,
                 value: `**Role:** ${role ?`<@&${appRole.roleId}>`: 'Role not found'}\n` +
-                       `**Apply with:** \`/pacil daftar submit application:"${appRole.name}"\``,
+                       `**Apply with:** \`/panda daftar submit application:"${appRole.name}"\``,
                 inline: false
             });
         });
 
-        embed.setFooter({ text: pacilFooter("Use /pacil daftar submit application:<name> to apply for any of these roles.") });
+        embed.setFooter({ text: pandaFooter("Use /panda daftar submit application:<name> to apply for any of these roles.") });
 
         return InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
     } catch (error) {
@@ -278,7 +278,7 @@ async function handleSubmit(interaction, settings) {
     );
 
     if (!applicationRole) {
-        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Use `/pacil daftar list` to see available applications.' });
+        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Use `/panda daftar list` to see available applications.' });
     }
 
     const userApps = await getUserApplications(
@@ -392,7 +392,7 @@ async function handleStatus(interaction) {
         });
 
         if (applications.length > recentApplications.length) {
-            embed.setFooter({ text: pacilFooter(`Showing latest ${recentApplications.length} of ${applications.length} applications.`) });
+            embed.setFooter({ text: pandaFooter(`Showing latest ${recentApplications.length} of ${applications.length} applications.`) });
         }
 
         return InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });

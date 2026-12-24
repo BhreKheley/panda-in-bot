@@ -54,13 +54,9 @@ const VerificationConfigSchema = z
     message: z.string().optional(),
     buttonText: z.string().default('Verify'),
     autoVerify: AutoVerifyConfigSchema,
-    // Pengaturan dari panel Verifikasi di /pacilsetup. Tanpa field ini, zod membuang nilainya saat disimpan.
-    ssoEnabled: z.boolean().optional(),
-    autoNickname: z.boolean().optional(),
+    // Pengaturan dari panel Verifikasi di /pengaturan. Tanpa field ini, zod membuang nilainya saat disimpan.
     unverifiedRoleId: z.string().nullable().optional(),
     roleName: z.string().optional(),
-    // Nama angkatan khusus server, mis. { "2021": "Nama" } (src/config/angkatan.js).
-    angkatanNames: z.record(z.string().regex(/^\d{4}$/), z.string().min(1).max(24)).optional(),
   })
   .passthrough()
   .optional();
@@ -463,6 +459,8 @@ export const GuildConfigSchema = z
     disabledCommands: z.record(z.boolean()).optional(),
     disabledCategories: z.record(z.boolean()).optional(),
     enabledCommands: z.record(z.boolean()).optional(),
+    // Saklar modul (src/config/modules.js).
+    modules: z.record(z.boolean()).optional(),
     commandPolicies: CommandPoliciesSchema.optional(),
     confessions: ConfessionConfigSchema.optional(),
     circle: CircleConfigSchema.optional(),

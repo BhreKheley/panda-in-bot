@@ -119,7 +119,7 @@ async function createTicketLogEmbed(guild, event) {
   let inlineFields = [];
   let fields = [];
   let author = null;
-  let footer = { text: 'Pacil Baik • Tiket' };
+  let footer = { text: 'Panda.in • Tiket' };
 
   switch (event.type) {
     case 'open':

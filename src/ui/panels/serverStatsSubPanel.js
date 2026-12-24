@@ -4,7 +4,7 @@ import {
   ButtonStyle,
   StringSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getServerCounters, getCounterEmoji, getCounterTypeLabel } from '../../services/serverstatsService.js';
 import { SETUP_BACK_ID } from './mainDashboard.js';
 
@@ -23,19 +23,19 @@ export async function renderServerStatsSubPanel(client, guild, { notice = null }
     : ([...(membersCache?.values?.() || [])].filter((m) => m.user?.bot).length);
   const humanCount = Math.max(0, memberCount - botCount);
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: 'Server Stats — Telemetri & Populasi Komunitas',
     icon: '📊',
     description: [
       notice,
-      'Pantau pertumbuhan mahasiswa dan aktivitas server Fasilkom UI secara real-time.',
-      'Bot akan membuat channel voice khusus terkunci yang menampilkan jumlah warga secara akurat.',
+      'Pantau jumlah anggota server.',
+      'Bot akan membuat channel voice khusus terkunci yang menampilkan jumlah anggota.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: 'Populasi Saat Ini',
-        value: `• **Total Warga:** ${memberCount} pengguna\n• **Mahasiswa:** ${humanCount} akun\n• **Bot Layanan:** ${botCount} bot`,
+        value: `• **Total:** ${memberCount} pengguna\n• **Anggota:** ${humanCount} akun\n• **Bot Layanan:** ${botCount} bot`,
         inline: false,
       },
       {

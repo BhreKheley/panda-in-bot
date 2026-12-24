@@ -1,11 +1,12 @@
 // birthdayService.js
 
+import { isModuleEnabled } from '../config/modules.js';
 import { AttachmentBuilder } from 'discord.js';
 import { getGuildConfig } from './config/guildConfig.js';
 import { getGuildBirthdays, setBirthday as dbSetBirthday, deleteBirthday as dbDeleteBirthday, getMonthName, getBirthdayTrackingKey } from '../utils/database.js';
 import { logger } from '../utils/logger.js';
-import { PacilBotError, ErrorTypes } from '../utils/errorHandler.js';
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { PajriBotError, ErrorTypes } from '../utils/errorHandler.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 import { renderBirthdayCard } from '../utils/imageGenerator.js';
 
 export function validateBirthday(month, day) {
@@ -57,7 +58,7 @@ export async function setBirthday(client, guildId, userId, month, day) {
         error: validation.error
       });
       
-      throw new PacilBotError(
+      throw new PajriBotError(
         validation.error,
         ErrorTypes.VALIDATION,
         validation.error,
@@ -68,7 +69,7 @@ export async function setBirthday(client, guildId, userId, month, day) {
     const success = await dbSetBirthday(client, guildId, userId, month, day);
     
     if (!success) {
-      throw new PacilBotError(
+      throw new PajriBotError(
         'Failed to save birthday to database',
         ErrorTypes.DATABASE,
         'Failed to set your birthday. Please try again later.',
@@ -173,7 +174,7 @@ export async function deleteBirthday(client, guildId, userId) {
     const success = await dbDeleteBirthday(client, guildId, userId);
     
     if (!success) {
-      throw new PacilBotError(
+      throw new PajriBotError(
         'Failed to delete birthday from database',
         ErrorTypes.DATABASE,
         'Failed to remove your birthday. Please try again.',
@@ -321,6 +322,9 @@ export async function checkBirthdays(client) {
         await client.db.set(trackingKey, updatedTrackingData);
       }
 
+      // Role kemarin tetap dilepas di atas walau modul baru saja dimatikan.
+      if (!isModuleEnabled(config, 'birthday')) continue;
+
       // Use the canonical birthday storage (guild:<id>:birthdays) that set/remove commands write to.
       const birthdays = (await getGuildBirthdays(client, guildId)) || {};
       const birthdayMembers = [];
@@ -352,7 +356,7 @@ export async function checkBirthdays(client) {
             member: primaryMember,
             guild,
             dateString: `${currentDay} ${getMonthName(currentMonth)}`,
-            wish: 'Selamat ulang tahun! Semoga diberi kelancaran kuliah di Fasilkom UI, IPK 4.0, dan sukses selalu!',
+            wish: 'Selamat ulang tahun. Libur ngerjain soal sehari juga nggak apa-apa.',
           });
           if (cardBuffer) {
             files.push(new AttachmentBuilder(cardBuffer, { name: 'birthday-card.png' }));
@@ -361,12 +365,12 @@ export async function checkBirthdays(client) {
           logger.debug('Failed to render birthday card:', err?.message);
         }
 
-        const embed = buildPacilEmbed({
-          title: '🎉 SELAMAT ULANG TAHUN WARGA PACIL! 🎂',
-          description: `Keluarga besar Fasilkom UI mengucapkan selamat ulang tahun untuk ${mentionList}! 🎈\n\nSemoga panjang umur, sehat selalu, lancar nugas dan praktikum, serta sukses meraih cita-cita di dunia ilmu komputer & sistem informasi!`,
-          tone: 'gold',
+        const embed = buildPandaEmbed({
+          title: 'Selamat ulang tahun',
+          description: `Hari ini ulang tahun ${mentionList}. Selamat, ya.\n\nGw doain lancar sampai PTN. Sekarang gw lanjut tidur.`,
+          tone: 'accent',
           image: files.length ? 'attachment://birthday-card.png' : undefined,
-          footer: 'Makara Fasilkom UI • Pacil Bot Birthday Desk',
+          footer: 'Panda.in Birthday Desk',
         });
 
         await channel.send({

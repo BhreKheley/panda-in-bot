@@ -1,4 +1,4 @@
-// Daftar bot musik yang dipantau Music Status (dipilih admin di /pacilsetup → Music Bot Status).
+// Daftar bot musik yang dipantau Music Status (dipilih admin di /pengaturan → Music Bot Status).
 export const MAX_TRACKED_BOTS = 10;
 const key = (guildId) => `guild:${guildId}:music_tracker_bots`;
 

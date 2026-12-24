@@ -17,9 +17,8 @@ import { initializeMusic } from './services/music/riffySetup.js';
 import { shutdownMusic } from './services/music/playerHandler.js';
 import pkg from '../package.json' with { type: 'json' };
 import { EXPECTED_SCHEMA_VERSION, EXPECTED_SCHEMA_LABEL } from './config/database/schemaVersion.js';
-import { createSsoRouter } from './web/ssoRoutes.js';
 
-class PacilBot extends Client {
+class PajriBot extends Client {
   constructor() {
     super({
       intents: [
@@ -52,7 +51,7 @@ class PacilBot extends Client {
 
   async start() {
     try {
-      startupLog('Starting Pacil Baik Bot (Fasilkom UI)...');
+      startupLog('Starting Pajri...');
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       startupLog('Initializing database...');
@@ -206,15 +205,11 @@ class PacilBot extends Client {
 
     app.get('/', (req, res) => {
       res.status(200).json({ 
-        message: 'Pacil Baik Bot System Online',
-        university: 'Fakultas Ilmu Komputer Universitas Indonesia (Fasilkom UI)',
-        server: 'pacil baik',
+        message: 'Pajri online',
         version: pkg.version,
         timestamp: new Date().toISOString()
       });
     });
-
-    app.use('/auth/sso', createSsoRouter(this));
 
     const startServer = (port, attempt = 0) => {
       let hasStartedListening = false;
@@ -394,7 +389,7 @@ class PacilBot extends Client {
 }
 
 try {
-  const bot = new PacilBot();
+  const bot = new PajriBot();
   
   const setupShutdown = () => {
     process.on('SIGTERM', () => bot.shutdown('SIGTERM'));
@@ -434,4 +429,4 @@ try {
   process.exit(1);
 }
 
-export default PacilBot;
+export default PajriBot;

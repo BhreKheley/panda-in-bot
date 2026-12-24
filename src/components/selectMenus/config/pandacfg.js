@@ -1,7 +1,7 @@
 import { handleConfigInteraction } from '../../../services/configHubService.js';
 
-// Hub /config (modal): semua customId berawalan "pacilcfg".
+// Hub /config (select): semua customId berawalan "pandacfg".
 export default {
-  name: 'pacilcfg',
+  name: 'pandacfg',
   execute: (interaction, client, args) => handleConfigInteraction(interaction, client, args),
 };

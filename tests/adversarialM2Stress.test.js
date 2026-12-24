@@ -181,7 +181,7 @@ describe('Adversarial M2 Stress Tests: Config Audit & Schema Hardening', () => {
       assert.throws(() => {
         validateGuildConfigOrThrow(badPayload);
       }, (err) => {
-        assert.equal(err.name, 'PacilBotError');
+        assert.equal(err.name, 'PajriBotError');
         assert.ok(err.context?.issues?.length >= 1);
         return true;
       });
@@ -447,7 +447,7 @@ describe('Adversarial M2 Stress Tests: Config Audit & Schema Hardening', () => {
     });
 
     test('Unicode characters, emoji, and zero-width spaces are preserved in text fields', () => {
-      const textWithSpecialChars = 'Halo Pacil-Bot! 🎉 \u200B\u200C\u200D 🚀 日本語 testing';
+      const textWithSpecialChars = 'Halo Pajri! 🎉 \u200B\u200C\u200D 🚀 日本語 testing';
 
       const config = normalizeWelcomeConfig({
         welcomeMessage: textWithSpecialChars,

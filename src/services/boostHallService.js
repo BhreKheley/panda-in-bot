@@ -1,5 +1,5 @@
 import { AttachmentBuilder, PermissionFlagsBits } from 'discord.js';
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 import { renderBoostCard } from '../utils/imageGenerator.js';
 import { getGuildConfig, patchGuildConfig } from './config/guildConfig.js';
 import { logger } from '../utils/logger.js';
@@ -50,10 +50,10 @@ export async function postBoostHallAppreciation({ client, guild, member, forceCh
 
     const file = new AttachmentBuilder(cardBuffer, { name: 'boost-card.png' });
 
-    const embed = buildPacilEmbed({
-      title: '💎 PACIL BOOST HALL OF FAME',
-      description: `Terima kasih kepada ${member.user.toString()} yang telah memberikan **Server Boost** untuk komunitas **${guild.name}**!\n\n✨ **Hak Istimewa Booster Kamu:**\n• Buat & kelola **Custom Role & Circle Room** sendiri\n• Personalisasi warna, gradient, atau ikon role\n• Role eksklusif Server Booster dengan badge kehormatan\n\n*Kontribusi kamu sangat berarti untuk kemajuan komunitas dan riset mahasiswa Fasilkom UI.*`,
-      tone: 'gold',
+    const embed = buildPandaEmbed({
+      title: 'Boost baru',
+      description: `${member.user.toString()} memberi **Server Boost** untuk **${guild.name}**. Terima kasih.\n\n**Hak istimewa booster:**\n• Membuat dan mengelola **custom role** sendiri\n• Personalisasi warna, gradient, atau ikon role\n• Role eksklusif Server Booster dengan badge kehormatan`,
+      tone: 'accent',
       image: 'attachment://boost-card.png',
       fields: [
         { name: '🌟 Status Kehormatan', value: 'Server Booster', inline: true },

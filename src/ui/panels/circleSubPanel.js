@@ -4,7 +4,7 @@ import {
   ButtonStyle,
   ChannelType,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { guildCirclesListKey } from '../../services/circleService.js';
 
 export async function renderCircleSubPanel(client, guild) {
@@ -13,12 +13,12 @@ export async function renderCircleSubPanel(client, guild) {
     (c) => c.type === ChannelType.GuildCategory
   ).size;
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: '👥 Sub-Panel: Circle Manager',
     description:
-      'Sistem otomatisasi ruang privat untuk kelompok tugas, kepanitiaan, atau tongkrongan mahasiswa Fasilkom UI.\n\n' +
-      'Setiap pemohon circle mendapatkan **Role khusus**, **Kategori Privat**, **Text Channel**, dan **Voice Channel** yang terisolasi dari mahasiswa lainnya.',
-    tone: 'gold',
+      'Ruang privat otomatis untuk kelompok belajar.\n\n' +
+      'Setiap pemohon circle mendapatkan **Role khusus**, **Kategori Privat**, **Text Channel**, dan **Voice Channel** yang tidak terlihat oleh anggota lain.',
+    tone: 'accent',
     fields: [
       {
         name: '📊 Status & Kuota Server',
@@ -36,7 +36,7 @@ export async function renderCircleSubPanel(client, guild) {
         inline: false,
       },
     ],
-    footer: 'Pacil Baik • Circle Automation Configuration',
+    footer: 'Panda.in • Circle Automation Configuration',
   });
 
   const buttonRow = new ActionRowBuilder().addComponents(

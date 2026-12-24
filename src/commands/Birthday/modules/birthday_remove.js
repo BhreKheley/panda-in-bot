@@ -1,4 +1,4 @@
-import { pacilEmbed, PACIL_COLORS } from '../../../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../../../ui/panda.js';
 import { deleteBirthday } from '../../../services/birthdayService.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 
@@ -12,8 +12,8 @@ export default {
         const result = await deleteBirthday(client, guildId, userId);
 
         if (result.status === 'not_found') {
-            const embed = pacilEmbed()
-                .setColor(PACIL_COLORS.error)
+            const embed = pandaEmbed()
+                .setColor(PANDA_COLORS.error)
                 .setTitle('Data Ulang Tahun Tidak Ditemukan')
                 .setDescription('Kamu belum pernah mengatur tanggal ulang tahun di server ini.');
             await InteractionHelper.safeEditReply(interaction, {
@@ -22,8 +22,8 @@ export default {
             return;
         }
 
-        const embed = pacilEmbed()
-            .setColor(PACIL_COLORS.success)
+        const embed = pandaEmbed()
+            .setColor(PANDA_COLORS.success)
             .setTitle('Ulang Tahun Berhasil Dihapus')
             .setDescription('Data tanggal ulang tahunmu telah berhasil dihapus dari sistem bot.');
         await InteractionHelper.safeEditReply(interaction, {

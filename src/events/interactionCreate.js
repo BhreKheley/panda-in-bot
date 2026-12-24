@@ -90,7 +90,7 @@ export default {
               );
             }
 
-            // Command gabungan (/kelola, /pacil, ...) memakai kategori modul asal subcommand-nya.
+            // Command gabungan (/kelola, /panda, ...) memakai kategori modul asal subcommand-nya.
             const commandCategory = command.resolveCategory?.(interaction) ?? command.category;
 
             if (!isCommandCategoryEnabled(commandCategory)) {
@@ -149,10 +149,10 @@ export default {
             const statusCheck = await isCommandAvailable(client, accessKey, interaction.guildId, commandCategory);
             if (!statusCheck.allowed && !isBotOwner(interaction.user.id)) {
               const closedEmbed = createEmbed({
-                title: `${statusCheck.icon || '🔴'} Command Sedang Ditutup / Maintenance`,
-                description: `Waduh warga Pacil, command \`/${accessKey}\` saat ini **tidak dapat digunakan**.\n\n**Status / Keterangan:**\n> ${statusCheck.reason}\n\n*Gunakan \`/pacil bantuan\` untuk melihat daftar command yang aktif atau cek \`/pacil status\`.*`,
+                title: `Command sedang ditutup`,
+                description: `Command \`/${accessKey}\` saat ini tidak dapat digunakan.\n\n**Keterangan:**\n> ${statusCheck.reason}\n\n*Gunakan \`/panda bantuan\` untuk melihat daftar command yang aktif atau cek \`/panda status\`.*`,
                 color: 'error',
-                footer: { text: 'Pacil Baik • Fasilkom UI' }
+                footer: { text: 'Panda.in' }
               });
 
               return await InteractionHelper.safeReply(interaction, {
@@ -161,7 +161,7 @@ export default {
               });
             }
 
-            // Izin per command dari /pacilsetup (role, channel, cooldown).
+            // Izin per command dari /pengaturan (role, channel, cooldown).
             const policyDenial = enforceCommandPolicy(interaction, guildConfig, accessKey, client);
             if (policyDenial) {
               return await InteractionHelper.safeReply(interaction, {

@@ -162,7 +162,7 @@ test('MockUser: tag formatting, avatar URLs, direct messages, and activity', asy
 test('MockRole: color management, permissions, and string representation', async () => {
   const role = createMockRole({
     id: 'role-admin',
-    name: 'Administrator Fasilkom',
+    name: 'Administrator Panda.in',
     color: 0xf2a900,
     position: 10,
     permissions: ['Administrator'],
@@ -207,13 +207,13 @@ test('MockChannel: text & voice predicates, permissions, send/edit/delete messag
   assert.equal(textChan.toString(), '<#chan-general>');
 
   // Send message
-  const msg = await textChan.send({ content: 'Halo Pacil!' });
+  const msg = await textChan.send({ content: 'Halo Panda!' });
   assert.equal(textChan.messages.length, 1);
-  assert.equal(msg.content, 'Halo Pacil!');
+  assert.equal(msg.content, 'Halo Panda!');
 
   // Edit message
-  await msg.edit('Halo Pacil Fasilkom UI!');
-  assert.equal(msg.content, 'Halo Pacil Fasilkom UI!');
+  await msg.edit('Halo Panda.in Uji!');
+  assert.equal(msg.content, 'Halo Panda.in Uji!');
 
   // Delete message
   await msg.delete();
@@ -234,7 +234,7 @@ test('MockChannel: text & voice predicates, permissions, send/edit/delete messag
 });
 
 test('MockGuildMember: role hierarchy, voice controls, and moderation actions', async () => {
-  const guild = createMockGuild({ id: 'guild-pacil', name: 'Fasilkom UI' });
+  const guild = createMockGuild({ id: 'guild-panda', name: 'Panda.in' });
 
   const roleNormal = guild.addMockRole({ id: 'r-normal', name: 'Mahasiswa', position: 1 });
   const roleHigh = guild.addMockRole({ id: 'r-high', name: 'Dosen Pembimbing', position: 5 });
@@ -357,7 +357,7 @@ test('MockInteraction: lifecycle tracking for defer, reply, editReply, followUp,
   // Edit deferred reply with simulated file
   const mockBuffer = Buffer.from('mock-png-bytes');
   await interaction.editReply({
-    content: 'Daftar Bantuan Bot Pacil',
+    content: 'Daftar Bantuan Pajri',
     files: [{ name: 'help.png', attachment: mockBuffer }],
   });
 
@@ -371,7 +371,7 @@ test('MockInteraction: lifecycle tracking for defer, reply, editReply, followUp,
 
   // Fetch reply returns the latest response
   const latestReply = await interaction.fetchReply();
-  assert.equal(latestReply.content, 'Daftar Bantuan Bot Pacil');
+  assert.equal(latestReply.content, 'Daftar Bantuan Pajri');
 
   // Direct reply with response message mutator test
   const interaction2 = createMockInteraction({ commandName: 'ping' });
@@ -413,13 +413,13 @@ test('MockInteraction: button, select menu, and modal component interactions', a
     type: 'modal',
     customId: 'confession-modal-submit',
     fields: {
-      content: 'Pesan rahasia untuk angkatan 2024',
-      recipient: 'All Pacilites',
+      content: 'Pesan rahasia untuk teman belajar',
+      recipient: 'Semua anggota',
     },
   });
   assert.equal(modalInteraction.isModalSubmit(), true);
-  assert.equal(modalInteraction.fields.getTextInputValue('content'), 'Pesan rahasia untuk angkatan 2024');
-  assert.equal(modalInteraction.fields.getTextInputValue('recipient'), 'All Pacilites');
+  assert.equal(modalInteraction.fields.getTextInputValue('content'), 'Pesan rahasia untuk teman belajar');
+  assert.equal(modalInteraction.fields.getTextInputValue('recipient'), 'Semua anggota');
   assert.equal(modalInteraction.fields.getTextInputValue('unknown'), null);
 });
 
@@ -430,8 +430,8 @@ test('MockDiscordClient: collections, bot user, login, uptime, and caches', asyn
   const client = createMockClient({
     config: {
       bot: {
-        id: 'bot-pacil-prod',
-        name: 'Pacil Test Bot',
+        id: 'bot-pajri-prod',
+        name: 'Panda Test Bot',
         token: 'test-token-123',
       },
     },
@@ -445,7 +445,7 @@ test('MockDiscordClient: collections, bot user, login, uptime, and caches', asyn
   assert.ok(client.events instanceof Map);
 
   // Bot user & status
-  assert.equal(client.user.id, 'bot-pacil-prod');
+  assert.equal(client.user.id, 'bot-pajri-prod');
   assert.equal(client.user.bot, true);
   assert.equal(client.isReady(), true);
   assert.ok(client.uptime >= 0);
@@ -455,7 +455,7 @@ test('MockDiscordClient: collections, bot user, login, uptime, and caches', asyn
   let readyFired = false;
   client.on('ready', (c) => {
     readyFired = true;
-    assert.equal(c.user.id, 'bot-pacil-prod');
+    assert.equal(c.user.id, 'bot-pajri-prod');
   });
   const token = await client.login();
   assert.equal(token, 'test-token-123');
@@ -568,10 +568,10 @@ test('MockDiscordClient: component dispatch for buttons, select menus, and modal
   const modalInteraction = client.createInteraction({
     type: 'modal',
     customId: 'feedback_form',
-    fields: { comment: 'Bot Pacil sangat membantu mahasiswa' },
+    fields: { comment: 'Pajri sangat membantu mahasiswa' },
   });
   await client.dispatchComponent(modalInteraction);
-  assert.equal(modalValue, 'Bot Pacil sangat membantu mahasiswa');
+  assert.equal(modalValue, 'Pajri sangat membantu mahasiswa');
 
   // 4. Unknown component error
   const unhandledInteraction = client.createInteraction({

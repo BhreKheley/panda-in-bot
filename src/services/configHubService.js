@@ -1,6 +1,6 @@
 // Catatan: patchPolicy/resetPolicy sudah mengunci per server di dalamnya; jangan dibungkus Mutex
 // dengan kunci yang sama (Mutex tidak reentrant dan akan menggantung).
-// Modul hub dashboard /pacilsetup: ambil data, render view, dan jalankan aksi komponennya.
+// Modul hub dashboard /pengaturan: ambil data, render view, dan jalankan aksi komponennya.
 // Tampilan murni ada di src/ui/configHub.js; logika izin murni di commandPolicyLogic.js.
 
 import { MessageFlags, PermissionFlagsBits, TextInputStyle } from 'discord.js';
@@ -124,7 +124,7 @@ function cooldownModal(customId, title, inputs) {
 
 const VIEWS = new Set(['home', 'menfess', 'sticky', 'jtc', 'perm', 'access', 'other']);
 
-/** Titik masuk semua komponen hub (tombol, menu, modal). `args` = customId tanpa awalan "pacilcfg". */
+/** Titik masuk semua komponen hub (tombol, menu, modal). `args` = customId tanpa awalan "pandacfg". */
 export async function handleConfigInteraction(interaction, client, args) {
   if (await denyIfNoSetupAccess(interaction)) return;
   const guild = interaction.guild;

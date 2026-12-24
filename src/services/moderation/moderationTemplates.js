@@ -1,5 +1,5 @@
-// Template alasan standar untuk tindakan moderasi di lingkungan kampus Fasilkom UI.
-// Digunakan pada /mod warn, /mod timeout, /mod kick, /mod ban, dan panel /pacilsetup -> Moderasi.
+// Template alasan standar untuk tindakan moderasi.
+// Digunakan pada /mod warn, /mod timeout, /mod kick, /mod ban, dan panel /pengaturan -> Moderasi.
 
 export const DEFAULT_MODERATION_TEMPLATES = Object.freeze([
   {
@@ -8,23 +8,23 @@ export const DEFAULT_MODERATION_TEMPLATES = Object.freeze([
   },
   {
     name: 'Perilaku Tidak Sopan / Harassment',
-    value: 'Perilaku Tidak Sopan: Ujaran kebencian, perundungan, atau provokasi tidak etis terhadap sesama mahasiswa.',
+    value: 'Perilaku Tidak Sopan: Ujaran kebencian, perundungan, atau provokasi tidak etis terhadap anggota lain.',
   },
   {
     name: 'Konten Tidak Pantas / NSFW',
     value: 'Konten Tidak Pantas: Menyebarkan materi pornografi, kekerasan eksplisit, atau konten tidak senonoh.',
   },
   {
-    name: 'Pelanggaran Etika Akademik / Joki Tugas',
-    value: 'Pelanggaran Akademik: Joki tugas, plagiarisme kode tugas kuliah, atau kebocoran soal ujian/kuis.',
+    name: 'Joki / Bocoran Soal',
+    value: 'Joki / Bocoran Soal: Menawarkan joki, menyebarkan bocoran soal, atau menjiplak karya orang lain.',
   },
   {
     name: 'Iklan Liar / Promosi Tanpa Izin',
     value: 'Iklan Tanpa Izin: Membagikan promosi server lain, bisnis komersial, atau link referral tanpa izin pengurus.',
   },
   {
-    name: 'Meniru Identitas Civitas / Impersonation',
-    value: 'Impersonation: Meniru identitas dosen, asisten dosen, staf kampus, atau mahasiswa lain.',
+    name: 'Meniru Identitas / Impersonation',
+    value: 'Impersonation: Meniru identitas staf, mentor, atau anggota lain.',
   },
   {
     name: 'Gangguan Voice Channel / Soundboard Spam',

@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { getConfirmationButtons } from '../../utils/components.js';
 import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
@@ -21,7 +21,7 @@ export default {
             `• Profil data personal lainnya\n\n` +
             `Apakah kamu yakin ingin melanjutkan penghapusan data?`;
 
-        const embed = buildPacilEmbed({
+        const embed = buildPandaEmbed({
             title: 'Konfirmasi Penghapusan Data Pribadi',
             icon: '⚠️',
             description: warningMessage,

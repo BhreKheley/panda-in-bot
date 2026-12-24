@@ -21,7 +21,7 @@ export const CATEGORY_ICONS = {
 };
 
 /** Commands that always stay available so admins can recover access. */
-export const PROTECTED_COMMANDS = new Set(['pacilsetup', 'kelola command']);
+export const PROTECTED_COMMANDS = new Set(['pengaturan', 'kelola command']);
 
 export function normalizeCategoryKey(category) {
   return String(category || '')

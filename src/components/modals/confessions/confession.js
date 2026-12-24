@@ -14,12 +14,12 @@ export default {
       return interaction.reply({ content: t(interaction, config.enabled ? 'missingChannel' : 'disabled'), flags: MessageFlags.Ephemeral });
     }
     let from = 'Anonim';
-    let to = 'Warga Fasilkom UI';
+    let to = 'Semua anggota';
     try {
       from = interaction.fields.getTextInputValue('from')?.trim() || 'Anonim';
     } catch {}
     try {
-      to = interaction.fields.getTextInputValue('to')?.trim() || 'Warga Fasilkom UI';
+      to = interaction.fields.getTextInputValue('to')?.trim() || 'Semua anggota';
     } catch {}
 
     const content = interaction.fields.getTextInputValue('content')?.trim();

@@ -1,4 +1,4 @@
-import { pacilEmbed } from '../../ui/pacil.js';
+import { pandaEmbed } from '../../ui/panda.js';
 import { MessageFlags } from 'discord.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
@@ -29,7 +29,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             logger.warn(`Reaction role data not found for message ${interaction.message.id} in guild ${interaction.guildId}`);
             return interaction.editReply({
                 embeds: [
-                    pacilEmbed()
+                    pandaEmbed()
                         .setDescription('❌ This reaction role message is no longer active.')
                         .setColor(getColor('error'))
                 ]
@@ -154,7 +154,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             description += `\n⚠️ **Skipped:** ${skippedRoles.length} role${skippedRoles.length !== 1 ? 's' : ''} (permission issues)`;
         }
 
-        const responseEmbed = pacilEmbed()
+        const responseEmbed = pandaEmbed()
             .setDescription(description)
             .setColor(getColor('success'))
             .setTimestamp();

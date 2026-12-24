@@ -6,7 +6,7 @@ import {
 } from 'discord.js';
 import { buildCustomRolePanel } from '../../services/customRoleService.js';
 import { getUserBoosterRole } from '../../services/boosterService.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 
 // Tidak didaftarkan sendiri: dipasang lewat command gabungan (src/config/commands/commandLayout.js).
 export default {
@@ -76,10 +76,10 @@ export default {
         ? recipients.map((id) => `<@${id}>`).join(', ')
         : '*Belum diberikan ke member lain*';
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: '🎨 INFORMASI CUSTOM ROLE',
         description: `Informasi detail mengenai custom role booster milik ${interaction.user.toString()}:`,
-        tone: 'gold',
+        tone: 'accent',
         fields: [
           { name: 'Nama Role', value: role.toString(), inline: true },
           { name: 'Warna Hex', value: `\`${role.hexColor}\``, inline: true },

@@ -61,9 +61,9 @@ export async function buildStatusEmbed(client, guildId = null) {
     : '🛠️ **Ada Command Sedang Dalam Pemeliharaan**';
 
   const embed = createEmbed({
-    title: `🎓 Status Sistem & Command — Pacil Baik`,
+    title: `🎓 Status Sistem & Command — Panda.in`,
     description: [
-      `Informasi kesehatan bot, performa server, dan ketersediaan command untuk server **pacil baik** (Fasilkom UI).`,
+      `Informasi kesehatan bot, performa server, dan ketersediaan command di server ini.`,
       '',
       `### 📡 Ringkasan Ketersediaan Command`,
       `> ${healthHeader}`,
@@ -90,7 +90,7 @@ export async function buildStatusEmbed(client, guildId = null) {
         inline: false,
       },
     ],
-    footer: { text: 'Pacil Baik • Fasilkom UI' },
+    footer: { text: 'Panda.in' },
     timestamp: true,
   });
 
@@ -113,7 +113,7 @@ export async function buildStatusEmbed(client, guildId = null) {
   } else {
     embed.addFields({
       name: '✅ Kondisi Command',
-      value: 'Seluruh command terverifikasi **100% Aktif (Open)** dan siap digunakan oleh anak-anak Pacil!',
+      value: 'Semua command aktif.',
       inline: false,
     });
   }
@@ -130,7 +130,7 @@ export function buildStatusActionRow() {
 
   const helpButton = new ButtonBuilder()
     .setCustomId('help-back-to-main')
-    .setLabel('Buka /pacil bantuan')
+    .setLabel('Buka /panda bantuan')
     .setEmoji('📖')
     .setStyle(ButtonStyle.Primary);
 
@@ -142,7 +142,7 @@ export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('status')
-    .setDescription('Cek status kesehatan bot Pacil Baik, performa server, dan command yang open/closed'),
+    .setDescription('Cek status kesehatan Pajri, performa server, dan command yang open/closed'),
 
   async execute(interaction, guildConfig, client) {
     await InteractionHelper.safeDefer(interaction);

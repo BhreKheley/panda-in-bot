@@ -6,7 +6,7 @@ import {
   parseRoleColors,
   applyRoleColors,
 } from '../../../services/boosterService.js';
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 
 export default {
   name: 'boosterModal',
@@ -19,7 +19,7 @@ export default {
       const { nameMaxLength } = await getBoosterConfig(client, interaction.guildId);
       if (!name || name.length > nameMaxLength) return interaction.editReply({ content: `❌ Nama role maksimal ${nameMaxLength} karakter.` });
       const rawColor = interaction.fields.getTextInputValue('role_color')?.trim();
-      const colors = parseRoleColors(rawColor || '#F2A900');
+      const colors = parseRoleColors(rawColor || '#6763E2');
       if (!colors.ok) return interaction.editReply({ content: `❌ ${colors.error}` });
       const color = colors.primary;
 
@@ -41,13 +41,13 @@ export default {
           createdAt: Date.now(),
         });
 
-        const successEmbed = buildPacilEmbed({
+        const successEmbed = buildPandaEmbed({
           title: '✨ Custom Role Berhasil Dibuat!',
           description: `Selamat! Role khusus kamu <@&${role.id}> telah terpasang di profilmu.`,
-          tone: 'gold',
+          tone: 'accent',
           fields: [
             { name: '🏷️ Nama Role', value: `💎 ${name}`, inline: true },
-            { name: '🎨 Warna', value: `${rawColor || '#F2A900 (Makara Gold)'}${applied.fallback ? ' — gradien butuh level boost lebih tinggi, dipasang solid' : ''}`, inline: true },
+            { name: '🎨 Warna', value: `${rawColor || '#6763E2'}${applied.fallback ? ' — gradien butuh level boost lebih tinggi, dipasang solid' : ''}`, inline: true },
           ],
           footer: 'Booster Perks',
         });

@@ -1,4 +1,4 @@
-// Builder bersama untuk tampilan Pacil Baik.
+// Builder bersama untuk tampilan Panda.in.
 // SATU-SATUNYA tempat embed dibuat: warna, footer, dan format teks diambil dari
 // botConfig.embeds (sumber kebenaran tunggal), sehingga semua fitur tampil seragam.
 
@@ -12,11 +12,9 @@ import {
 import { getColor, botConfig } from '../config/bot.js';
 
 /** Nama tone → kunci warna di botConfig.embeds.colors. */
-export const PACIL_TOKENS = Object.freeze({
-  navy: 'pacilNavy',
-  panel: 'pacilNavy',     // panel / informasi netral
-  gold: 'makaraGold',
-  accent: 'makaraGold',   // aksen utama: Kuning Makara
+export const PANDA_TOKENS = Object.freeze({
+  panel: 'ink',    // panel / informasi netral
+  accent: 'brand',  // aksen utama: ungu Panda.in
   primary: 'primary',
   success: 'success',
   warning: 'warning',
@@ -25,16 +23,16 @@ export const PACIL_TOKENS = Object.freeze({
 });
 
 /** Warna siap pakai (angka) untuk kode yang butuh nilai langsung, mis. role Discord. */
-export const PACIL_COLORS = Object.freeze({
-  navy: getColor('pacilNavy'),
-  gold: getColor('makaraGold'),
+export const PANDA_COLORS = Object.freeze({
+  ink: getColor('ink'),
+  accent: getColor('brand'),
   success: getColor('success'),
   error: getColor('error'),
   warning: getColor('warning'),
   info: getColor('info'),
 });
 
-export const PACIL_FOOTER = botConfig.embeds?.footer?.text ?? 'Pacil Baik • Fasilkom UI';
+export const PANDA_FOOTER = botConfig.embeds?.footer?.text ?? 'Panda.in';
 
 const clip = (value, max) => String(value).slice(0, max);
 
@@ -42,15 +40,15 @@ const clip = (value, max) => String(value).slice(0, max);
 const STATUS_ICONS = Object.freeze({ success: '✅', warning: '⚠️', error: '❌' });
 const STARTS_WITH_EMOJI = /^\p{Extended_Pictographic}/u;
 
-const BRAND_PREFIX = /^(?:Makara Fasilkom UI|Pacil Baik)(?:\s*•\s*(?:Pacil Bot|Fasilkom UI))?(?:\s*•\s*)?/i;
+const BRAND_PREFIX = /^Panda\.in(?:\s*•\s*)?/i;
 
 /**
- * Footer seragam: selalu "Pacil Baik • Fasilkom UI", diikuti petunjuk kontekstual bila ada.
- * Awalan merek lama (mis. "Makara Fasilkom UI • Pacil Bot") dibuang agar tidak dobel.
+ * Footer seragam: selalu "Panda.in", diikuti petunjuk kontekstual bila ada.
+ * Awalan "Panda.in" dari pemanggil dibuang agar tidak dobel.
  */
-export function pacilFooter(hint) {
+export function pandaFooter(hint) {
   const rest = String(hint ?? '').replace(BRAND_PREFIX, '').trim();
-  return rest ? clip(`${PACIL_FOOTER} • ${rest}`, 2048) : PACIL_FOOTER;
+  return rest ? clip(`${PANDA_FOOTER} • ${rest}`, 2048) : PANDA_FOOTER;
 }
 
 function cleanText(text = '') {
@@ -65,10 +63,10 @@ function cleanText(text = '') {
 
 function resolveColor(color, tone) {
   try {
-    const value = getColor(color ?? PACIL_TOKENS[tone] ?? PACIL_TOKENS.navy);
-    return typeof value === 'number' ? value : PACIL_COLORS.navy;
+    const value = getColor(color ?? PANDA_TOKENS[tone] ?? PANDA_TOKENS.panel);
+    return typeof value === 'number' ? value : PANDA_COLORS.ink;
   } catch {
-    return PACIL_COLORS.navy;
+    return PANDA_COLORS.ink;
   }
 }
 
@@ -76,14 +74,14 @@ function resolveColor(color, tone) {
  * Fungsi pusat pembuat embed. Semua embed bot WAJIB lewat sini.
  * @param {{
  *   title?: string, description?: string, icon?: string,
- *   tone?: keyof typeof PACIL_TOKENS, color?: string | number,
+ *   tone?: keyof typeof PANDA_TOKENS, color?: string | number,
  *   fields?: {name:string,value:string,inline?:boolean}[],
  *   footer?: string | {text:string,iconURL?:string}, thumbnail?: string, image?: string,
  *   author?: string | {name:string,iconURL?:string,url?:string}, timestamp?: boolean | Date, url?: string
  * }} opts
  */
-export function buildPacilEmbed({
-  title, description, icon, tone = 'navy', color, fields = [], footer, thumbnail, image,
+export function buildPandaEmbed({
+  title, description, icon, tone = 'panel', color, fields = [], footer, thumbnail, image,
   author, timestamp = true, url,
 } = {}) {
   const embed = new EmbedBuilder().setColor(resolveColor(color, tone));
@@ -108,9 +106,9 @@ export function buildPacilEmbed({
   else if (authorValue?.name) embed.setAuthor(authorValue);
 
   if (footer && typeof footer === 'object' && footer.text) {
-    embed.setFooter({ ...footer, text: pacilFooter(footer.text) });
+    embed.setFooter({ ...footer, text: pandaFooter(footer.text) });
   } else {
-    embed.setFooter({ text: pacilFooter(typeof footer === 'string' ? footer : '') });
+    embed.setFooter({ text: pandaFooter(typeof footer === 'string' ? footer : '') });
   }
 
   const thumb = thumbnail ?? botConfig.embeds?.thumbnail;
@@ -124,24 +122,24 @@ export function buildPacilEmbed({
   return embed;
 }
 
-/** Embed dasar Pacil (warna + footer + timestamp) untuk dirangkai lewat method EmbedBuilder. */
-export function pacilEmbed(opts = {}) {
-  return buildPacilEmbed(opts);
+/** Embed dasar Panda.in (warna + footer + timestamp) untuk dirangkai lewat method EmbedBuilder. */
+export function pandaEmbed(opts = {}) {
+  return buildPandaEmbed(opts);
 }
 
-/** Embed panel Pacil (judul diberi satu emoji). Alias dari buildPacilEmbed dengan tone aksen. */
-export function pacilPanel({ tone = 'accent', ...rest } = {}) {
-  return buildPacilEmbed({ tone, ...rest });
+/** Embed panel Panda.in (judul diberi satu emoji). Alias dari buildPandaEmbed dengan tone aksen. */
+export function pandaPanel({ tone = 'accent', ...rest } = {}) {
+  return buildPandaEmbed({ tone, ...rest });
 }
 
 /** Notifikasi singkat (sukses, info, peringatan, error). */
-export function pacilNotice({ tone = 'info', title, body, icon }) {
+export function pandaNotice({ tone = 'info', title, body, icon }) {
   const icons = { success: '✅', info: 'ℹ️', warning: '⚠️', error: '❌' };
-  return buildPacilEmbed({ title: title ?? '', description: body, icon: icon ?? icons[tone] ?? 'ℹ️', tone });
+  return buildPandaEmbed({ title: title ?? '', description: body, icon: icon ?? icons[tone] ?? 'ℹ️', tone });
 }
 
 /** Ubah daftar tombol menjadi baris-baris ActionRow (maksimal 5 tombol per baris). */
-export function pacilButtons(buttons, { style = 'secondary' } = {}) {
+export function pandaButtons(buttons, { style = 'secondary' } = {}) {
   const rows = [];
   for (let i = 0; i < buttons.length; i += 5) {
     const row = new ActionRowBuilder();
@@ -160,12 +158,12 @@ export function pacilButtons(buttons, { style = 'secondary' } = {}) {
 }
 
 /** Pola customId seragam: "<modul>:<aksi>[:<argumen>...]". */
-export function pacilId(...parts) {
+export function pandaId(...parts) {
   return parts.filter((p) => p !== undefined && p !== null && p !== '').join(':');
 }
 
 /** Pecah customId kembali ke bagian-bagiannya. */
-export function parsePacilId(customId = '') {
+export function parsePandaId(customId = '') {
   const [module, action, ...args] = String(customId).split(':');
   return { module, action, args };
 }

@@ -115,16 +115,16 @@ export function buildOverviewEmbed(snapshot, guild) {
       '• Pilih divisi/kategori di dropdown menu untuk mengatur status command per item',
       '• `/kelola command disable scope:Command target:<nama>` — tutup command tertentu',
       '• `/kelola command enable scope:Command target:<nama>` — buka kembali command',
-      '• `/pacil status` — cek kesehatan bot & daftar command yang sedang gangguan',
+      '• `/panda status` — cek kesehatan bot & daftar command yang sedang gangguan',
     ].join('\n'),
   });
 
   return createEmbed({
-    title: '⚙️ Dashboard Akses Command — Pacil Baik',
-    description: `Kelola ketersediaan command (Open 🟢 / Closed 🔴) untuk server **${guild.name}** (Fasilkom UI).`,
+    title: '⚙️ Dashboard Akses Command — Panda.in',
+    description: `Kelola ketersediaan command (Open 🟢 / Closed 🔴) untuk server **${guild.name}**.`,
     color: 'primary',
     fields,
-    footer: { text: 'Pacil Baik • Fasilkom UI' },
+    footer: { text: 'Panda.in' },
     timestamp: true,
   });
 }
@@ -176,11 +176,11 @@ export function buildCategoryEmbed(category, guild) {
   });
 
   return createEmbed({
-    title: `${category.icon} Divisi ${category.displayName} — Pacil Baik`,
+    title: `${category.icon} Divisi ${category.displayName} — Panda.in`,
     description: `Pengaturan akses command untuk server **${guild.name}**.`,
     color: category.categoryDisabled ? 'error' : category.disabledCount > 0 ? 'warning' : 'success',
     fields,
-    footer: { text: 'Pacil Baik • Fasilkom UI' },
+    footer: { text: 'Panda.in' },
     timestamp: true,
   });
 }

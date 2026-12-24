@@ -1,4 +1,4 @@
-import { pacilEmbed, pacilFooter } from '../../../ui/pacil.js';
+import { pandaEmbed, pandaFooter } from '../../../ui/panda.js';
 
 import { getTicketData, saveTicketData } from '../../../utils/database.js';
 import { logger } from '../../../utils/logger.js';
@@ -23,7 +23,7 @@ export default {
         if (!guildId || !channelId) {
             await interaction.update({
                 embeds: [
-                    pacilEmbed()
+                    pandaEmbed()
                         .setTitle('⚠️ Invalid Feedback Link')
                         .setDescription('This feedback link appears to be malformed.')
                         .setColor(getColor('error')),
@@ -43,7 +43,7 @@ export default {
         if (!ticketData) {
             await interaction.update({
                 embeds: [
-                    pacilEmbed()
+                    pandaEmbed()
                         .setTitle('⚠️ Ticket Not Found')
                         .setDescription('Could not find the ticket associated with this survey.')
                         .setColor(getColor('error')),
@@ -56,7 +56,7 @@ export default {
         if (interaction.user.id !== ticketData.userId) {
             await interaction.reply({
                 embeds: [
-                    pacilEmbed()
+                    pandaEmbed()
                         .setTitle('❌ Not Allowed')
                         .setDescription('Only the ticket creator can submit feedback for this ticket.')
                         .setColor(getColor('error')),
@@ -69,7 +69,7 @@ export default {
         if (ticketData.feedback?.rating) {
             await interaction.update({
                 embeds: [
-                    pacilEmbed()
+                    pandaEmbed()
                         .setTitle('✅ Already Submitted')
                         .setDescription(`You already rated this ticket **${STAR_LABELS[String(ticketData.feedback.rating)]}**.\nThank you for your feedback!`)
                         .setColor(getColor('success')),
@@ -105,11 +105,11 @@ export default {
             logger.warn('ticketFeedback: failed to send log', { guildId, channelId, error: err.message });
         }
 
-        const thankYouEmbed = pacilEmbed()
+        const thankYouEmbed = pandaEmbed()
             .setTitle('✅ Thanks for your feedback!')
             .setDescription(`You rated your support experience **${ratingLabel}**.\n\nYour feedback has been recorded and helps us improve!`)
             .setColor(getColor('success'))
-            .setFooter({ text: pacilFooter('Thank you for using our support system.') })
+            .setFooter({ text: pandaFooter('Thank you for using our support system.') })
             .setTimestamp();
 
         await interaction.update({

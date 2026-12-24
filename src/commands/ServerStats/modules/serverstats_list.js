@@ -1,5 +1,5 @@
 import { AttachmentBuilder, PermissionFlagsBits } from 'discord.js';
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 import { getServerCounters, saveServerCounters, getCounterEmoji as getCounterTypeEmoji, getCounterTypeLabel, getGuildCounterStats } from '../../../services/serverstatsService.js';
 import { getCachedGuideCard, renderServerStatsGuideCard } from '../../../utils/imageGenerator.js';
 import { logger } from '../../../utils/logger.js';
@@ -56,20 +56,20 @@ export async function handleList(interaction, client) {
         }
 
         if (validCounters.length === 0) {
-            const embed = buildPacilEmbed({
+            const embed = buildPandaEmbed({
                 title: 'Live Telemetri Server Belum Aktif',
                 icon: '📊',
-                description: 'Belum ada counter statistik aktif yang terpasang di server ini.\n\nGunakan menu `/pacilsetup` atau jalankan `/kelola statistik create` untuk mulai melacak populasi mahasiswa!',
-                tone: 'gold',
+                description: 'Belum ada counter statistik aktif yang terpasang di server ini.\n\nGunakan menu `/pengaturan` atau jalankan `/kelola statistik create` untuk membuat counter.',
+                tone: 'accent',
                 fields: [
                     {
                         name: 'Tipe Counter Tersedia',
-                        value: '• **Members + Bots:** Total populasi akun di server\n• **Members Only:** Khusus mahasiswa manusia (tanpa bot)\n• **Bots Only:** Jumlah integrasi bot di server',
+                        value: '• **Members + Bots:** Total populasi akun di server\n• **Members Only:** Anggota tanpa bot\n• **Bots Only:** Jumlah integrasi bot di server',
                         inline: false,
                     },
                     {
                         name: 'Konfigurasi Praktis',
-                        value: 'Akses **/pacilsetup** lalu pilih modul **Server Statistics** untuk kontrol interaktif lengkap.',
+                        value: 'Akses **/pengaturan** lalu pilih modul **Server Statistics** untuk kontrol interaktif lengkap.',
                         inline: false,
                     },
                 ],
@@ -93,15 +93,15 @@ export async function handleList(interaction, client) {
 
         fields.push({
             name: 'Ringkasan Telemetri',
-            value: `• Total Counter: **${validCounters.length}**\n• Pembaruan Otomatis: Setiap 15 menit\n• Sinkronisasi Instan: Tersedia di **/pacilsetup**`,
+            value: `• Total Counter: **${validCounters.length}**\n• Pembaruan Otomatis: Setiap 15 menit\n• Sinkronisasi Instan: Tersedia di **/pengaturan**`,
             inline: false,
         });
 
-        const embed = buildPacilEmbed({
+        const embed = buildPandaEmbed({
             title: `Statistik & Telemetri Server (${validCounters.length})`,
             icon: '📊',
             description: `Daftar channel pelacak statistik populasi aktif di server **${guild.name}**:`,
-            tone: 'navy',
+            tone: 'panel',
             fields,
         });
         if (files.length) embed.setImage('attachment://serverstats-guide.png');

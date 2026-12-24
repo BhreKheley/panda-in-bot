@@ -10,7 +10,7 @@ export const DEFAULT_STICKY_DELAY_MS = 5000;
 
 const HEX_COLOR = /^#?([0-9a-fA-F]{6})$/;
 
-/** Normalisasi warna ke "#RRGGBB"; kosong berarti memakai warna bawaan Pacil. */
+/** Normalisasi warna ke "#RRGGBB"; kosong berarti memakai warna bawaan Panda.in. */
 export function parseStickyColor(raw) {
   const text = String(raw ?? '').trim();
   if (!text) return { ok: true, value: null };

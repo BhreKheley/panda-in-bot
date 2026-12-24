@@ -1,4 +1,4 @@
-// Editor halaman Interactive Guide dari panel /pacilsetup: select setup:guide:edit -> modal setup:guide:<halaman>.
+// Editor halaman Interactive Guide dari panel /pengaturan: select setup:guide:edit -> modal setup:guide:<halaman>.
 import { MessageFlags, TextInputStyle } from 'discord.js';
 import { GUIDE_BODY_MAX, GUIDE_TITLE_MAX, applyGuideOverride, getGuideOverrides, setGuidePage } from './guideService.js';
 import { GUIDE_PAGES, renderRulesGuideSubPanel } from '../ui/panels/rulesGuideSubPanel.js';

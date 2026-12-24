@@ -2,7 +2,7 @@
 
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { logger } from './logger.js';
-import { PacilBotError, ErrorTypes } from './errorHandler.js';
+import { PajriBotError, ErrorTypes } from './errorHandler.js';
 import { unwrapReplitData } from './database.js';
 import { 
     createGiveawayEmbed as createGiveawayEmbedService,
@@ -55,7 +55,7 @@ export async function saveGiveaway(client, guildId, giveawayData) {
         }
 
         if (!giveawayData || !giveawayData.messageId) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Invalid giveaway data: missing messageId',
                 ErrorTypes.VALIDATION,
                 'Cannot save giveaway without a message ID.',
@@ -75,7 +75,7 @@ export async function saveGiveaway(client, guildId, giveawayData) {
         return true;
     } catch (error) {
         logger.error(`Error saving giveaway in guild ${guildId}:`, error);
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
         return false;
@@ -90,7 +90,7 @@ export async function deleteGiveaway(client, guildId, messageId) {
         }
 
         if (!messageId) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Missing messageId parameter',
                 ErrorTypes.VALIDATION,
                 'Cannot delete giveaway without a message ID.',
@@ -115,7 +115,7 @@ export async function deleteGiveaway(client, guildId, messageId) {
         return true;
     } catch (error) {
         logger.error(`Error deleting giveaway ${messageId} in guild ${guildId}:`, error);
-        if (error instanceof PacilBotError) {
+        if (error instanceof PajriBotError) {
             throw error;
         }
         return false;

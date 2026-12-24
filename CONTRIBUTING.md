@@ -1,6 +1,6 @@
-# Contributing to Pacil Bot
+# Contributing to Pajri
 
-Thank you for your interest in contributing to Pacil Bot! This guide covers local setup, project conventions, and what we look for in pull requests.
+Thank you for your interest in contributing to Pajri! This guide covers local setup, project conventions, and what we look for in pull requests.
 
 ## Ways to Contribute
 
@@ -8,7 +8,7 @@ Thank you for your interest in contributing to Pacil Bot! This guide covers loca
 - New commands or enhancements to existing features
 - Documentation updates
 
-Before starting large features, open an issue or discuss in the server Pacil Baik so we can align on scope and avoid duplicate work.
+Before starting large features, open an issue or discuss in the Panda.in server so we can align on scope and avoid duplicate work.
 
 ## Getting Started
 
@@ -55,7 +55,7 @@ Use descriptive branch names, for example:
 
 ## Database & Migrations
 
-Pacil Bot uses PostgreSQL as its primary store. If PostgreSQL is unreachable at startup, the bot can operate in a **degraded in-memory mode** — but that mode is not suitable for production and should not be the only way you test persistence-related changes.
+Pajri uses PostgreSQL as its primary store. If PostgreSQL is unreachable at startup, the bot can operate in a **degraded in-memory mode** — but that mode is not suitable for production and should not be the only way you test persistence-related changes.
 
 Useful commands:
 

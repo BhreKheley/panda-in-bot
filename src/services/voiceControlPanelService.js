@@ -1,5 +1,5 @@
 import { ActionRowBuilder, StringSelectMenuBuilder, VideoQualityMode, AttachmentBuilder } from 'discord.js';
-import { pacilButtons, pacilId, pacilPanel } from '../ui/pacil.js';
+import { pandaButtons, pandaId, pandaPanel } from '../ui/panda.js';
 import { formatLimit, normalizeRoomRecord, regionLabel } from './voiceRoomLogic.js';
 import { renderVoiceGuideCard } from '../utils/imageGenerator.js';
 
@@ -19,7 +19,7 @@ export function buildVoicePanel(channel, rawRecord, { ownerPresent = true } = {}
   const room = normalizeRoomRecord(rawRecord);
   const fullVideo = channel.videoQualityMode === VideoQualityMode.Full;
 
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Kontrol Ruang Voice',
     icon: '🎛️',
     tone: 'panel',
@@ -35,11 +35,11 @@ export function buildVoicePanel(channel, rawRecord, { ownerPresent = true } = {}
       { name: 'Diizinkan', value: mentionList(room.allowed), inline: false },
       { name: 'Diblokir', value: mentionList(room.blocked), inline: false },
     ],
-    footer: 'Pacil Baik • Hanya pemilik atau pengurus yang bisa mengubah',
+    footer: 'Panda.in • Hanya pemilik atau pengurus yang bisa mengubah',
   });
 
-  const id = (action) => pacilId('voiceControl', action, channel.id);
-  const rows = pacilButtons([
+  const id = (action) => pandaId('voiceControl', action, channel.id);
+  const rows = pandaButtons([
     { id: id('lock'), label: room.locked ? 'Buka' : 'Kunci', emoji: room.locked ? '🔓' : '🔒', style: room.locked ? 'success' : 'secondary' },
     { id: id('hide'), label: room.hidden ? 'Tampilkan' : 'Sembunyikan', emoji: room.hidden ? '👁️' : '🙈', style: 'secondary' },
     { id: id('rename'), label: 'Nama', emoji: '✏️', style: 'primary' },
@@ -52,7 +52,7 @@ export function buildVoicePanel(channel, rawRecord, { ownerPresent = true } = {}
   ]);
 
   const userMenu = new StringSelectMenuBuilder()
-    .setCustomId(pacilId('voiceMenu', 'user', channel.id))
+    .setCustomId(pandaId('voiceMenu', 'user', channel.id))
     .setPlaceholder('Kelola pengguna…')
     .addOptions(
       { label: 'Izinkan pengguna', value: 'allow', emoji: '✅', description: 'Boleh masuk walau ruang terkunci atau tersembunyi' },

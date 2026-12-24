@@ -101,7 +101,7 @@ test('categorizeError: error voice/Lavalink bukan "database", error driver pg te
 import { MODERATION_DEFAULTS, applyWarnEscalation, getModerationPolicy, saveModerationPolicy } from '../src/services/moderation/moderationPolicy.js';
 
 test('kebijakan moderasi: default, simpan parsial, eskalasi timeout lalu kick', async () => {
-  const client = { db: memDb(), user: { tag: 'Pacil#1' } };
+  const client = { db: memDb(), user: { tag: 'Panda#1' } };
   assert.deepEqual(await getModerationPolicy(client, 'g'), MODERATION_DEFAULTS);
   await saveModerationPolicy(client, 'g', { escalation: { enabled: true, timeoutAt: 3, timeoutMinutes: 30, kickAt: 5 } });
   const policy = await getModerationPolicy(client, 'g');
@@ -109,7 +109,7 @@ test('kebijakan moderasi: default, simpan parsial, eskalasi timeout lalu kick', 
   assert.equal(policy.escalation.kickAt, 5);
 
   const calls = [];
-  const guild = { id: 'g', name: 'Pacil', client: { ...client, db: client.db } };
+  const guild = { id: 'g', name: 'Panda', client: { ...client, db: client.db } };
   const mkMember = () => ({ id: 'm', user: { tag: 'm#1', bot: false, send: async () => {} }, kickable: true, moderatable: true,
     timeout: async (ms) => calls.push(['timeout', ms]), kick: async () => calls.push(['kick']) });
   assert.equal(await applyWarnEscalation({ guild, member: mkMember(), totalCount: 2, policy, reason: 'x' }), null);

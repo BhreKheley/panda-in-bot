@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags } from 'discord.js';
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 import { logger } from '../utils/logger.js';
 import { replyUserError, ErrorTypes } from '../utils/errorHandler.js';
 function createControlButtons(countdownId, isPaused = false) {
@@ -51,10 +51,10 @@ function startCountdown(countdownId, countdownData, activeCountdowns) {
             if (now - countdownData.lastUpdate >= minInterval) {
                 countdownData.lastUpdate = now;
 
-                const embed = buildPacilEmbed({
+                const embed = buildPandaEmbed({
                     title: `Hitung Mundur • ${countdownData.title}`,
                     icon: '⏱️',
-                    tone: 'gold',
+                    tone: 'accent',
                     description: `Waktu tersisa: **${formatTime(Math.ceil(remaining / 1000))}**`,
                 });
 
@@ -76,7 +76,7 @@ function startCountdown(countdownId, countdownData, activeCountdowns) {
             if (remaining <= 0) {
                 clearInterval(countdownData.interval);
 
-                const finishedEmbed = buildPacilEmbed({
+                const finishedEmbed = buildPandaEmbed({
                     title: `Hitung Mundur Selesai • ${countdownData.title}`,
                     icon: '🔔',
                     tone: 'success',
@@ -169,7 +169,7 @@ async function countdownButtonHandler(interaction, client, args = []) {
             case "cancel":
                 clearInterval(countdownData.interval);
 
-                const embed = buildPacilEmbed({
+                const embed = buildPandaEmbed({
                     title: `Hitung Mundur Dibatalkan • ${countdownData.title}`,
                     icon: '🛑',
                     tone: 'error',

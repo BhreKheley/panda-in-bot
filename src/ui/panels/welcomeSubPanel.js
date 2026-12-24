@@ -6,7 +6,7 @@ import {
   ChannelType,
   RoleSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getWelcomeConfig } from '../../utils/database.js';
 import { MAX_AUTOROLES, TEMPLATE_TOKENS, summarizeWelcome, welcomeProblems } from '../../services/welcomeService.js';
 
@@ -31,7 +31,7 @@ export async function renderWelcomeSubPanel(client, guild, { view = 'arrival', n
   const arrival = view === 'arrival';
   const problems = welcomeProblems(guild, config, view);
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: arrival ? '👋 Welcome System — Sambutan' : '👋 Welcome System — Perpisahan',
     description: [
       notice,
@@ -40,7 +40,7 @@ export async function renderWelcomeSubPanel(client, guild, { view = 'arrival', n
         : 'Pesan singkat saat member keluar dari server.',
       problems.length ? `⚠️ ${problems.join(' ')}` : null,
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       ...(arrival ? summary.arrival : summary.goodbye),
       { name: 'Variabel Pesan', value: `\`${TEMPLATE_TOKENS}\``, inline: false },

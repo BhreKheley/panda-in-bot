@@ -8,7 +8,7 @@ import {
   TextInputStyle,
   UserSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 import {
   applyRoleColors,
   deleteUserBoosterRole,
@@ -27,20 +27,20 @@ export const CUSTOM_ROLE_PREFIX = 'crole:';
  * Builds the official Custom & Circle Role panel (Screenshot 2).
  */
 export function buildCustomRolePanel() {
-  const embed = buildPacilEmbed({
-    title: 'PACIL CUSTOM & CIRCLE ROLE',
+  const embed = buildPandaEmbed({
+    title: 'Custom role',
     description:
-      'Buat dan kelola custom role serta circle room kamu sendiri.\n\n' +
+      'Buat dan kelola custom role sendiri.\n\n' +
       '**Fitur yang tersedia:**\n' +
-      '• ➕ **Create Role:** Buat custom / circle role\n' +
-      '• 🎁 **Gift Role:** Berikan custom role ke member / teman circle\n' +
+      '• ➕ **Create Role:** Buat custom role\n' +
+      '• 🎁 **Gift Role:** Berikan custom role ke anggota lain\n' +
       '• 👥 **Manage Gift Role:** Kelola member penerima role\n' +
       '• ✏️ **Manage Role Name:** Kelola nama custom role\n' +
-      '• 🎨 **Manage Role Color:** Solid, Gradient, atau Preset Makara\n' +
+      '• 🎨 **Manage Role Color:** Solid atau gradien\n' +
       '• 🖼️ **Manage Role Icon:** Kelola icon custom role\n' +
       '• 🗑️ **Delete Role:** Hapus custom role\n\n' +
       '*Custom Role hanya tersedia untuk Server Booster.*',
-    tone: 'gold',
+    tone: 'accent',
   });
 
   const row1 = new ActionRowBuilder().addComponents(
@@ -140,11 +140,11 @@ export async function handleCustomRoleButton(interaction, client, action) {
         }),
         safeTextInputRow({
           id: 'color',
-          label: 'Warna Hex (mis. #f2a900 atau gradien)',
+          label: 'Warna Hex (mis. #6763E2 atau gradien)',
           style: TextInputStyle.Short,
           required: false,
           max: 30,
-          placeholder: '#f2a900 atau #0d3a73, #f2a900',
+          placeholder: '#6763E2 atau #101239, #6763E2',
         }),
       ],
     });
@@ -244,12 +244,12 @@ export async function handleCustomRoleButton(interaction, client, action) {
       rows: [
         safeTextInputRow({
           id: 'color',
-          label: 'Warna Hex (mis. #f2a900 atau gradien)',
+          label: 'Warna Hex (mis. #6763E2 atau gradien)',
           style: TextInputStyle.Short,
           required: true,
-          value: role.hexColor !== '#000000' ? role.hexColor : '#f2a900',
+          value: role.hexColor !== '#000000' ? role.hexColor : '#6763E2',
           max: 30,
-          placeholder: '#f2a900 atau #0d3a73, #f2a900',
+          placeholder: '#6763E2 atau #101239, #6763E2',
         }),
       ],
     });
@@ -310,7 +310,7 @@ export async function handleCustomRoleModal(interaction, client, modalId) {
 
   if (action === 'create') {
     const name = interaction.fields.getTextInputValue('name').trim();
-    const colorInput = interaction.fields.getTextInputValue('color')?.trim() || '#f2a900';
+    const colorInput = interaction.fields.getTextInputValue('color')?.trim() || '#6763E2';
 
     const parsed = parseRoleColors(colorInput);
     if (!parsed.ok) {

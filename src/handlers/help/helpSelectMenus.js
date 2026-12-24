@@ -1,4 +1,4 @@
-import { pacilFooter } from '../../ui/pacil.js';
+import { pandaFooter } from '../../ui/panda.js';
 import { createEmbed } from '../../utils/embeds.js';
 import { createButton, getPaginationRow } from '../../utils/components.js';
 import { getCommandStatus, CommandStatus } from '../../services/commandStatusService.js';
@@ -181,9 +181,9 @@ export async function createCategoryCommandsMenu(category, client, guildId = nul
     const degradedCount = commandsWithStatus.filter((c) => c.status.status === CommandStatus.DEGRADED).length;
 
     const embed = createEmbed({
-        title: `${icon} Divisi ${categoryName} — Pacil Baik`,
+        title: `${icon} Divisi ${categoryName} — Panda.in`,
         description: [
-            `Daftar seluruh command divisi **${categoryName}** beserta status ketersediaannya di server pacil baik:`,
+            `Daftar seluruh command divisi **${categoryName}** beserta status ketersediaannya di server Panda.in:`,
             `> 🟢 **${openCount}** Open/Aktif · 🔴 **${closedCount}** Closed/Ditutup · ⚠️ **${degradedCount}** Ada Kendala`,
             '',
             `*Klik mention command di bawah untuk langsung menggunakan atau membaca deskripsinya.*`,
@@ -251,7 +251,7 @@ export async function createCategoryCommandsMenu(category, client, guildId = nul
         });
     }
 
-    embed.setFooter({ text: pacilFooter() });
+    embed.setFooter({ text: pandaFooter() });
     embed.setTimestamp();
 
     const backButton = createButton(
@@ -348,16 +348,16 @@ export async function createAllCommandsMenu(page = 1, client, guildId = null) {
     );
 
     const embed = createEmbed({
-        title: "📋 Direktori Seluruh Command — Pacil Baik",
+        title: "📋 Direktori Seluruh Command — Panda.in",
         description: [
-            `Menampilkan seluruh command bot Pacil Baik beserta status kesiapannya:`,
+            `Menampilkan seluruh command Pajri beserta status kesiapannya:`,
             `> 🟢 = **Open/Aktif** · 🔴 = **Closed/Maintenance** · ⚠️ = **Kendala Teknis**`,
             `Gunakan tombol navigasi di bawah untuk berpindah halaman.`
         ].join('\n'),
         color: 'primary',
     });
 
-    embed.setFooter({ text: pacilFooter(`Halaman ${safePage}/${totalPages}`) });
+    embed.setFooter({ text: pandaFooter(`Halaman ${safePage}/${totalPages}`) });
     embed.setTimestamp();
 
     if (pageCommandsWithStatus.length > 0) {

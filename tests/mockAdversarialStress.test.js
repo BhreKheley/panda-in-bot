@@ -292,15 +292,15 @@ test('MockGuildMember: Role highest position calculation and moderation actions'
 
 test('MockGuild: Dynamic bot member resolution via guild.members.me', async () => {
   const client = createMockClient({
-    config: { bot: { id: 'bot-pacil', name: 'PacilBot' } },
+    config: { bot: { id: 'bot-pajri', name: 'PajriBot' } },
   });
   const guild = createMockGuild({ id: 'g-dynamic', client });
 
   // guild.members.me dynamically resolves client user
   const me = guild.members.me;
   assert.ok(me instanceof MockGuildMember);
-  assert.equal(me.user.id, 'bot-pacil');
-  assert.equal(me.user.username, 'PacilBot');
+  assert.equal(me.user.id, 'bot-pajri');
+  assert.equal(me.user.username, 'PajriBot');
   assert.equal(me.permissions.has('Administrator'), true);
 
   // Subsequent access returns cached bot member
@@ -330,7 +330,7 @@ test('MockInteraction: Comprehensive option type conversions, falsy booleans, an
   const interaction = createMockInteraction({
     commandName: 'fulloptions',
     options: {
-      str: 'halo pacil',
+      str: 'halo panda',
       emptyStr: '',
       intVal: 100,
       floatAsInt: '42.99',
@@ -347,7 +347,7 @@ test('MockInteraction: Comprehensive option type conversions, falsy booleans, an
   });
 
   // String
-  assert.equal(interaction.options.getString('str'), 'halo pacil');
+  assert.equal(interaction.options.getString('str'), 'halo panda');
   assert.equal(interaction.options.getString('emptyStr'), '');
   assert.equal(interaction.options.getString('nonexistent'), null);
 

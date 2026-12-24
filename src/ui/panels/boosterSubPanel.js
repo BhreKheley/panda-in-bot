@@ -3,7 +3,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getBoosterConfig } from '../../services/boosterService.js';
 import { buildCustomRolePanel } from '../../services/customRoleService.js';
 
@@ -13,12 +13,12 @@ export async function renderBoosterSubPanel(client, guild, { notice = null } = {
   const boostCount = guild.premiumSubscriptionCount || 0;
   const boostTier = guild.premiumTier || 0;
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: '🎭 Sub-Panel: Booster Perks & Custom Roles',
     description:
-      'Apresiasi khusus bagi para mahasiswa dan anggota yang memberikan Server Boost untuk server Pacil Baik Fasilkom UI.\n\n' +
-      'Mahasiswa dengan status Booster dapat membuat dan mengelola custom role pribadi mereka secara mandiri.' + (notice ? `\n\n${notice}` : ''),
-    tone: 'gold',
+      'Hak istimewa untuk anggota yang memberi Server Boost.\n\n' +
+      'Booster dapat membuat dan mengelola custom role sendiri.' + (notice ? `\n\n${notice}` : ''),
+    tone: 'accent',
     fields: [
       {
         name: '🚀 Status Server Boost',
@@ -48,7 +48,7 @@ export async function renderBoosterSubPanel(client, guild, { notice = null } = {
         inline: false,
       },
     ],
-    footer: 'Makara Fasilkom UI • Pacil Bot',
+    footer: 'Panda.in',
   });
 
   const toggle = (key, label, emoji) =>

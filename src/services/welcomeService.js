@@ -1,11 +1,11 @@
-// Logika Welcome/Goodbye: satu tempat untuk membangun kartu sambutan, dipakai event member DAN panel /pacilsetup (preview).
+// Logika Welcome/Goodbye: satu tempat untuk membangun kartu sambutan, dipakai event member DAN panel /pengaturan (preview).
 // Sumber data tunggal: getWelcomeConfig/saveWelcomeConfig (utils/database.js).
 
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 import { formatWelcomeMessage } from '../utils/welcome.js';
 
 export const WELCOME_DEFAULT_MESSAGE =
-  'Halo {user}, selamat datang di **{server}**, rumah digital mahasiswa Fakultas Ilmu Komputer Universitas Indonesia!';
+  'Halo {user}. Ini **{server}**, tempat belajar bareng buat pejuang PTN. Gw Pajri. Cari kursi, terus buka soalnya.';
 export const GOODBYE_DEFAULT_MESSAGE = '**{user.username}** telah meninggalkan **{server}**. Sampai jumpa!';
 export const WELCOME_DEFAULT_TITLE = 'Selamat Datang, {user.username}!';
 export const GOODBYE_DEFAULT_TITLE = 'Sampai Jumpa';
@@ -39,17 +39,17 @@ export function buildWelcomeEmbed({ member, config, inviterId = null, guideChann
     { name: '🔗 Diundang oleh', value: inviterId ? `<@${inviterId}>` : 'Tidak terdeteksi (link langsung)', inline: true },
   ];
   if (guideChannelId) {
-    fields.push({ name: '📚 Langkah Pertama', value: `Baca panduan di <#${guideChannelId}> lalu ambil peran angkatanmu.`, inline: false });
+    fields.push({ name: 'Langkah pertama', value: `Baca panduan di <#${guideChannelId}> dulu. Habis itu ambil role lu.`, inline: false });
   }
 
   const image = attachmentImageName
     ? `attachment://${attachmentImageName}`
     : config.welcomeImage || config.welcomeEmbed?.image?.url || undefined;
 
-  return buildPacilEmbed({
-    title: formatWelcomeMessage(config.welcomeTitle || `🏛️ WELCOME TO ${guild.name.toUpperCase()}`, data),
+  return buildPandaEmbed({
+    title: formatWelcomeMessage(config.welcomeTitle || `Selamat datang di ${guild.name}`, data),
     description: formatWelcomeMessage(config.welcomeMessage || WELCOME_DEFAULT_MESSAGE, data),
-    tone: 'gold',
+    tone: 'accent',
     thumbnail: resolveThumbnail(config.welcomeThumbnail, user, guild),
     image,
     fields,
@@ -59,10 +59,10 @@ export function buildWelcomeEmbed({ member, config, inviterId = null, guideChann
 export function buildGoodbyeEmbed({ member, config }) {
   const { user, guild } = member;
   const data = { user, guild, member };
-  return buildPacilEmbed({
+  return buildPandaEmbed({
     title: formatWelcomeMessage(config.goodbyeTitle || GOODBYE_DEFAULT_TITLE, data),
     description: formatWelcomeMessage(config.leaveMessage || GOODBYE_DEFAULT_MESSAGE, data),
-    tone: 'navy',
+    tone: 'panel',
     thumbnail: resolveThumbnail(config.goodbyeThumbnail, user, guild),
     image: config.goodbyeImage || undefined,
     fields: [{ name: '👥 Jumlah Member', value: String(guild.memberCount), inline: true }],
