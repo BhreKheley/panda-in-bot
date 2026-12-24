@@ -1,7 +1,8 @@
-import { ActionRowBuilder, StringSelectMenuBuilder, VideoQualityMode, AttachmentBuilder } from 'discord.js';
-import { pandaButtons, pandaId, pandaPanel } from '../ui/panda.js';
+import { ActionRowBuilder, StringSelectMenuBuilder, VideoQualityMode } from 'discord.js';
+import { buildPandaPanel, pandaButtons, pandaId } from '../ui/panda.js';
 import { formatLimit, normalizeRoomRecord, regionLabel } from './voiceRoomLogic.js';
 import { renderVoiceGuideCard } from '../utils/imageGenerator.js';
+import { logger } from '../utils/logger.js';
 
 const MAX_MENTIONS = 10;
 
@@ -11,32 +12,28 @@ function mentionList(ids) {
   return ids.length > MAX_MENTIONS ? `${shown} +${ids.length - MAX_MENTIONS}` : shown;
 }
 
-/**
- * Bangun embed + komponen panel kontrol ruang voice.
- * Murni terhadap `channel` (hanya membaca properti) dan `record`.
- */
-export function buildVoicePanel(channel, rawRecord, { ownerPresent = true } = {}) {
+/** Panel kontrol ruang voice. Hanya membaca properti `channel` dan `record`. */
+export async function buildVoicePanel(channel, rawRecord, { ownerPresent = true } = {}) {
   const room = normalizeRoomRecord(rawRecord);
   const fullVideo = channel.videoQualityMode === VideoQualityMode.Full;
 
-  const embed = pandaPanel({
-    title: 'Kontrol Ruang Voice',
-    icon: '🎛️',
+  const content = {
+    title: 'Kontrol ruang suara',
     tone: 'panel',
     description: ownerPresent
       ? `Ruang ini dikelola <@${room.ownerId}>. Pakai tombol di bawah untuk mengatur ruang.`
       : 'Pemilik sedang tidak ada di ruang. Siapa pun yang ada di sini bisa menekan **Klaim** untuk jadi pemilik baru.',
     fields: [
-      { name: 'Akses', value: `${room.locked ? '🔒 Terkunci' : '🔓 Terbuka'}\n${room.hidden ? '🙈 Tersembunyi' : '👁️ Terlihat'}`, inline: true },
-      { name: 'Kapasitas', value: formatLimit(channel.userLimit), inline: true },
-      { name: 'Kualitas', value: `${Math.round((channel.bitrate || 0) / 1000)} kbps\nVideo ${fullVideo ? '720p' : 'otomatis'}`, inline: true },
-      { name: 'Region', value: regionLabel(channel.rtcRegion), inline: true },
-      { name: 'Status ruang', value: room.status || '—', inline: true },
-      { name: 'Diizinkan', value: mentionList(room.allowed), inline: false },
-      { name: 'Diblokir', value: mentionList(room.blocked), inline: false },
+      { name: 'Akses', value: `${room.locked ? 'Terkunci' : 'Terbuka'}, ${room.hidden ? 'tersembunyi' : 'terlihat'}` },
+      { name: 'Kapasitas', value: formatLimit(channel.userLimit) },
+      { name: 'Kualitas', value: `${Math.round((channel.bitrate || 0) / 1000)} kbps, video ${fullVideo ? '720p' : 'otomatis'}` },
+      { name: 'Region', value: regionLabel(channel.rtcRegion) },
+      { name: 'Status ruang', value: room.status || '—' },
+      { name: 'Diizinkan', value: mentionList(room.allowed) },
+      { name: 'Diblokir', value: mentionList(room.blocked) },
     ],
-    footer: 'Panda.in • Hanya pemilik atau pengurus yang bisa mengubah',
-  });
+    note: 'Hanya pemilik atau pengurus yang bisa mengubah.',
+  };
 
   const id = (action) => pandaId('voiceControl', action, channel.id);
   const rows = pandaButtons([
@@ -62,25 +59,17 @@ export function buildVoicePanel(channel, rawRecord, { ownerPresent = true } = {}
       { label: 'Serahkan kepemilikan', value: 'transfer', emoji: '👑', description: 'Jadikan orang lain pemilik ruang' },
     );
 
-  return { embeds: [embed], components: [...rows, new ActionRowBuilder().addComponents(userMenu)] };
+  let card;
+  try {
+    card = { name: 'ruang-suara.png', buffer: await renderVoiceGuideCard({ channelName: channel.name }) };
+  } catch (error) {
+    logger.warn('Kartu ruang suara gagal dibuat:', error.message);
+  }
+  return buildPandaPanel({ ...content, card, rows: [...rows, new ActionRowBuilder().addComponents(userMenu)] });
 }
 
 /** Posting panel awal di chat ruang voice. Mengembalikan pesan agar ID-nya bisa disimpan. */
 export async function postVoiceControlPanel(voiceChannel, owner, triggerChannel, record = { ownerId: owner.id }) {
   if (!voiceChannel || typeof voiceChannel.send !== 'function') return null;
-  const payload = buildVoicePanel(voiceChannel, { ...record, ownerId: owner.id }, { ownerPresent: true });
-  let files = [];
-  try {
-    const cardBuffer = await renderVoiceGuideCard({
-      channelName: voiceChannel.name,
-      ownerName: owner.displayName || owner.user?.username || 'Host',
-    });
-    if (cardBuffer) {
-      files.push(new AttachmentBuilder(cardBuffer, { name: 'voice-guide.png' }));
-      if (payload.embeds?.[0] && typeof payload.embeds[0].setImage === 'function') {
-        payload.embeds[0].setImage('attachment://voice-guide.png');
-      }
-    }
-  } catch {}
-  return voiceChannel.send({ ...payload, files, allowedMentions: { parse: [] } });
+  return voiceChannel.send(await buildVoicePanel(voiceChannel, { ...record, ownerId: owner.id }, { ownerPresent: true }));
 }

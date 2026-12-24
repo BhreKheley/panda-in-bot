@@ -91,7 +91,7 @@ export async function buildLoggingDashboardView(interaction, client) {
         inline: false,
       },
     )
-    .setFooter({ text: pandaFooter('Ticket channels: configure via /kelola tiket dashboard') })
+    .setFooter({ text: pandaFooter('Channel tiket diatur lewat /pengaturan') })
     .setTimestamp();
 
   const components = createLoggingDashboardComponents(loggingStatus.enabledEvents, auditEnabled);

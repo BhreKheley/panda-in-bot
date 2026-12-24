@@ -1,9 +1,7 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } from 'discord.js';
 import { patchGuildConfig } from './config/guildConfig.js';
 import { getConfessionConfig } from './confessionService.js';
 import { renderConfessionSubPanel } from '../ui/panels/confessionSubPanel.js';
-import { getCachedGuideCard, renderConfessionGuideCard } from '../utils/imageGenerator.js';
-import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
+import { buildConfessionPanel } from '../ui/publicPanels.js';
 import { logger } from '../utils/logger.js';
 
 export async function handleConfessionConfigAction(interaction, client) {
@@ -59,33 +57,7 @@ export async function handleConfessionConfigAction(interaction, client) {
         ? interaction.guild.channels.cache.get(currentConfig.channelId) || interaction.channel
         : interaction.channel;
 
-      const cardBuffer = await getCachedGuideCard('confession-guide-card', renderConfessionGuideCard);
-      const files = [new AttachmentBuilder(cardBuffer, { name: 'confession-guide.png' })];
-
-      const embed = pandaEmbed()
-        .setColor(PANDA_COLORS.accent)
-        .setTitle('Menfess Panda.in')
-        .setDescription(
-          'Kirim cerita, salam, atau keluh kesah tanpa menampilkan nama.\n' +
-          'Identitas pengirim hanya dapat dilihat oleh moderator.\n\n' +
-          '• **Klik tombol di bawah** untuk membuka formulir menfess terstruktur.\n' +
-          '• Tata tertib server tetap berlaku.'
-        )
-        .setImage('attachment://confession-guide.png');
-
-      const sendBtn = new ButtonBuilder()
-        .setCustomId('confessOpen')
-        .setLabel('Kirim Menfess Anonim')
-        .setStyle(ButtonStyle.Primary)
-        .setEmoji('💌');
-
-      const row = new ActionRowBuilder().addComponents(sendBtn);
-
-      await targetChannel.send({
-        embeds: [embed],
-        components: [row],
-        files,
-      });
+      await targetChannel.send(await buildConfessionPanel());
 
       notice = `💌 Panel kirim menfess berhasil dipasang di channel ${targetChannel.toString()}!`;
     }

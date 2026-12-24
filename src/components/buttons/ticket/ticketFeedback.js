@@ -1,190 +1,38 @@
-import { pandaEmbed, pandaFooter } from '../../../ui/panda.js';
-import { ModalBuilder, ActionRowBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
+import { TextInputStyle } from 'discord.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 import { getTicketData, saveTicketData } from '../../../utils/database.js';
-import { logger } from '../../../utils/logger.js';
-import { getColor } from '../../../config/bot.js';
 import { logTicketFeedback } from '../../../utils/ticket/ticketLogging.js';
-import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { safeModal, safeTextInputRow } from '../../../utils/modalHelper.js';
 
-const STAR_LABELS = {
-    '1': '⭐ 1 — Poor',
-    '2': '⭐ 2 — Below Average',
-    '3': '⭐ 3 — Average',
-    '4': '⭐ 4 — Good',
-    '5': '⭐ 5 — Excellent',
-};
+const notice = (title, description, tone = 'info') => ({ embeds: [buildPandaEmbed({ title, description, tone })], components: [] });
 
 const feedbackHandler = {
-    name: 'ticket_feedback',
-
-    async execute(interaction, client, args) {
-        
-        const [guildId, channelId, ratingStr] = args;
-
-        if (!guildId || !channelId || !ratingStr) {
-            await InteractionHelper.safeReply(interaction, {
-                embeds: [
-                    pandaEmbed()
-                        .setTitle('⚠️ Invalid Feedback Link')
-                        .setDescription('This feedback link appears to be malformed.')
-                        .setColor(getColor('error')),
-                ],
-                components: [],
-            });
-            return;
-        }
-
-        try {
-            await interaction.deferUpdate();
-        } catch (err) {
-            logger.warn('ticketFeedback: interaction expired before deferUpdate', { guildId, channelId, error: err.message });
-            return;
-        }
-
-        let ticketData;
-        try {
-            ticketData = await getTicketData(guildId, channelId);
-        } catch (err) {
-            logger.warn('ticketFeedback: failed to load ticket data', { guildId, channelId, error: err.message });
-        }
-
-        if (!ticketData) {
-            await InteractionHelper.safeEditReply(interaction, {
-                embeds: [
-                    pandaEmbed()
-                        .setTitle('⚠️ Ticket Not Found')
-                        .setDescription('Could not find the ticket associated with this survey.')
-                        .setColor(getColor('error')),
-                ],
-                components: [],
-            });
-            return;
-        }
-
-        if (interaction.user.id !== ticketData.userId) {
-            await InteractionHelper.safeEditReply(interaction, {
-                embeds: [
-                    pandaEmbed()
-                        .setTitle('❌ Not Allowed')
-                        .setDescription('Only the ticket creator can submit feedback for this ticket.')
-                        .setColor(getColor('error')),
-                ],
-                components: [],
-            });
-            return;
-        }
-
-        if (ticketData.feedback?.rating) {
-            await InteractionHelper.safeEditReply(interaction, {
-                embeds: [
-                    pandaEmbed()
-                        .setTitle('✅ Already Submitted')
-                        .setDescription(`You already rated this ticket **${STAR_LABELS[String(ticketData.feedback.rating)]}**.\nThank you for your feedback!`)
-                        .setColor(getColor('success')),
-                ],
-                components: [],
-            });
-            return;
-        }
-
-        const rating = parseInt(ratingStr, 10);
-        const ratingLabel = STAR_LABELS[String(rating)] ?? `${rating} stars`;
-
-        try {
-            ticketData.feedback = {
-                rating,
-                submittedAt: new Date().toISOString(),
-            };
-            await saveTicketData(guildId, channelId, ticketData);
-        } catch (err) {
-            logger.error('ticketFeedback: failed to save feedback', { guildId, channelId, rating, error: err.message });
-        }
-
-        try {
-            await logTicketFeedback({
-                client: interaction.client,
-                guildId,
-                ticketNumber: ticketData.id,
-                ticketChannelId: channelId,
-                userId: interaction.user.id,
-                rating,
-            });
-        } catch (err) {
-            logger.warn('ticketFeedback: failed to send log', { guildId, channelId, error: err.message });
-        }
-
-        await InteractionHelper.safeEditReply(interaction, {
-            embeds: [
-                pandaEmbed()
-                    .setTitle('✅ Thanks for your feedback!')
-                    .setDescription(`You rated your support experience **${ratingLabel}**.\n\nYour feedback has been recorded and helps us improve!`)
-                    .setColor(getColor('success'))
-                    .setFooter({ text: pandaFooter('Thank you for using our support system.') })
-                    .setTimestamp(),
-            ],
-            components: [],
-        });
-
-        logger.info('Ticket feedback submitted', {
-            guildId,
-            channelId,
-            userId: interaction.user.id,
-            rating,
-        });
-    },
+  name: 'ticket_feedback',
+  async execute(interaction, client, [guildId, channelId, value] = []) {
+    await interaction.deferUpdate();
+    const rating = Number(value);
+    const ticket = guildId && channelId ? await getTicketData(guildId, channelId) : null;
+    if (!ticket || ticket.userId !== interaction.user.id || !(rating >= 1 && rating <= 5)) {
+      return interaction.editReply(notice('Penilaian tidak bisa disimpan', 'Data tiketnya tidak ditemukan.', 'error'));
+    }
+    if (ticket.feedback?.rating) {
+      return interaction.editReply(notice('Penilaian sudah ada', `Tiket ini sudah dinilai ${ticket.feedback.rating} dari 5.`));
+    }
+    await saveTicketData(guildId, channelId, { ...ticket, feedback: { ...ticket.feedback, rating, submittedAt: new Date().toISOString() } });
+    await logTicketFeedback({ client, guildId, ticketNumber: ticket.number ?? ticket.id, ticketChannelId: channelId, userId: interaction.user.id, rating });
+    return interaction.editReply(notice('Penilaian tersimpan', `Nilai yang tercatat: ${rating} dari 5.`, 'success'));
+  },
 };
 
 const commentHandler = {
-    name: 'ticket_feedback_comment',
-
-    async execute(interaction, client, args) {
-        const [guildId, channelId] = args;
-
-        if (!guildId || !channelId) {
-            await interaction.update({
-                embeds: [
-                    pandaEmbed()
-                        .setTitle('⚠️ Invalid Feedback Link')
-                        .setDescription('This feedback action appears to be malformed.')
-                        .setColor(getColor('error')),
-                ],
-                components: [],
-            });
-            return;
-        }
-
-        const modal = new ModalBuilder()
-            .setCustomId(`ticket_feedback_comment_modal:${guildId}:${channelId}`)
-            .setTitle('Add Ticket Feedback');
-
-        const commentInput = new TextInputBuilder()
-            .setCustomId('feedback_comment')
-            .setLabel('Your feedback')
-            .setStyle(TextInputStyle.Paragraph)
-            .setPlaceholder('Share what went well or how we can improve...')
-            .setRequired(true)
-            .setMaxLength(1000);
-
-        modal.addComponents(new ActionRowBuilder().addComponents(commentInput));
-
-        await interaction.showModal(modal);
-    },
+  name: 'ticket_feedback_comment',
+  async execute(interaction, client, [guildId, channelId] = []) {
+    await interaction.showModal(safeModal({
+      customId: `ticket_feedback_comment_modal:${guildId}:${channelId}`,
+      title: 'Komentar tiket',
+      rows: [safeTextInputRow({ id: 'feedback_comment', label: 'Komentar', style: TextInputStyle.Paragraph, required: true, max: 1000 })],
+    }));
+  },
 };
 
-const declineHandler = {
-    name: 'ticket_feedback_decline',
-
-    async execute(interaction) {
-        await interaction.update({
-            embeds: [
-                pandaEmbed()
-                    .setTitle('👋 No problem!')
-                    .setDescription('You can always reach out again if you need further support.')
-                    .setColor(getColor('default')),
-            ],
-            components: [],
-        });
-    },
-};
-
-export default [feedbackHandler, commentHandler, declineHandler];
+export default [feedbackHandler, commentHandler];

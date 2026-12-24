@@ -4,12 +4,12 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from 'discord.js';
-import { buildPandaEmbed } from '../../ui/panda.js';
+import { buildPandaPanel } from '../../ui/panda.js';
 
 /**
- * Builds the Staff List embed from current guild members.
+ * Panel daftar staf dari anggota server saat ini.
  */
-export async function buildStaffListEmbed(guild) {
+export async function buildStaffListPanel(guild) {
   // Fetch members to ensure cache is populated
   await guild.members.fetch().catch(() => {});
 
@@ -41,22 +41,16 @@ export async function buildStaffListEmbed(guild) {
   );
 
   const formatList = (col) => {
-    if (col.size === 0) return '*Belum ada anggota yang terdaftar.*';
+    if (col.size === 0) return 'Belum ada.';
     return col
       .map((m) => {
-        const statusEmoji = {
-          online: '🟢',
-          idle: '🟡',
-          dnd: '🔴',
-          offline: '⚪',
-        }[m.presence?.status || 'offline'];
-        return `${statusEmoji} ${m.user.toString()} \`@${m.user.username}\``;
+        return `• ${m.user.toString()} (@${m.user.username})`;
       })
       .slice(0, 15)
       .join('\n');
   };
 
-  return buildPandaEmbed({
+  return buildPandaPanel({
     title: 'Daftar staf Panda.in',
     description:
       'Daftar admin, moderator, dan mentor di server ini.\n\n' +
@@ -112,8 +106,7 @@ export default {
 
     if (sub === 'view') {
       await interaction.deferReply();
-      const embed = await buildStaffListEmbed(guild);
-      return interaction.editReply({ embeds: [embed] });
+      return interaction.editReply(await buildStaffListPanel(guild));
     }
 
     if (sub === 'panel') {
@@ -126,9 +119,7 @@ export default {
 
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
-      const embed = await buildStaffListEmbed(guild);
-
-      await targetChannel.send({ embeds: [embed] });
+      await targetChannel.send(await buildStaffListPanel(guild));
       return interaction.editReply({
         content: `✅ Panel daftar staff berhasil dipasang di ${targetChannel.toString()}!`,
       });

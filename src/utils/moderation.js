@@ -4,9 +4,11 @@ import { logEvent as logAuditEvent, EVENT_TYPES } from '../services/loggingServi
 import { formatLogLine } from './logging/logEmbeds.js';
 import { logger } from './logger.js';
 import { getFromDb, setInDb } from './database.js';
+import { Mutex } from './mutex.js';
 
 const ACTION_TO_EVENT_TYPE = {
   'Member Banned': EVENT_TYPES.MODERATION_BAN,
+  'Trap Ban Failed': EVENT_TYPES.MODERATION_BAN,
   'Member Kicked': EVENT_TYPES.MODERATION_KICK,
   'Member Timed Out': EVENT_TYPES.MODERATION_TIMEOUT,
   'Member Untimeouted': EVENT_TYPES.MODERATION_UNTIMEOUT,
@@ -24,53 +26,47 @@ const ACTION_TO_EVENT_TYPE = {
   'Case Updated': EVENT_TYPES.MODERATION_CONFIG,
 };
 
+const ACTION_LABELS = {
+  'Member Banned': 'Ban',
+  'Trap Ban Failed': 'Ban dari channel jebakan gagal',
+  'Member Kicked': 'Dikeluarkan',
+  'Member Timed Out': 'Timeout',
+  'Member Untimeouted': 'Timeout dicabut',
+  'Member Unbanned': 'Ban dibatalkan',
+  'User Warned': 'Peringatan',
+  'Messages Purged': 'Pesan dihapus',
+  'Channel Locked': 'Channel dikunci',
+  'Channel Unlocked': 'Channel dibuka',
+};
+export const moderationActionLabel = (action) => ACTION_LABELS[action] ?? action;
+
+const META_LABELS = { count: 'Jumlah pesan', totalWarns: 'Peringatan aktif', dm: 'DM ke anggota' };
+
 function buildModerationLogData(event) {
-  const targetIdMatch = event.target?.match(/\((\d+)\)/);
-  const targetId = targetIdMatch?.[1];
-  const executorIdMatch = event.executor?.match(/\((\d+)\)/);
-  const executorTag = event.executor?.split(' (')[0] || 'Moderator';
+  const targetId = event.target?.match(/\((\d+)\)/)?.[1];
+  const userId = event.metadata?.userId || targetId;
 
   const lines = [];
-  if (event.target) {
-    lines.push(formatLogLine('User', event.target));
-  }
+  if (event.target) lines.push(formatLogLine(userId ? 'Anggota' : 'Channel', event.target));
+  if (event.executor) lines.push(formatLogLine('Moderator', event.executor));
   if (event.reason) {
-    const reason = event.reason.length > 900
-      ? `${event.reason.substring(0, 897)}...`
-      : event.reason;
-    lines.push(formatLogLine('Reason', reason));
+    lines.push(formatLogLine('Alasan', event.reason.length > 900 ? `${event.reason.substring(0, 897)}...` : event.reason));
   }
-  if (event.duration) {
-    lines.push(formatLogLine('Duration', event.duration));
-  }
-  if (event.caseId) {
-    lines.push(formatLogLine('Case', `\`${event.caseId}\``));
+  if (event.duration) lines.push(formatLogLine('Lama', event.duration));
+  for (const [key, label] of Object.entries(META_LABELS)) {
+    const value = event.metadata?.[key];
+    if (value !== undefined && value !== null) lines.push(formatLogLine(label, String(value)));
   }
 
-  const meta = [];
-  if (event.metadata) {
-    Object.entries(event.metadata).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && key !== 'userId' && key !== 'moderatorId') {
-        meta.push([key.charAt(0).toUpperCase() + key.slice(1), String(value)]);
-      }
-    });
-  }
-
-  const title = event.caseId ? `${event.action} · Case #${event.caseId}` : event.action;
-
+  const label = moderationActionLabel(event.action);
   return {
-    title,
+    title: event.caseId ? `Kasus #${event.caseId}: ${label}` : label,
     lines,
-    meta,
-    userId: event.metadata?.userId || targetId || undefined,
-    thumbnail: targetId ? `https://cdn.discordapp.com/embed/avatars/${Number(targetId) % 5}.png` : undefined,
-    footer: executorIdMatch
-      ? { text: executorTag, iconURL: undefined }
-      : undefined,
+    userId: userId || undefined,
   };
 }
 
-export async function logEvent({ client, guild, guildId, event }) {
+export async function logEvent({ client, guild, guildId, event, components }) {
   try {
     if (!guild && guildId) {
       guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
@@ -88,6 +84,7 @@ export async function logEvent({ client, guild, guildId, event }) {
       guildId: guild.id,
       eventType,
       data,
+      components,
     });
 
     logger.info(`Moderation action logged: ${event.action} by ${event.executor} on ${event.target} in guild ${guild.id}`);
@@ -168,32 +165,27 @@ export async function getModerationCases(guildId, filters = {}) {
   }
 }
 
-export async function logModerationAction({ client, guild, event }) {
-  const caseId = await generateCaseId(client, guild.id);
-  
-  await storeModerationCase({
-    guildId: guild.id,
-    caseId,
-    caseData: {
-      action: event.action,
-      target: event.target,
-      executor: event.executor,
-      reason: event.reason,
-      duration: event.duration,
-      metadata: event.metadata,
-      targetUserId: event.metadata?.userId,
-      moderatorId: event.metadata?.moderatorId
-    }
+export async function logModerationAction({ client, guild, event, components }) {
+  // Nomor kasus dan daftar kasus dibaca lalu ditulis ulang, jadi dikunci supaya dua tindakan bersamaan tidak bertabrakan.
+  const caseId = await Mutex.runExclusive(`moderation-case:${guild.id}`, async () => {
+    const id = await generateCaseId(client, guild.id);
+    await storeModerationCase({
+      guildId: guild.id,
+      caseId: id,
+      caseData: {
+        action: event.action,
+        target: event.target,
+        executor: event.executor,
+        reason: event.reason,
+        duration: event.duration,
+        metadata: event.metadata,
+        targetUserId: event.metadata?.userId,
+        moderatorId: event.metadata?.moderatorId,
+      },
+    });
+    return id;
   });
-  
-  await logEvent({
-    client,
-    guild,
-    event: {
-      ...event,
-      caseId
-    }
-  });
-  
+
+  await logEvent({ client, guild, components, event: { ...event, caseId } });
   return caseId;
 }

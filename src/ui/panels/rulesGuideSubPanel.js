@@ -5,7 +5,7 @@ import {
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
 } from 'discord.js';
-import { buildPandaEmbed } from '../panda.js';
+import { buildPandaEmbed, buildPandaPanel } from '../panda.js';
 import { applyGuideOverride, getGuideOverrides } from '../../services/guideService.js';
 
 export const GUIDE_PAGES = {
@@ -57,16 +57,9 @@ export const GUIDE_PAGES = {
   },
 };
 
-export function renderRulesGuidePublicEmbed(category = 'server', overrides = {}) {
+export function buildGuidePanel(category = 'server', overrides = {}) {
   const key = GUIDE_PAGES[category] ? category : 'server';
   const page = applyGuideOverride(GUIDE_PAGES[key], overrides[key]);
-
-  const embed = buildPandaEmbed({
-    title: page.title,
-    description: page.description,
-    tone: page.tone,
-    footer: 'Panduan Interaktif',
-  });
 
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId('guideMenuSelect')
@@ -100,7 +93,7 @@ export function renderRulesGuidePublicEmbed(category = 'server', overrides = {})
     );
 
   const row = new ActionRowBuilder().addComponents(selectMenu);
-  return { embeds: [embed], components: [row] };
+  return buildPandaPanel({ title: page.title, description: page.description, tone: page.tone, rows: [row] });
 }
 
 export async function renderRulesGuideSubPanel(client, guild, { notice = null } = {}) {

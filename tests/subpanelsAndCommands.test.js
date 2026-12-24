@@ -83,7 +83,7 @@ test('Subpanels and Features Overhaul Test Suite', async (t) => {
 
   await t.test('renderTicketSubPanel menampilkan tombol tiap kategori dan muat dalam lima baris', async () => {
     const rendered = await renderTicketSubPanel(mockClient, mockGuild);
-    assert.equal(rendered.embeds[0].data.title.includes('Tiket bantuan'), true);
+    assert.equal(rendered.embeds[0].data.title, 'Tiket');
     assert.ok(rendered.components.length <= 5);
     const ids = rendered.components.flatMap((row) => row.components.map((c) => c.data.custom_id));
     assert.ok(ids.includes('setup:ticket:deploy:bantuan'));

@@ -45,7 +45,7 @@ export default {
       }
 
       const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
-      const panel = buildCustomRolePanel();
+      const panel = await buildCustomRolePanel();
 
       await targetChannel.send(panel);
       return interaction.reply({
@@ -60,7 +60,7 @@ export default {
 
       if (!userRoleData?.roleId) {
         return interaction.editReply({
-          content: 'ℹ️ Kamu belum memiliki custom role. Jika kamu adalah Server Booster, gunakan tombol **Create Role** di channel `#custom-role`.',
+          content: 'Belum ada custom role. Booster server bisa membuatnya lewat tombol **Buat role** di panel custom role.',
         });
       }
 

@@ -61,7 +61,7 @@ Status: sudah diterapkan. Daftar lengkapnya ada di README bagian "Daftar command
 | Command | Untuk | Menggantikan |
 |---|---|---|
 | `/pengaturan` | Administrator | tetap, dashboard semua pengaturan |
-| `/kelola` | Pengurus | `/ticket` (setup, deploy, dashboard), `/verification`, `/level` (pengaturan), `/logging`, `/reactroles`, `/serverstats`, `/jointocreate`, `/sticky`, `/commands`, `/confession` (pengaturan), `/giveaway`, subcommand `setchannel` di `/birthday` dan `/report`, subcommand `panel` di `/circle`, `/staff`, `/customrole`, dan `test` di `/boosthall` |
+| `/kelola` | Pengurus | `/ticket deploy`, `/verification`, `/level` (pengaturan), `/logging`, `/reactroles`, `/serverstats`, `/jointocreate`, `/sticky`, `/commands`, `/confession` (pengaturan), `/giveaway`, subcommand `setchannel` di `/birthday` dan `/report`, subcommand `panel` di `/circle`, `/staff`, `/customrole`, dan `test` di `/boosthall` |
 | `/mod` | Moderator | `/ban`, `/kick`, `/timeout`, `/unban`, `/warn`, `/purge`, `/confession lookup` |
 | `/tiket` | Staff tiket | `/ticket claim`, `close`, `priority` |
 | `/umumkan` | Pengurus | `/embedbuilder` |

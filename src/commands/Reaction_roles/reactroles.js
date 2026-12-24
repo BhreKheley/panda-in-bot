@@ -1,6 +1,6 @@
-import { pandaEmbed, pandaFooter } from '../../ui/panda.js';
+import { buildPandaPanel, pandaEmbed, pandaFooter } from '../../ui/panda.js';
 import { getColor } from '../../config/bot.js';
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, EmbedBuilder, LabelBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, LabelBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
 import { createEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { createError, PajriBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
@@ -16,7 +16,6 @@ import { getReactionRoleKey } from '../../utils/database/keys.js';
 
 const DASHBOARD_EPHEMERAL = MessageFlags.Ephemeral;
 const SELECT_OPTION_LABEL_LIMIT = 100;
-const SELECT_OPTION_DESCRIPTION_LIMIT = 100;
 
 function truncateText(value, maxLength) {
     const text = String(value ?? '');
@@ -130,7 +129,7 @@ export default {
                 const channel = guild.channels.cache.get(panel.channelId);
                 if (!channel) continue;
 
-                const cachedTitle = channel.messages?.cache?.get(panel.messageId)?.embeds?.[0]?.title;
+                const cachedTitle = panel.title;
                 const roleCount = Array.isArray(panel.roles) ? panel.roles.length : 0;
                 const label = cachedTitle
                     ? `${cachedTitle} (#${channel.name})`
@@ -258,36 +257,7 @@ async function handleSetup(interaction) {
         );
     }
 
-    const row = new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder()
-            .setCustomId('reaction_roles')
-            .setPlaceholder('Select your roles')
-            .setMinValues(0)
-            .setMaxValues(roles.length)
-            .addOptions(
-                roles.map(role => ({
-                    label: truncateText(role.name, SELECT_OPTION_LABEL_LIMIT),
-                    description: truncateText(`Add/remove the ${role.name} role`, SELECT_OPTION_DESCRIPTION_LIMIT),
-                    value: role.id,
-                    emoji: '🎭'
-                }))
-            )
-    );
-
-    const panelEmbed = pandaEmbed()
-        .setTitle(title)
-        .setDescription(description)
-        .setColor(getColor('info'))
-        .addFields({
-            name: 'Available Roles',
-            value: roles.map(role => `• ${role}`).join('\n')
-        })
-        .setFooter({ text: pandaFooter('Select roles from the dropdown menu below') });
-
-    const message = await channel.send({
-        embeds: [panelEmbed],
-        components: [row]
-    });
+    const message = await channel.send(buildReactionRolePanel({ title, description }, roles));
 
     const roleIds = roles.map(role => role.id);
     try {
@@ -296,7 +266,8 @@ async function handleSetup(interaction) {
             interaction.guildId,
             channel.id,
             message.id,
-            roleIds
+            roleIds,
+            { title, description }
         );
     } catch (saveError) {
         // The panel is already posted but its data failed to persist, so the dropdown
@@ -364,48 +335,32 @@ async function fetchPanelDiscordMessage(guild, panelData) {
     }
 }
 
+/** Panel pilih role. `panel` memuat judul dan penjelasan yang tersimpan bersama data panel. */
+export function buildReactionRolePanel({ title, description }, roles) {
+    return buildPandaPanel({
+        title: title || 'Pilih role',
+        description: description || 'Pilih role lewat menu di bawah.',
+        fields: [{ name: 'Role yang tersedia', value: roles.map(role => `• ${role}`).join('\n') }],
+        rows: [new ActionRowBuilder().addComponents(
+            new StringSelectMenuBuilder()
+                .setCustomId('reaction_roles')
+                .setPlaceholder('Pilih role')
+                .setMinValues(0)
+                .setMaxValues(roles.length)
+                .addOptions(roles.map(role => ({ label: truncateText(role.name, SELECT_OPTION_LABEL_LIMIT), value: role.id }))),
+        )],
+    });
+}
+
 async function rebuildLivePanelMessage(guild, panelData) {
     try {
         const channel = guild.channels.cache.get(panelData.channelId);
         if (!channel) return;
         const msg = await channel.messages.fetch(panelData.messageId).catch(() => null);
-        if (!msg || !msg.embeds[0]) return;
+        const roleObjects = panelData.roles.map(id => guild.roles.cache.get(id)).filter(Boolean);
+        if (!msg || roleObjects.length === 0) return;
 
-        const roleObjects = panelData.roles
-            .map(id => guild.roles.cache.get(id))
-            .filter(Boolean);
-
-        if (roleObjects.length === 0) return;
-
-        const currentEmbed = msg.embeds[0];
-        const updatedEmbed = EmbedBuilder.from(currentEmbed);
-        const fields = currentEmbed.fields.map(f => ({ name: f.name, value: f.value, inline: f.inline }));
-        const roleFieldIdx = fields.findIndex(f => f.name === 'Available Roles');
-        const newRoleValue = roleObjects.map(r => `• ${r}`).join('\n');
-        if (roleFieldIdx !== -1) {
-            fields[roleFieldIdx] = { name: 'Available Roles', value: newRoleValue, inline: false };
-        } else {
-            fields.push({ name: 'Available Roles', value: newRoleValue, inline: false });
-        }
-        updatedEmbed.setFields(fields);
-
-        const selectRow = new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-                .setCustomId('reaction_roles')
-                .setPlaceholder('Select your roles')
-                .setMinValues(0)
-                .setMaxValues(roleObjects.length)
-                .addOptions(
-                    roleObjects.map(r => ({
-                        label: r.name.substring(0, 100),
-                        description: `Add/remove the ${r.name} role`.substring(0, 100),
-                        value: r.id,
-                        emoji: '🎭',
-                    })),
-                ),
-        );
-
-        await msg.edit({ embeds: [updatedEmbed], components: [selectRow] });
+        await msg.edit(buildReactionRolePanel(panelData, roleObjects));
     } catch (error) {
         logger.warn('Could not rebuild live reaction role panel:', error.message);
     }
@@ -426,7 +381,7 @@ async function showPanelDashboard(interaction, panelData, discordMsg, guildId, g
 
 function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild, panelStatus = null) {
     const channel = guild.channels.cache.get(panelData.channelId);
-    const title = discordMsg?.embeds?.[0]?.title ?? 'Untitled Panel';
+    const title = panelData.title ?? 'Untitled Panel';
     const roleList =
         panelData.roles.length > 0
             ? panelData.roles.map(id => `<@&${id}>`).join(',')
@@ -512,7 +467,7 @@ async function migrateReactionRoleMessageId(client, guildId, panelData, newMessa
     await client.db.delete(oldKey).catch(() => { });
 }
 
-async function repostReactionRolePanel(guild, panelData, client, guildId, fallbackEmbed = null) {
+async function repostReactionRolePanel(guild, panelData, client, guildId) {
     const channel = await guild.channels.fetch(panelData.channelId).catch(() => null);
     if (!channel) {
         throw createError(
@@ -531,35 +486,7 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
         );
     }
 
-    const title = fallbackEmbed?.title || 'Reaction Roles';
-    const description = fallbackEmbed?.description || 'Select your roles using the menu below.';
-
-    const panelEmbed = pandaEmbed()
-        .setTitle(title)
-        .setDescription(description)
-        .setColor(getColor('info'))
-        .addFields({
-            name: 'Available Roles',
-            value: roleObjects.map(role => `• ${role}`).join('\n'),
-        });
-
-    const row = new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder()
-            .setCustomId('reaction_roles')
-            .setPlaceholder('Select your roles')
-            .setMinValues(0)
-            .setMaxValues(roleObjects.length)
-            .addOptions(
-                roleObjects.map(role => ({
-                    label: role.name.substring(0, 100),
-                    description: `Add/remove the ${role.name} role`.substring(0, 100),
-                    value: role.id,
-                    emoji: '🎭',
-                })),
-            ),
-    );
-
-    const sent = await channel.send({ embeds: [panelEmbed], components: [row] });
+    const sent = await channel.send(buildReactionRolePanel(panelData, roleObjects));
     await migrateReactionRoleMessageId(client, guildId, panelData, sent.id);
     return sent;
 }
@@ -623,13 +550,11 @@ async function handleDashboard(interaction, selectedPanelId) {
         onButton: async (btnInteraction) => {
             if (btnInteraction.customId === `rr_repost_${guildId}`) {
                 await btnInteraction.deferUpdate();
-                const fallbackEmbed = discordMsg?.embeds?.[0];
                 const newMsg = await repostReactionRolePanel(
                     guild,
                     panelData,
                     client,
                     guildId,
-                    fallbackEmbed,
                 );
                 await btnInteraction.followUp({
                     embeds: [successEmbed('Panel Reposted', `Reaction role panel restored in ${newMsg.channel}.`)],
@@ -665,8 +590,8 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
         ? await channel.messages.fetch(panelData.messageId).catch(() => null)
         : null;
 
-    const currentTitle = discordMsg?.embeds?.[0]?.title ?? '';
-    const currentDesc = discordMsg?.embeds?.[0]?.description ?? '';
+    const currentTitle = panelData.title ?? '';
+    const currentDesc = panelData.description ?? '';
 
     const modal = new ModalBuilder()
         .setCustomId('rr_edit_text')
@@ -717,26 +642,10 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
     const newTitle = submitted.fields.getTextInputValue('panel_title').trim();
     const newDescription = submitted.fields.getTextInputValue('panel_description').trim();
 
-    if (discordMsg) {
-        const roleObjects = panelData.roles
-            .map(id => guild.roles.cache.get(id))
-            .filter(Boolean);
-        const updatedEmbed = EmbedBuilder.from(discordMsg.embeds[0])
-            .setTitle(newTitle)
-            .setDescription(newDescription);
-        if (roleObjects.length > 0) {
-            const fields = discordMsg.embeds[0].fields?.map(f => ({ name: f.name, value: f.value, inline: f.inline })) || [];
-            const roleFieldIdx = fields.findIndex(f => f.name === 'Available Roles');
-            const newRoleValue = roleObjects.map(r => `• ${r}`).join('\n');
-            if (roleFieldIdx !== -1) {
-                fields[roleFieldIdx] = { name: 'Available Roles', value: newRoleValue, inline: false };
-            } else {
-                fields.push({ name: 'Available Roles', value: newRoleValue, inline: false });
-            }
-            updatedEmbed.setFields(fields);
-        }
-        await discordMsg.edit({ embeds: [updatedEmbed] }).catch(() => { });
-    }
+    panelData.title = newTitle;
+    panelData.description = newDescription;
+    await client.db.set(getReactionRoleKey(guildId, panelData.messageId), panelData);
+    await rebuildLivePanelMessage(guild, panelData);
 
     await submitted.reply({
         embeds: [successEmbed('Panel Updated', 'The title and description have been updated.')],
@@ -993,7 +902,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
     const discordMsg = channel
         ? await channel.messages.fetch(panelData.messageId).catch(() => null)
         : null;
-    const title = discordMsg?.embeds?.[0]?.title ?? 'this panel';
+    const title = panelData.title ?? 'this panel';
 
     const deleteModal = new ModalBuilder()
         .setCustomId('rr_delete_confirm_modal')

@@ -7,9 +7,9 @@ import {
 } from 'discord.js';
 import { buildPandaEmbed } from '../../ui/panda.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { getModerationCases, logEvent } from '../../utils/moderation.js';
+import { getModerationCases, logModerationAction, moderationActionLabel } from '../../utils/moderation.js';
 import { WarningService } from '../../services/moderation/warningService.js';
-import { applyWarnEscalation } from '../../services/moderation/moderationPolicy.js';
+import { applyWarnEscalation, formatMinutes, getModerationPolicy, notifyModerationTarget } from '../../services/moderation/moderationPolicy.js';
 import { getCachedGuideCard, renderModGuideCard } from '../../utils/imageGenerator.js';
 import { logger } from '../../utils/logger.js';
 import { ModerationService } from '../../services/moderation/moderationService.js';
@@ -18,19 +18,19 @@ import { lookupConfession } from '../Community/confession.js';
 
 function checkHierarchy(interaction, targetMember, botMember) {
   if (targetMember.id === interaction.user.id) {
-    return '❌ Kamu tidak dapat melakukan tindakan moderasi terhadap dirimu sendiri.';
+    return 'Tindakan moderasi tidak bisa dilakukan terhadap diri sendiri.';
   }
   if (targetMember.id === botMember?.id) {
-    return '❌ Tindakan moderasi tidak dapat dilakukan terhadap bot ini.';
+    return 'Tindakan moderasi tidak bisa dilakukan terhadap bot ini.';
   }
   if (targetMember.id === interaction.guild.ownerId) {
-    return '❌ Pemilik server (Owner) tidak dapat ditindak.';
+    return 'Pemilik server tidak bisa ditindak.';
   }
   if (interaction.guild.ownerId !== interaction.user.id && targetMember.roles?.highest?.position >= interaction.member?.roles?.highest?.position) {
-    return '❌ Posisi role member target setara atau lebih tinggi dari posisi role kamu.';
+    return 'Role anggota itu setara atau lebih tinggi dari role moderator.';
   }
   if (botMember && targetMember.roles?.highest?.position >= botMember.roles?.highest?.position) {
-    return '❌ Posisi role bot tidak cukup tinggi untuk menindak member ini.';
+    return 'Role bot tidak cukup tinggi untuk menindak anggota ini.';
   }
   return null;
 }
@@ -68,11 +68,11 @@ export function missingModPermission(sub, memberPermissions) {
   const required = MOD_SUBCOMMAND_PERMISSIONS[sub];
   if (!required) return null;
   if (memberPermissions?.has(required)) return null;
-  return `❌ Kamu butuh izin **${PERMISSION_LABELS[String(required)] ?? 'tambahan'}** untuk \`/mod ${sub}\`.`;
+  return `Perintah \`/mod ${sub}\` butuh izin **${PERMISSION_LABELS[String(required)] ?? 'tambahan'}**.`;
 }
 
 function moderationErrorMessage(error) {
-  return `❌ ${error?.userMessage || error?.message || 'Tindakan moderasi gagal.'}`;
+  return error?.userMessage || error?.message || 'Tindakan moderasi gagal.';
 }
 
 function reasonOption(opt, description = 'Alasan tindakan (pilih template atau ketik sendiri)') {
@@ -109,7 +109,7 @@ export default {
     .addSubcommand((sub) =>
       sub
         .setName('ban')
-        .setDescription('Banned member dari server secara permanen')
+        .setDescription('Ban anggota dari server')
         .addUserOption((opt) => opt.setName('user').setDescription('Target member').setRequired(true))
         .addStringOption((opt) => reasonOption(opt).setRequired(false))
     )
@@ -182,7 +182,7 @@ export default {
       const targetUser = interaction.options.getUser('user');
       const limit = interaction.options.getInteger('limit') || 5;
 
-      const cases = await getModerationCases(client, guild.id, {
+      const cases = await getModerationCases(guild.id, {
         userId: targetUser?.id,
         limit,
       });
@@ -202,7 +202,6 @@ export default {
       if (!cases || cases.length === 0) {
         const emptyEmbed = buildPandaEmbed({
           title: 'Riwayat Moderasi Bersih',
-          icon: '🛡️',
           description: targetUser
             ? `Tidak ada catatan pelanggaran untuk ${targetUser.toString()}.`
             : 'Belum ada riwayat kasus moderasi yang tercatat di server ini.',
@@ -213,13 +212,14 @@ export default {
       }
 
       const caseLines = cases.map((c) => {
-        const timeStr = c.created_at ? `<t:${Math.floor(new Date(c.created_at).getTime() / 1000)}:R>` : '';
-        return `• **Case #${c.id || c.caseId || '-'}** | **${c.action || c.type || 'Action'}** ke <@${c.userId}>\n  *Alasan:* ${c.reason || 'Tidak ada keterangan'} ${timeStr}`;
+        const time = c.createdAt ? `<t:${Math.floor(new Date(c.createdAt).getTime() / 1000)}:R>` : '';
+        const target = c.targetUserId ? `<@${c.targetUserId}>` : c.target ?? '-';
+        const reason = (c.reason || 'Tidak disebutkan').slice(0, 120);
+        return `**Kasus #${c.caseId}: ${moderationActionLabel(c.action)}** untuk ${target} ${time}\nAlasan: ${reason}`;
       });
 
       const embed = buildPandaEmbed({
         title: `Riwayat Kasus Moderasi (${cases.length})`,
-        icon: '📋',
         description: caseLines.join('\n\n'),
         tone: 'accent',
       });
@@ -230,66 +230,7 @@ export default {
 
     if (sub === 'warn') {
       await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
-      const targetUser = interaction.options.getUser('user');
-      const reason = interaction.options.getString('reason') || 'Melanggar tata tertib server';
-
-      const member = guild.members.cache.get(targetUser.id);
-      if (member) {
-        const hierarchyErr = checkHierarchy(interaction, member, botMember);
-        if (hierarchyErr) {
-          return InteractionHelper.safeEditReply(interaction, { content: hierarchyErr });
-        }
-      }
-
-      const added = await WarningService.addWarning({
-        guildId: guild.id,
-        userId: targetUser.id,
-        moderatorId: interaction.user.id,
-        reason,
-      });
-
-      const allWarnings = await WarningService.getWarnings(guild.id, targetUser.id);
-      const totalWarns = allWarnings.length;
-
-      let escalationInfo = '';
-      if (member) {
-        try {
-          const escResult = await applyWarnEscalation({
-            client,
-            guild,
-            member,
-            warnCount: totalWarns,
-            reason,
-          });
-          if (escResult?.actionTaken) {
-            escalationInfo = `\n\n⚠️ **Eskalasi Kebijakan:** Member otomatis dikenai tindakan **${escResult.actionTaken}**.`;
-          }
-        } catch (escErr) {
-          logger.debug('Warn escalation check skipped or failed:', escErr?.message);
-        }
-      }
-
-      await logEvent({
-        client,
-        guild,
-        guildId: guild.id,
-        event: {
-          action: 'User Warned',
-          executor: `${interaction.user.tag} (${interaction.user.id})`,
-          target: `${targetUser.tag} (${targetUser.id})`,
-          reason,
-          metadata: { userId: targetUser.id, moderatorId: interaction.user.id, totalWarns },
-        },
-      });
-
-      const embed = buildPandaEmbed({
-        title: 'Peringatan Resmi Diterbitkan',
-        icon: '⚠️',
-        description: `Member ${targetUser.toString()} telah diberikan peringatan resmi.\n\n• **Alasan:** ${reason}\n• **Total Peringatan Aktif:** **${totalWarns}**${escalationInfo}`,
-        tone: 'warning',
-      });
-
-      return InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
+      return warnMember(interaction, client);
     }
 
     if (sub === 'warnings') {
@@ -301,7 +242,6 @@ export default {
       if (!warnings || warnings.length === 0) {
         const cleanEmbed = buildPandaEmbed({
           title: 'Tidak Ada Peringatan',
-          icon: '🛡️',
           description: `Member ${targetUser.toString()} tidak memiliki catatan peringatan aktif di server ini.`,
           tone: 'panel',
         });
@@ -310,12 +250,11 @@ export default {
 
       const warnLines = warnings.map((w, idx) => {
         const timeStr = w.timestamp ? `<t:${Math.floor(w.timestamp / 1000)}:R>` : '';
-        return `\`#${idx + 1}\` **Alasan:** ${w.reason}\n  *Moderator:* <@${w.moderatorId}> ${timeStr}`;
+        return `\`#${idx + 1}\` Alasan: ${w.reason}\n  Moderator: <@${w.moderatorId}> ${timeStr}`;
       });
 
       const embed = buildPandaEmbed({
         title: `Riwayat Peringatan • ${targetUser.username} (${warnings.length})`,
-        icon: '⚠️',
         description: warnLines.join('\n\n'),
         tone: 'warning',
       });
@@ -325,23 +264,26 @@ export default {
 
     if (sub === 'purge') {
       await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
-      if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) {
-        return InteractionHelper.safeEditReply(interaction, {
-          content: '❌ Kamu tidak memiliki izin Manage Messages untuk menghapus pesan.',
-        });
-      }
-
       const count = interaction.options.getInteger('count');
       const deleted = await interaction.channel.bulkDelete(count, true).catch((e) => {
         logger.error('Error in bulkDelete:', e);
         return null;
       });
 
-      const deletedCount = deleted?.size || 0;
+      if (!deleted) {
+        return InteractionHelper.safeEditReply(interaction, { content: 'Pesan gagal dihapus. Periksa izin bot di channel ini.' });
+      }
+
+      const deletedCount = deleted.size;
+      const caseId = await logModerationAction({ client, guild, event: {
+        action: 'Messages Purged',
+        target: interaction.channel.toString(),
+        executor: `${interaction.user.tag} (${interaction.user.id})`,
+        metadata: { moderatorId: interaction.user.id, count: deletedCount },
+      } });
       const embed = buildPandaEmbed({
         title: 'Pembersihan Pesan Selesai',
-        icon: '🧹',
-        description: `Berhasil menghapus **${deletedCount}** pesan di channel ${interaction.channel.toString()}.`,
+        description: `Berhasil menghapus **${deletedCount}** pesan di channel ${interaction.channel.toString()}. Kasus #${caseId}.`,
         tone: 'success',
       });
 
@@ -350,25 +292,24 @@ export default {
 
     if (sub === 'lock') {
       await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
-      if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) {
-        return InteractionHelper.safeEditReply(interaction, {
-          content: '❌ Kamu tidak memiliki izin Manage Channels.',
-        });
-      }
-
       const locked = interaction.options.getBoolean('locked');
       const everyoneRole = guild.roles.everyone;
 
       await interaction.channel.permissionOverwrites.edit(everyoneRole, {
         SendMessages: !locked,
       });
+      const caseId = await logModerationAction({ client, guild, event: {
+        action: locked ? 'Channel Locked' : 'Channel Unlocked',
+        target: interaction.channel.toString(),
+        executor: `${interaction.user.tag} (${interaction.user.id})`,
+        metadata: { moderatorId: interaction.user.id },
+      } });
 
       const embed = buildPandaEmbed({
         title: locked ? 'Channel Dikunci' : 'Channel Dibuka Kembali',
-        icon: locked ? '🔒' : '🔓',
         description: locked
-          ? `Channel ${interaction.channel.toString()} telah dikunci untuk @everyone.`
-          : `Channel ${interaction.channel.toString()} telah dibuka kembali. Member dapat mengirim pesan.`,
+          ? `Channel ${interaction.channel.toString()} dikunci untuk @everyone. Kasus #${caseId}.`
+          : `Channel ${interaction.channel.toString()} dibuka kembali. Anggota bisa mengirim pesan. Kasus #${caseId}.`,
         tone: locked ? 'warning' : 'success',
       });
 
@@ -409,23 +350,21 @@ async function runMemberAction(sub, interaction, client) {
     const result = await ModerationService.unbanUser({ guild, user, moderator, reason });
     return buildPandaEmbed({
       title: 'Unban Berhasil',
-      icon: '🔓',
-      description: `**${user.tag}** (\`${user.id}\`) sudah bisa masuk lagi.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
+      description: `**${user.tag}** (\`${user.id}\`) sudah bisa masuk lagi.\nAlasan: ${reason}\nKasus: #${result.caseId}`,
       tone: 'success',
     });
   }
 
   const targetUser = interaction.options.getUser('user');
-  if (targetUser.id === interaction.user.id) throw new Error('Kamu tidak dapat menindak dirimu sendiri.');
-  if (targetUser.id === client.user.id) throw new Error('Tindakan moderasi tidak dapat dilakukan terhadap bot ini.');
+  if (targetUser.id === interaction.user.id) throw new Error('Tindakan moderasi tidak bisa dilakukan terhadap diri sendiri.');
+  if (targetUser.id === client.user.id) throw new Error('Tindakan moderasi tidak bisa dilakukan terhadap bot ini.');
 
   if (sub === 'ban') {
-    const reason = interaction.options.getString('reason') || 'Banned oleh moderator';
+    const reason = interaction.options.getString('reason') || 'Diban oleh moderator';
     const result = await ModerationService.banUser({ guild, user: targetUser, moderator, reason });
     return buildPandaEmbed({
-      title: 'Member Dibanned (Ban)',
-      icon: '🔨',
-      description: `**${targetUser.tag}** (\`${targetUser.id}\`) telah dibanned dari server.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
+      title: 'Anggota diban',
+      description: `**${targetUser.tag}** (\`${targetUser.id}\`) diban dari server.\nAlasan: ${reason}\nKasus: #${result.caseId}`,
       tone: 'error',
     });
   }
@@ -437,9 +376,8 @@ async function runMemberAction(sub, interaction, client) {
     const reason = interaction.options.getString('reason') || 'Dikeluarkan oleh moderator';
     const result = await ModerationService.kickUser({ guild, member, moderator, reason });
     return buildPandaEmbed({
-      title: 'Member Dikeluarkan (Kick)',
-      icon: '👢',
-      description: `**${targetUser.tag}** telah dikeluarkan dari server.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
+      title: 'Anggota dikeluarkan',
+      description: `**${targetUser.tag}** telah dikeluarkan dari server.\nAlasan: ${reason}\nKasus: #${result.caseId}`,
       tone: 'error',
     });
   }
@@ -449,8 +387,7 @@ async function runMemberAction(sub, interaction, client) {
     const result = await ModerationService.removeTimeoutUser({ guild, member, moderator, reason });
     return buildPandaEmbed({
       title: 'Timeout Dicabut',
-      icon: '🔊',
-      description: `${member.toString()} sudah bisa mengirim pesan lagi.\n*Alasan:* ${reason}${result?.caseId ? `\n*Case:* #${result.caseId}` : ''}`,
+      description: `${member.toString()} sudah bisa mengirim pesan lagi.\nAlasan: ${reason}${result?.caseId ? `\nKasus: #${result.caseId}` : ''}`,
       tone: 'success',
     });
   }
@@ -466,9 +403,46 @@ async function runMemberAction(sub, interaction, client) {
     reason,
   });
   return buildPandaEmbed({
-    title: 'Member Dibungkam (Timeout)',
-    icon: '⏳',
-    description: `${member.toString()} dibungkam selama **${durationMin} menit**.\n*Alasan:* ${reason}\n*Case:* #${result.caseId}`,
+    title: 'Anggota terkena timeout',
+    description: `${member.toString()} terkena timeout selama **${formatMinutes(durationMin)}**.\nAlasan: ${reason}\nKasus: #${result.caseId}`,
     tone: 'warning',
   });
+}
+
+/** Peringatan resmi: simpan, kirim DM, catat kasus, lalu jalankan eskalasi bila batasnya tercapai. */
+async function warnMember(interaction, client) {
+  const { guild } = interaction;
+  const targetUser = interaction.options.getUser('user');
+  const reason = interaction.options.getString('reason') || 'Melanggar tata tertib server';
+  const member = await guild.members.fetch(targetUser.id).catch(() => null);
+
+  const hierarchyError = member && checkHierarchy(interaction, member, guild.members.me);
+  if (hierarchyError) return InteractionHelper.safeEditReply(interaction, { content: hierarchyError });
+
+  const { totalCount } = await WarningService.addWarning({
+    guildId: guild.id,
+    userId: targetUser.id,
+    moderatorId: interaction.user.id,
+    reason,
+  });
+  const policy = await getModerationPolicy(client, guild.id);
+  const dm = await notifyModerationTarget({ guild, user: targetUser, action: 'warn', reason, detail: `Jumlah peringatan aktif: ${totalCount}`, policy });
+  const caseId = await logModerationAction({ client, guild, event: {
+    action: 'User Warned',
+    target: `${targetUser.tag} (${targetUser.id})`,
+    executor: `${interaction.user.tag} (${interaction.user.id})`,
+    reason,
+    metadata: { userId: targetUser.id, moderatorId: interaction.user.id, totalWarns: totalCount, dm: dm ? 'Terkirim' : 'Tidak terkirim' },
+  } });
+  const escalation = await applyWarnEscalation({ guild, member, totalCount, policy, reason });
+
+  return InteractionHelper.safeEditReply(interaction, { embeds: [buildPandaEmbed({
+    title: 'Peringatan tercatat',
+    description: [
+      `${targetUser} mendapat peringatan resmi.`,
+      `Alasan: ${reason}\nPeringatan aktif: **${totalCount}**\nKasus: #${caseId}\nDM: ${dm ? 'terkirim' : 'tidak terkirim'}`,
+      escalation,
+    ].filter(Boolean).join('\n\n'),
+    tone: 'warning',
+  })] });
 }

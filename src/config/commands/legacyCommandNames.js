@@ -4,9 +4,9 @@
 
 /** "<command> <subcommand>" lama yang pindah ke tempat khusus. Dicek lebih dulu. */
 const SUBCOMMAND_MOVES = Object.freeze({
-  'ticket setup': 'kelola tiket setup',
+  'ticket setup': 'kelola tiket deploy',
   'ticket deploy': 'kelola tiket deploy',
-  'ticket dashboard': 'kelola tiket dashboard',
+  'ticket dashboard': 'kelola tiket deploy',
   'ticket claim': 'tiket claim',
   'ticket close': 'tiket close',
   'ticket priority': 'tiket priority',
@@ -83,7 +83,7 @@ const normalize = (key) => String(key ?? '').trim().toLowerCase().replace(/\s+/g
 
 /**
  * Terjemahkan kunci command lama ke kunci baru, atau kembalikan null bila kunci itu bukan kunci lama.
- * Contoh: "ticket setup" menjadi "kelola tiket setup", "rank" menjadi "level rank".
+ * Contoh: "ticket deploy" menjadi "kelola tiket deploy", "rank" menjadi "level rank".
  */
 export function translateLegacyCommandKey(key) {
   const normalized = normalize(key);

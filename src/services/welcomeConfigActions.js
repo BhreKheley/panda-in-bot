@@ -104,8 +104,6 @@ export async function handleWelcomeButton(interaction, client, [action, arg]) {
       try {
         const cardBuffer = await renderWelcomeCard({
           member: interaction.member,
-          guild: interaction.guild,
-          inviterTag: `@${interaction.user.username}`,
           memberCount: interaction.guild.memberCount,
         });
         if (cardBuffer) {

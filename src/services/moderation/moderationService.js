@@ -1,14 +1,18 @@
 // moderationService.js
 
-import { PermissionFlagsBits } from 'discord.js';
+import { PermissionFlagsBits, RESTJSONErrorCodes } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { PajriBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { logModerationAction } from '../../utils/moderation.js';
-import { notifyModerationTarget } from './moderationPolicy.js';
+import { formatMinutes, notifyModerationTarget } from './moderationPolicy.js';
 
 function getTargetLabel(target) {
-  return target.user?.tag ?? target.displayName ?? 'this user';
+  return target.user?.tag ?? target.displayName ?? 'anggota ini';
 }
+
+/** Galat dengan pesan yang aman ditampilkan ke moderator. */
+const refuse = (message, type = ErrorTypes.PERMISSION) => new PajriBotError(message, type, message);
+const cannotAct = (action, member) => refuse(`Bot tidak bisa ${action} **${getTargetLabel(member)}**. Anggota itu mungkin punya izin Administrator atau role dari integrasi.`);
 
 function getHighestRole(member) {
   return member?.roles?.highest ?? null;
@@ -17,42 +21,13 @@ function getHighestRole(member) {
 export class ModerationService {
 
   static buildHierarchyMessage({ actor, actorRole, targetRole, targetLabel, action }) {
-    if (actor === 'moderator') {
-      return (
-        `You cannot ${action} **${targetLabel}** — their role **${targetRole.name}** is equal to or above yours (**${actorRole.name}**). ` +
-        `In **Server Settings → Roles**, drag your moderator role above **${targetRole.name}**.`
-      );
-    }
-
-    return (
-      `I cannot ${action} **${targetLabel}** — my role **${actorRole.name}** is equal to or below theirs (**${targetRole.name}**). ` +
-      `In **Server Settings → Roles**, drag my bot role above **${targetRole.name}**.`
-    );
-  }
-
-  static buildHierarchySkipReason(moderator, target, action, actor = 'moderator') {
-    const targetLabel = getTargetLabel(target);
-    const targetRole = getHighestRole(target);
-
-    if (actor === 'bot') {
-      const botMember = target.guild?.members?.me;
-      const botRole = getHighestRole(botMember);
-      if (!botRole || !targetRole) {
-        return `Bot role hierarchy blocked ${action} for ${targetLabel}`;
-      }
-      return `Bot role **${botRole.name}** is too low for **${targetRole.name}** — move the bot role higher`;
-    }
-
-    const modRole = getHighestRole(moderator);
-    if (!modRole || !targetRole) {
-      return `Role hierarchy blocked ${action} for ${targetLabel}`;
-    }
-    return `Your role **${modRole.name}** is too low for **${targetRole.name}** — move your role higher`;
+    const who = actor === 'moderator' ? 'role moderator' : 'role bot';
+    return `Tidak bisa ${action} **${targetLabel}**. Role anggota itu (**${targetRole.name}**) setara atau lebih tinggi dari ${who} (**${actorRole.name}**).`;
   }
 
   static validateHierarchy(moderator, target, action) {
     if (!moderator || !target) {
-      return { valid: false, error: 'Invalid moderator or target' };
+      return { valid: false, error: 'Moderator atau anggota tidak dikenali.' };
     }
 
     if (moderator.guild?.ownerId === moderator.id) {
@@ -65,7 +40,7 @@ export class ModerationService {
     if (!modRole || !targetRole) {
       return {
         valid: false,
-        error: 'Could not resolve role hierarchy. Try mentioning the user or use the slash command.',
+        error: 'Urutan role tidak terbaca. Coba lagi.',
       };
     }
 
@@ -87,12 +62,12 @@ export class ModerationService {
 
   static validateBotHierarchy(target, action) {
     if (!target) {
-      return { valid: false, error: 'Invalid target' };
+      return { valid: false, error: 'Anggota tidak dikenali.' };
     }
 
     const botMember = target.guild?.members?.me;
     if (!botMember) {
-      return { valid: false, error: 'Bot is not in the guild' };
+      return { valid: false, error: 'Data bot di server ini tidak terbaca. Coba lagi.' };
     }
 
     const botRole = getHighestRole(botMember);
@@ -101,7 +76,7 @@ export class ModerationService {
     if (!botRole || !targetRole) {
       return {
         valid: false,
-        error: 'Could not resolve bot role hierarchy. Check that my role is configured in this server.',
+        error: 'Urutan role bot tidak terbaca. Coba lagi.',
       };
     }
 
@@ -137,16 +112,11 @@ export class ModerationService {
     guild,
     user,
     moderator,
-    reason = 'No reason provided',
-    deleteDays = 0
+    reason = 'Tidak disebutkan'
   }) {
     try {
       if (!guild || !user || !moderator) {
-        throw new PajriBotError(
-          'Missing required parameters',
-          ErrorTypes.VALIDATION,
-          'Guild, user, and moderator are required'
-        );
+        throw refuse('Data tindakan tidak lengkap.', ErrorTypes.VALIDATION);
       }
 
       let targetMember = null;
@@ -157,21 +127,16 @@ export class ModerationService {
       }
 
       if (targetMember) {
-        this.assertModerationHierarchy(moderator, targetMember, 'ban');
+        this.assertModerationHierarchy(moderator, targetMember, 'mem-ban');
+        // Dicek sebelum DM supaya orang tidak diberi tahu soal ban yang gagal.
+        if (targetMember.bannable === false) throw cannotAct('mem-ban', targetMember);
       } else {
 
         const isOwner = guild.ownerId === moderator.id;
-        const hasHighPerms = moderator.permissions.has([
-            PermissionFlagsBits.ManageGuild,
-            PermissionFlagsBits.Administrator
-        ]);
+        const hasHighPerms = moderator.permissions.has(PermissionFlagsBits.ManageGuild);
 
         if (!isOwner && !hasHighPerms) {
-            throw new PajriBotError(
-                'You do not have sufficient permissions to ban users who are not in the server.',
-                ErrorTypes.PERMISSION,
-                'You need "Manage Server" or "Administrator" permissions to ban users not currently in the guild.'
-            );
+            throw refuse('Mem-ban orang yang tidak ada di server butuh izin Kelola Server.');
         }
       }
 
@@ -188,9 +153,7 @@ export class ModerationService {
           reason,
           metadata: {
             userId: user.id,
-            moderatorId: moderator.id,
-            permanent: true,
-            deleteDays
+            moderatorId: moderator.id
           }
         }
       });
@@ -212,27 +175,17 @@ export class ModerationService {
     guild,
     member,
     moderator,
-    reason = 'No reason provided'
+    reason = 'Tidak disebutkan'
   }) {
     try {
       if (!guild || !member || !moderator) {
-        throw new PajriBotError(
-          'Missing required parameters',
-          ErrorTypes.VALIDATION,
-          'Guild, member, and moderator are required'
-        );
+        throw refuse('Data tindakan tidak lengkap.', ErrorTypes.VALIDATION);
       }
 
-      this.assertModerationHierarchy(moderator, member, 'kick');
+      this.assertModerationHierarchy(moderator, member, 'mengeluarkan');
 
       if (!member.kickable) {
-        const targetLabel = getTargetLabel(member);
-        throw new PajriBotError(
-          'Cannot kick member',
-          ErrorTypes.PERMISSION,
-          `I cannot kick **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
-          'Ensure my bot role is above theirs in **Server Settings → Roles** and that they do not have Admin.'
-        );
+        throw cannotAct('mengeluarkan', member);
       }
 
       await notifyModerationTarget({ guild, user: member.user, action: 'kick', reason });
@@ -271,30 +224,20 @@ export class ModerationService {
     member,
     moderator,
     durationMs,
-    reason = 'No reason provided'
+    reason = 'Tidak disebutkan'
   }) {
     try {
       if (!guild || !member || !moderator || !durationMs) {
-        throw new PajriBotError(
-          'Missing required parameters',
-          ErrorTypes.VALIDATION,
-          'Guild, member, moderator, and duration are required'
-        );
+        throw refuse('Data tindakan tidak lengkap.', ErrorTypes.VALIDATION);
       }
 
-      this.assertModerationHierarchy(moderator, member, 'timeout');
+      this.assertModerationHierarchy(moderator, member, 'memberi timeout ke');
 
       if (!member.moderatable) {
-        const targetLabel = getTargetLabel(member);
-        throw new PajriBotError(
-          'Cannot timeout member',
-          ErrorTypes.PERMISSION,
-          `I cannot timeout **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
-          'Ensure my bot role is above theirs in **Server Settings → Roles** and that they do not have Admin.'
-        );
+        throw cannotAct('memberi timeout ke', member);
       }
 
-      await notifyModerationTarget({ guild, user: member.user, action: 'timeout', reason, detail: `Durasi: ${Math.round(durationMs / 60000)} menit` });
+      await notifyModerationTarget({ guild, user: member.user, action: 'timeout', reason, detail: `Lama: ${formatMinutes(Math.round(durationMs / 60000))}` });
       await member.timeout(durationMs, reason);
 
       const durationMinutes = Math.floor(durationMs / 60000);
@@ -306,7 +249,7 @@ export class ModerationService {
           target: `${member.user.tag} (${member.id})`,
           executor: `${moderator.user.tag} (${moderator.id})`,
           reason,
-          duration: `${durationMinutes} minutes`,
+          duration: formatMinutes(durationMinutes),
           metadata: {
             userId: member.id,
             moderatorId: moderator.id,
@@ -333,40 +276,26 @@ export class ModerationService {
     guild,
     member,
     moderator,
-    reason = 'Timeout removed by moderator'
+    reason = 'Timeout dicabut oleh moderator'
   }) {
     try {
       if (!guild || !member || !moderator) {
-        throw new PajriBotError(
-          'Missing required parameters',
-          ErrorTypes.VALIDATION,
-          'Guild, member, and moderator are required'
-        );
+        throw refuse('Data tindakan tidak lengkap.', ErrorTypes.VALIDATION);
       }
 
-      this.assertModerationHierarchy(moderator, member, 'remove the timeout from');
+      this.assertModerationHierarchy(moderator, member, 'mencabut timeout');
 
       if (!member.moderatable) {
-        const targetLabel = getTargetLabel(member);
-        throw new PajriBotError(
-          'Cannot modify member',
-          ErrorTypes.PERMISSION,
-          `I cannot modify **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
-          'Ensure my bot role is above theirs in **Server Settings → Roles**.'
-        );
+        throw cannotAct('mengubah timeout', member);
       }
 
       if (!member.isCommunicationDisabled()) {
-        throw new PajriBotError(
-          'User not timed out',
-          ErrorTypes.VALIDATION,
-          `${member.user.tag} is not currently timed out`
-        );
+        throw refuse(`${member.user.tag} tidak sedang terkena timeout.`, ErrorTypes.VALIDATION);
       }
 
       await member.timeout(null, reason);
 
-      await logModerationAction({
+      const caseId = await logModerationAction({
         client: guild.client,
         guild,
         event: {
@@ -384,6 +313,7 @@ export class ModerationService {
       logger.info(`Timeout removed: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
       
       return {
+        caseId,
         user: member.user.tag
       };
     } catch (error) {
@@ -396,26 +326,19 @@ export class ModerationService {
     guild,
     user,
     moderator,
-    reason = 'No reason provided'
+    reason = 'Tidak disebutkan'
   }) {
     try {
       if (!guild || !user || !moderator) {
-        throw new PajriBotError(
-          'Missing required parameters',
-          ErrorTypes.VALIDATION,
-          'Guild, user, and moderator are required'
-        );
+        throw refuse('Data tindakan tidak lengkap.', ErrorTypes.VALIDATION);
       }
 
-      const bans = await guild.bans.fetch();
-      const banInfo = bans.get(user.id);
-
-      if (!banInfo) {
-        throw new PajriBotError(
-          'User not banned',
-          ErrorTypes.VALIDATION,
-          `${user.tag} is not currently banned from this server`
-        );
+      const banned = await guild.bans.fetch(user.id).catch((error) => {
+        if (error.code === RESTJSONErrorCodes.UnknownBan) return null;
+        throw error;
+      });
+      if (!banned) {
+        throw refuse(`${user.tag} tidak sedang diban dari server ini.`, ErrorTypes.VALIDATION);
       }
 
       await guild.members.unban(user.id, reason);

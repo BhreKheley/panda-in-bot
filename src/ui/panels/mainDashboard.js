@@ -13,10 +13,11 @@ export const setupActionId = (action) => `setup:act:${action}`;
  * kind 'hub' = tampilan di configHub (view = nama view hub).
  */
 export const SETUP_MODULES = Object.freeze([
+  { value: 'team', kind: 'panel', emoji: '🧭', label: 'Tim inti', description: 'Role Founder dan Admin' },
   { value: 'modules', kind: 'panel', emoji: '🔌', label: 'Nyala / Mati Modul', description: 'Circle, menfess, ulang tahun, dan verifikasi' },
   { value: 'welcome', kind: 'panel', emoji: '👋', label: 'Welcome System', description: 'Pesan sambutan untuk anggota baru' },
   { value: 'verification', kind: 'panel', emoji: '✅', label: 'Verifikasi', description: 'Tombol verifikasi dan role terverifikasi' },
-  { value: 'ticket', kind: 'panel', emoji: '🎫', label: 'Ticket System', description: 'Panel mandiri Bantuan, Report, & Suggestion' },
+  { value: 'ticket', kind: 'panel', emoji: '🎫', label: 'Tiket', description: 'Tiket bantuan, laporan, dan saran' },
   { value: 'birthday', kind: 'panel', emoji: '🎂', label: 'Birthday System', description: 'Pengumuman ultah, role spesial, & kartu ucapan' },
   { value: 'leveling', kind: 'panel', emoji: '📊', label: 'Leveling & Keaktifan', description: 'XP obrolan, kartu rank, & papan peringkat' },
   { value: 'confession', kind: 'panel', emoji: '💌', label: 'Confession & Menfess', description: 'Menfess anonim, review moderator, & thread' },
@@ -26,7 +27,8 @@ export const SETUP_MODULES = Object.freeze([
   { value: 'booster', kind: 'panel', emoji: '🎭', label: 'Booster Perks', description: 'Custom role hadiah Server Booster' },
   { value: 'music', kind: 'panel', emoji: '🎶', label: 'Music Bot Status', description: 'Status bot musik: tersedia, dipakai, offline' },
   { value: 'circle', kind: 'panel', emoji: '👥', label: 'Circle Manager', description: 'Ruang privat untuk kelompok belajar' },
-  { value: 'moderation', kind: 'panel', emoji: '🛡️', label: 'Moderasi', description: 'DM ke member dan eskalasi peringatan otomatis' },
+  { value: 'moderation', kind: 'panel', emoji: '🛡️', label: 'Moderasi', description: 'Channel mod-logs, DM alasan, dan eskalasi peringatan' },
+  { value: 'trap', kind: 'panel', emoji: '🪤', label: 'Channel jebakan', description: 'Ban otomatis untuk akun spam' },
   { value: 'sticky', kind: 'hub', view: 'sticky', emoji: '📌', label: 'Sticky Message', description: 'Pesan yang selalu muncul di bawah channel' },
   { value: 'perm', kind: 'hub', view: 'perm', emoji: '🔐', label: 'Izin Command', description: 'Role, channel, dan cooldown per command' },
   { value: 'access', kind: 'hub', view: 'access', emoji: '🚦', label: 'Aktif / Nonaktif Command', description: 'Matikan atau hidupkan command per kategori' },

@@ -5,7 +5,7 @@ import {
   ChannelType,
   UserSelectMenuBuilder,
 } from 'discord.js';
-import { buildPandaEmbed } from '../panda.js';
+import { buildPandaEmbed, buildPandaPanel } from '../panda.js';
 import { MAX_TRACKED_BOTS, getTrackedBotIds } from '../../services/musicTrackerService.js';
 
 const MUSIC_BOT_KEYWORDS = ['jockie', 'flavi', 'lofi', 'rythm', 'fredboat', 'chip', 'groovy', 'music'];
@@ -35,49 +35,23 @@ export function getMusicBotsStatus(guild, musicBotIds = []) {
   return detectedMusicBots;
 }
 
-export function renderMusicStatusEmbed(guild, botIds = []) {
+function musicStatusContent(guild, botIds) {
   const bots = getMusicBotsStatus(guild, botIds);
-
-  const statusLines = bots.length > 0
-    ? bots.map(b => {
-        if (b.status === 'in_use') {
-          return `🔴 **${b.name}** — *In Use* (di channel 🔊 **${b.channelName}**)`;
-        } else if (b.status === 'available') {
-          return `🟢 **${b.name}** — *Available* (Siap digunakan)`;
-        } else {
-          return `⚪ **${b.name}** — *Offline*`;
-        }
-      }).join('\n')
-    : '*Belum ada bot musik yang dipantau. Admin: pilih bot lewat `/pengaturan` → Music Bot Status.*';
-
-  const embed = buildPandaEmbed({
-    title: '🎶 Live Music Bot Tracker — Panda.in',
-    description:
-      'Status ketersediaan bot musik sekunder di voice channel server ini.\n\n' +
-      'Gunakan status di bawah untuk melihat bot musik mana yang sedang kosong atau sedang bernyanyi:',
+  const label = { in_use: 'Dipakai', available: 'Tersedia', offline: 'Mati' };
+  const lines = bots.map((b) => `• **${b.name}**: ${label[b.status]}${b.channelName ? ` di ${b.channelName}` : ''}`);
+  return {
+    title: 'Status bot musik',
+    description: 'Status bot musik di channel suara server ini.',
     tone: 'accent',
     fields: [
-      {
-        name: '🤖 Status Bot Musik Terdeteksi',
-        value: statusLines,
-        inline: false,
-      },
-      {
-        name: '📌 Keterangan Indikator',
-        value: '🟢 **Available** = Siap dipanggil ke voice channel\n🔴 **In Use** = Sedang memutar lagu untuk anggota\n⚪ **Offline** = Sedang mati / gangguan',
-        inline: false,
-      },
-      {
-        name: '🎧 Fitur Musik Internal Pajri',
-        value: 'Musik juga bisa diputar lewat Pajri dengan `/musik play <lagu>`.',
-        inline: false,
-      },
+      { name: 'Bot musik', value: lines.join('\n') || 'Belum ada bot musik yang dipantau. Admin dapat memilih bot lewat `/pengaturan`.' },
+      { name: 'Musik dari Pajri', value: 'Musik juga bisa diputar dengan `/musik play`.' },
     ],
-    footer: 'Panda.in • Music Status Dashboard',
-  });
-
-  return embed;
+  };
 }
+
+export const renderMusicStatusEmbed = (guild, botIds = []) => buildPandaEmbed(musicStatusContent(guild, botIds));
+export const renderMusicStatusPanel = (guild, botIds = []) => buildPandaPanel(musicStatusContent(guild, botIds));
 
 export async function renderMusicSubPanel(client, guild) {
   const botIds = await getTrackedBotIds(client, guild.id);

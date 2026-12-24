@@ -110,14 +110,6 @@ export async function getBotPanelStatus(client, guild, {
     return { exists: false, reason: 'panel_deleted', channel };
 }
 
-export async function getTicketPanelStatus(client, guild, config) {
-    return getBotPanelStatus(client, guild, {
-        channelId: config.ticketPanelChannelId,
-        messageId: config.ticketPanelMessageId,
-        buttonCustomId: 'create_ticket',
-    });
-}
-
 export async function getVerificationPanelStatus(client, guild, config) {
     return getBotPanelStatus(client, guild, {
         channelId: config?.channelId,

@@ -5,7 +5,6 @@ import {
 } from 'discord.js';
 import { buildPandaEmbed } from '../panda.js';
 import { getBoosterConfig } from '../../services/boosterService.js';
-import { buildCustomRolePanel } from '../../services/customRoleService.js';
 
 export async function renderBoosterSubPanel(client, guild, { notice = null } = {}) {
   const config = await getBoosterConfig(client, guild.id);
@@ -77,8 +76,4 @@ export async function renderBoosterSubPanel(client, guild, { notice = null } = {
     embeds: [embed],
     components: [configRow, buttonRow],
   };
-}
-
-export function renderBoosterPublicPanel() {
-  return buildCustomRolePanel();
 }

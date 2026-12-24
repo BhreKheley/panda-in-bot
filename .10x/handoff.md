@@ -1,7 +1,10 @@
-# Handoff ke Fase 1
+# Handoff ke Fase 2
 
-- Embed dibuat lewat `src/ui/panda.js`. Tone yang tersedia: `panel`, `accent`, `primary`, `success`, `warning`, `error`, `info`.
-- Kartu di `src/utils/imageGenerator.js` baru berganti teks dan warna. Font Outfit dan pose Pajri belum dipakai.
-- Modul baru yang butuh saklar didaftarkan di `src/config/modules.js`.
-- Masih ada teks "kamu" di luar baris yang diubah. Perbaiki saat fase fiturnya dikerjakan.
+- Panel publik dibuat lewat `buildPandaPanel`. Pesan hasilnya tidak boleh ditambah `content` atau `embeds`.
+- Embed untuk balasan pribadi, log, dan panel pengaturan tetap lewat `buildPandaEmbed`.
+- Kartu baru cukup menambah baris data di `GUIDE_CARDS`, atau memakai ulang pola kartu profil di `imageGenerator.js`.
+- Cek Founder dan Admin selalu lewat `src/services/teamRoles.js`.
+- Tindakan moderasi baru dicatat lewat `logModerationAction` supaya mendapat nomor kasus.
+- Server tiruan untuk tes fitur ada di `tests/fase1.test.js` (`makeServer`).
+- Masih ada teks "kamu" di fitur Fase 2 ke atas. Perbaiki saat fase fiturnya dikerjakan.
 - Workflow `Docker Publish` dan `Restore Drill` dimatikan lewat setelan GitHub.

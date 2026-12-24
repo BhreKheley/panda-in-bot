@@ -32,31 +32,31 @@ function getPngDimensions(buffer) {
 test('Challenger M3 Stress Suite: Dimensions & Magic Byte Contract', async (t) => {
   await t.test('All 7 guide cards + 2 legacy cards match pixel-perfect dimension specifications', async () => {
     const welcomeGuide = await renderWelcomeGuideCard();
-    assert.deepEqual(getPngDimensions(welcomeGuide), { width: 800, height: 360 });
+    assert.deepEqual(getPngDimensions(welcomeGuide), { width: 1200, height: 400 });
 
     const helpGuide = await renderHelpGuideCard();
-    assert.deepEqual(getPngDimensions(helpGuide), { width: 800, height: 320 });
+    assert.deepEqual(getPngDimensions(helpGuide), { width: 1200, height: 400 });
 
     const rankCard = await renderRankCard();
-    assert.deepEqual(getPngDimensions(rankCard), { width: 800, height: 260 });
+    assert.deepEqual(getPngDimensions(rankCard), { width: 1200, height: 480 });
 
     const levelGuide = await renderLevelGuideCard();
-    assert.deepEqual(getPngDimensions(levelGuide), { width: 800, height: 300 });
+    assert.deepEqual(getPngDimensions(levelGuide), { width: 1200, height: 400 });
 
     const confessionGuide = await renderConfessionGuideCard();
-    assert.deepEqual(getPngDimensions(confessionGuide), { width: 800, height: 320 });
+    assert.deepEqual(getPngDimensions(confessionGuide), { width: 1200, height: 400 });
 
     const rulesGuide = await renderRulesGuideCard();
-    assert.deepEqual(getPngDimensions(rulesGuide), { width: 800, height: 340 });
+    assert.deepEqual(getPngDimensions(rulesGuide), { width: 1200, height: 400 });
 
     const voiceGuide = await renderVoiceGuideCard();
-    assert.deepEqual(getPngDimensions(voiceGuide), { width: 800, height: 280 });
+    assert.deepEqual(getPngDimensions(voiceGuide), { width: 1200, height: 400 });
 
     const welcomeLegacy = await renderWelcomeCard({ member: {}, guild: {} });
-    assert.deepEqual(getPngDimensions(welcomeLegacy), { width: 800, height: 340 });
+    assert.deepEqual(getPngDimensions(welcomeLegacy), { width: 1200, height: 480 });
 
     const boostLegacy = await renderBoostCard({ member: {}, guild: {} });
-    assert.deepEqual(getPngDimensions(boostLegacy), { width: 800, height: 340 });
+    assert.deepEqual(getPngDimensions(boostLegacy), { width: 1200, height: 480 });
   });
 });
 
@@ -76,7 +76,7 @@ test('Challenger M3 Stress Suite: Adversarial Typography, Multilingual & Control
     });
 
     assertValidPng(buffer, 30000);
-    assert.deepEqual(getPngDimensions(buffer), { width: 800, height: 360 });
+    assert.deepEqual(getPngDimensions(buffer), { width: 1200, height: 400 });
   });
 
   await t.test('renderVoiceGuideCard with control chars, ANSI codes, and RTL text', async () => {
@@ -89,7 +89,7 @@ test('Challenger M3 Stress Suite: Adversarial Typography, Multilingual & Control
     });
 
     assertValidPng(buffer, 30000);
-    assert.deepEqual(getPngDimensions(buffer), { width: 800, height: 280 });
+    assert.deepEqual(getPngDimensions(buffer), { width: 1200, height: 400 });
   });
 
   await t.test('renderRulesGuideCard with script tags, SQL injection strings, and newlines', async () => {
@@ -97,7 +97,7 @@ test('Challenger M3 Stress Suite: Adversarial Typography, Multilingual & Control
     const buffer = await renderRulesGuideCard({ guildName: maliciousGuild });
 
     assertValidPng(buffer, 30000);
-    assert.deepEqual(getPngDimensions(buffer), { width: 800, height: 340 });
+    assert.deepEqual(getPngDimensions(buffer), { width: 1200, height: 400 });
   });
 });
 
@@ -120,7 +120,7 @@ test('Challenger M3 Stress Suite: Adversarial XP, Level, and Rank Calculations',
         ...tc,
       });
       assertValidPng(buffer, 30000);
-      assert.deepEqual(getPngDimensions(buffer), { width: 800, height: 260 });
+      assert.deepEqual(getPngDimensions(buffer), { width: 1200, height: 480 });
     }
   });
 
@@ -140,8 +140,7 @@ test('Challenger M3 Stress Suite: Adversarial XP, Level, and Rank Calculations',
     assertValidPng(buffer, 30000);
   });
 
-  await t.test('Empirical Vulnerability Check: renderRankCard crashes when displayAvatarURL throws', async () => {
-    // Finding 4: displayAvatarURL() is invoked outside try/catch in renderRankCard
+  await t.test('renderRankCard tetap jadi walau displayAvatarURL gagal', async () => {
     const throwingMember = {
       user: {
         username: 'crash_test_dummy',
@@ -150,11 +149,7 @@ test('Challenger M3 Stress Suite: Adversarial XP, Level, and Rank Calculations',
         },
       },
     };
-
-    await assert.rejects(
-      () => renderRankCard({ member: throwingMember }),
-      /Simulated avatar CDN network explosion/
-    );
+    assertValidPng(await renderRankCard({ member: throwingMember }), 30000);
   });
 
   await t.test('renderRankCard safely handles non-http malformed avatar URLs without crash', async () => {
@@ -208,40 +203,12 @@ test('Challenger M3 Stress Suite: Options Matrix & Polymorphic Inputs', async (t
     }
   });
 
-  await t.test('Empirical Vulnerability Check: Calling guide generators with null options throws TypeError', async () => {
-    // Finding 2: options destructuring fails when passed null instead of undefined
-    await assert.rejects(
-      () => renderWelcomeGuideCard(null),
-      /Cannot destructure property 'guildName' of '.*' as it is null/
-    );
-    await assert.rejects(
-      () => renderHelpGuideCard(null),
-      /Cannot destructure property 'client' of '.*' as it is null/
-    );
-    await assert.rejects(
-      () => renderRankCard(null),
-      /Cannot destructure property 'member' of '.*' as it is null/
-    );
-    await assert.rejects(
-      () => renderRulesGuideCard(null),
-      /Cannot destructure property 'guildName' of '.*' as it is null/
-    );
-    await assert.rejects(
-      () => renderVoiceGuideCard(null),
-      /Cannot destructure property 'channelName' of '.*' as it is null/
-    );
-  });
-
-  await t.test('Empirical Vulnerability Check: renderWelcomeCard throws TypeError on null inviterTag', async () => {
-    // Finding 2b: inviterTag.length throws TypeError if inviterTag is null
-    await assert.rejects(
-      () => renderWelcomeCard({
-        member: { user: { username: 'test_user' } },
-        guild: { name: 'Test Guild' },
-        inviterTag: null,
-      }),
-      /Cannot read properties of null \(reading 'length'\)/
-    );
+  await t.test('Kartu panduan tetap mengabaikan opsi, kartu dengan isi sendiri menolak null', async () => {
+    for (const render of [renderWelcomeGuideCard, renderHelpGuideCard, renderRulesGuideCard]) {
+      assertValidPng(await render(null), 30000);
+    }
+    await assert.rejects(() => renderRankCard(null), TypeError);
+    await assert.rejects(async () => renderVoiceGuideCard(null), TypeError);
   });
 });
 

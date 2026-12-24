@@ -3,8 +3,6 @@ import {
   PermissionFlagsBits,
   MessageFlags,
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
@@ -17,6 +15,7 @@ import {
   deleteCircle,
 } from '../../services/circleService.js';
 import { buildPandaEmbed } from '../../ui/panda.js';
+import { buildCirclePanel } from '../../ui/publicPanels.js';
 
 // Tidak didaftarkan sendiri: dipasang lewat command gabungan (src/config/commands/commandLayout.js).
 export default {
@@ -86,40 +85,7 @@ export default {
         });
       }
 
-      const panelEmbed = buildPandaEmbed({
-        title: 'Panda.in Circle',
-        description:
-          'Circle adalah ruang privat untuk kelompok belajar.\n\n' +
-          'Tekan tombol di bawah untuk mengajukan **Private Circle**. Kelompok mendapat role, kategori, channel teks, dan channel suara yang hanya bisa diakses anggotanya.',
-        tone: 'accent',
-        fields: [
-          {
-            name: 'Fitur Circle',
-            value:
-              '• Kategori & Channel 100% Privat\n• Text & Voice Channel eksklusif\n• Bebas undang teman pakai `/circle add @user`',
-            inline: false,
-          },
-          {
-            name: 'Catatan',
-            value: 'Setiap anggota hanya dapat memiliki satu Circle aktif.',
-            inline: false,
-          },
-        ],
-        footer: 'Panda.in Circle Automation',
-      });
-
-      const buttonRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId('circleRequest')
-          .setLabel('Request Circle Room')
-          .setEmoji('👥')
-          .setStyle(ButtonStyle.Primary)
-      );
-
-      await interaction.channel.send({
-        embeds: [panelEmbed],
-        components: [buttonRow],
-      });
+      await interaction.channel.send(buildCirclePanel());
 
       return interaction.reply({
         content: '✅ Panel Circle Hub berhasil dipasang di channel ini!',

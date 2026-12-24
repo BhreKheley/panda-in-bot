@@ -169,10 +169,10 @@ export async function refreshPanel(client, channel) {
   try {
     const room = await getRoom(client, channel.guild.id, channel.id);
     if (!room) return null;
-    const payload = buildVoicePanel(channel, room, { ownerPresent: channel.members.has(room.ownerId) });
+    const payload = await buildVoicePanel(channel, room, { ownerPresent: channel.members.has(room.ownerId) });
     const existing = room.panelMessageId ? await channel.messages.fetch(room.panelMessageId).catch(() => null) : null;
     if (existing) return await existing.edit(payload);
-    const posted = await channel.send({ ...payload, allowedMentions: { parse: [] } });
+    const posted = await channel.send(payload);
     await updateRoom(client, channel.guild.id, channel.id, (r) => ({ ...r, panelMessageId: posted.id }));
     return posted;
   } catch (error) {

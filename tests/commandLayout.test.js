@@ -110,7 +110,7 @@ test('izin asli modul tetap dicek', async () => {
 
 test('kategori mengikuti modul asal', () => {
   const kelola = client.commands.get('kelola');
-  assert.equal(kelola.resolveCategory(fakeInteraction({ group: 'tiket', sub: 'setup' }).interaction), 'Ticket');
+  assert.equal(kelola.resolveCategory(fakeInteraction({ group: 'tiket', sub: 'deploy' }).interaction), 'Ticket');
   assert.equal(kelola.resolveCategory(fakeInteraction({ group: 'reaksi', sub: 'setup' }).interaction), 'Reaction_roles');
   const panda = client.commands.get('panda');
   assert.equal(panda.resolveCategory(fakeInteraction({ sub: 'lapor' }).interaction), 'Utility');
@@ -119,7 +119,7 @@ test('kategori mengikuti modul asal', () => {
 test('registry menempatkan subcommand gabungan di kategori modul asal', () => {
   const registry = buildCommandRegistry(client);
   const names = (key) => registry.get(key)?.commands.map((c) => c.name) ?? [];
-  assert.ok(names('ticket').includes('kelola tiket setup'));
+  assert.ok(names('ticket').includes('kelola tiket deploy'));
   assert.ok(names('ticket').includes('tiket claim'));
   assert.ok(names('leveling').includes('level rank'));
   assert.ok(names('utility').includes('panda lapor'));
@@ -127,13 +127,13 @@ test('registry menempatkan subcommand gabungan di kategori modul asal', () => {
 
 test('menonaktifkan group mematikan subcommand di dalamnya', () => {
   const config = { disabledCommands: { 'kelola tiket': true } };
-  assert.equal(isCommandEnabledInConfig(config, 'kelola tiket setup', 'Ticket'), false);
+  assert.equal(isCommandEnabledInConfig(config, 'kelola tiket deploy', 'Ticket'), false);
   assert.equal(isCommandEnabledInConfig(config, 'kelola level setup', 'Leveling'), true);
 });
 
 test('command yang dinonaktifkan dengan nama lama tetap nonaktif', () => {
   const config = { disabledCommands: { ticket: true, rank: true } };
-  assert.equal(isCommandEnabledInConfig(config, 'kelola tiket setup', 'Ticket'), false);
+  assert.equal(isCommandEnabledInConfig(config, 'kelola tiket deploy', 'Ticket'), false);
   assert.equal(isCommandEnabledInConfig(config, 'level rank', 'Leveling'), false);
   assert.equal(isCommandEnabledInConfig(config, 'level top', 'Leveling'), true);
 });
@@ -145,7 +145,7 @@ test('/kelola command tidak bisa dinonaktifkan agar pengurus tidak terkunci', ()
 
 test('kunci command lama diterjemahkan ke kunci baru', () => {
   const cases = {
-    'ticket setup': 'kelola tiket setup',
+    'ticket setup': 'kelola tiket deploy',
     'ticket claim': 'tiket claim',
     ticket: 'kelola tiket',
     'confession send': 'menfess kirim',
@@ -165,7 +165,7 @@ test('kunci command lama diterjemahkan ke kunci baru', () => {
 
 test('kebijakan izin lama ikut pindah', () => {
   const policy = { allowedRoles: ['r'], allowedChannels: [], cooldownSeconds: 0 };
-  assert.deepEqual(Object.keys(migrateLegacyPolicyKeys({ 'ticket setup': policy, rank: policy })).sort(), ['kelola tiket setup', 'level rank']);
+  assert.deepEqual(Object.keys(migrateLegacyPolicyKeys({ 'ticket setup': policy, rank: policy })).sort(), ['kelola tiket deploy', 'level rank']);
 });
 
 test('setiap kunci lama menunjuk ke command yang benar-benar ada', () => {

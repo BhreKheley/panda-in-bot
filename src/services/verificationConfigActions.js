@@ -70,7 +70,7 @@ export async function handleVerificationConfigAction(interaction, client) {
     }
 
     try {
-      const message = await channel.send(await buildVerificationPanelMessage(guild, verif));
+      const message = await channel.send(await buildVerificationPanelMessage(verif));
       await patchGuildConfig(client, guild.id, { verification: { ...verif, channelId: channel.id, messageId: message.id } });
 
       const panel = await renderVerificationSubPanel(client, guild, {

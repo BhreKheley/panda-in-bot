@@ -22,7 +22,7 @@ class WarningService {
       throw createError(
         'Corrupted warning data',
         ErrorTypes.DATABASE,
-        'Warning data was corrupted and has been reset. Please try again.',
+        'Data peringatan rusak dan sudah dikosongkan. Coba lagi.',
         { guildId, userId, service: 'warningService', operation: 'addWarning' }
       );
     }
@@ -44,7 +44,7 @@ class WarningService {
 
     return {
       id: warning.id,
-      totalCount: warnings.length
+      totalCount: warnings.filter((w) => w && w.status !== 'deleted').length
     };
   }
 

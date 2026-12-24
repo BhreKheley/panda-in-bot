@@ -127,9 +127,11 @@ export const DEFAULT_GUILD_CONFIG = {
         logChannel: null,
         appealsEnabled: false,
         escalation: {
-            enabled: false,
+            enabled: true,
             timeoutAt: 3,
             timeoutMinutes: 60,
+            timeout2At: 5,
+            timeout2Minutes: 1440,
             kickAt: 0
         }
     },

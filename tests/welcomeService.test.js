@@ -14,8 +14,8 @@ test('sambutan memakai template tersimpan, nomor member, pengundang, dan channel
   const j = json(e);
   assert.equal(j.description ?? j.Description, 'Hai <@7> di Panda.in');
   const f = fieldMap(e);
-  assert.equal(f['📍 Member Ke-'], '#321');
-  assert.equal(f['🔗 Diundang oleh'], '<@99>');
+  assert.equal(f['Anggota ke'], '321');
+  assert.equal(f['Diundang oleh'], '<@99>');
   assert.match(f['Langkah pertama'], /<#555>/);
 });
 
@@ -23,7 +23,7 @@ test('sambutan tanpa pengaturan: default Indonesia, tanpa langkah pertama', () =
   const e = buildWelcomeEmbed({ member, config: {} });
   assert.match(json(e).description ?? json(e).Description, /Ini \*\*Panda\.in\*\*/);
   assert.equal(fieldMap(e)['Langkah pertama'], undefined);
-  assert.match(fieldMap(e)['🔗 Diundang oleh'], /Tidak terdeteksi/);
+  assert.equal('Diundang oleh' in fieldMap(e), false, 'baris pengundang hilang kalau tidak ketahuan');
 });
 
 test('perpisahan memakai leaveMessage; ringkasan & masalah konfigurasi', () => {

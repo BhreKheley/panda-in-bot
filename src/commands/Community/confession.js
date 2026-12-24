@@ -1,14 +1,19 @@
 import {
-  SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags,
-  ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, ButtonBuilder, ButtonStyle,
-  AttachmentBuilder,
+  SlashCommandBuilder,
+  PermissionFlagsBits,
+  ChannelType,
+  MessageFlags,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  ActionRowBuilder,
 } from 'discord.js';
 import { getGuildConfig, patchGuildConfig } from '../../services/config/guildConfig.js';
 import { findConfessionRecords, getConfessionConfig } from '../../services/confessionService.js';
 import { clampReplyCooldown } from '../../services/confessionLogic.js';
-import { pandaPanel, buildPandaEmbed } from '../../ui/panda.js';
+import { pandaPanel } from '../../ui/panda.js';
 import { t } from '../../utils/i18n.js';
-import { getCachedGuideCard, renderConfessionGuideCard } from '../../utils/imageGenerator.js';
+import { buildConfessionPanel } from '../../ui/publicPanels.js';
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
@@ -66,35 +71,7 @@ export default {
 
     if (subcommand === 'panel') {
       const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
-      const panelEmbed = buildPandaEmbed({
-        title: 'Panda.in Menfess',
-        description: 'Kirim salam, apresiasi, atau curhat lewat tombol di bawah. Nama pengirim tidak ditampilkan ke publik, tetapi moderator dapat melihatnya.',
-        tone: 'accent',
-        fields: [
-          { name: 'Format Menfess', value: '• **From:** Nama samaran / inisial / anonim\n• **To:** Penerima (orang atau kelompok)\n• **Message:** Isi pesan', inline: false },
-          { name: 'Keamanan dan etika', value: 'Harap gunakan bahasa yang sopan. Pesan berisi pelecehan, doxxing, atau ujaran kebencian akan ditindak oleh moderator.', inline: false },
-        ],
-        footer: 'Panda.in Community Menfess',
-      });
-
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId('confessOpen')
-          .setLabel('Kirim Menfess')
-          .setEmoji('💌')
-          .setStyle(ButtonStyle.Primary)
-      );
-
-      let files = [];
-      try {
-        const cardBuffer = await getCachedGuideCard('confession-guide-card', renderConfessionGuideCard);
-        if (cardBuffer) {
-          files.push(new AttachmentBuilder(cardBuffer, { name: 'menfess-guide.png' }));
-          panelEmbed.setImage('attachment://menfess-guide.png');
-        }
-      } catch {}
-
-      await targetChannel.send({ embeds: [panelEmbed], components: [row], files });
+      await targetChannel.send(await buildConfessionPanel());
       return interaction.reply({ content: `✅ Panel Menfess berhasil dikirim ke <#${targetChannel.id}>!`, flags: MessageFlags.Ephemeral });
     }
 

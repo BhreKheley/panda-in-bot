@@ -1,106 +1,42 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ChannelSelectMenuBuilder,
-  ChannelType,
-  RoleSelectMenuBuilder,
-} from 'discord.js';
-import { buildPandaEmbed } from '../panda.js';
+import { ActionRowBuilder, ChannelSelectMenuBuilder, ChannelType } from 'discord.js';
+import { buildPandaEmbed, pandaButtons } from '../panda.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
+import { ticketSetupProblem, TICKET_CATEGORIES } from '../../services/ticket/ticketCategoryPanels.js';
 
-const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
-
-export async function renderTicketSubPanel(client, guild, { notice = null } = {}) {
-  const guildConfig = await getGuildConfig(client, guild.id);
-  const staffRoleObj = guildConfig.ticketStaffRoleId ? guild.roles.cache.get(guildConfig.ticketStaffRoleId) : null;
-  const dmOnClose = guildConfig.ticketDmOnClose ?? true;
-
-  const embed = buildPandaEmbed({
-    title: 'Tiket bantuan',
-    icon: '🎫',
-    description: [
-      notice,
-      'Pasang panel tiket mandiri per channel (#bantuan, #report, #suggestion).',
-      'Setiap tiket yang dibuka akan memiliki izin akses privat antara pembuat tiket dan tim staf.',
-    ].filter(Boolean).join('\n\n'),
-    tone: 'accent',
-    fields: [
-      {
-        name: 'Role Staff Tiket',
-        value: staffRoleObj ? staffRoleObj.toString() : '*Belum diatur (Hanya Admin)*',
-        inline: true,
-      },
-      {
-        name: 'Kirim Notifikasi DM saat Ditutup',
-        value: dmOnClose ? '🔔 **Ya (Kirim DM)**' : '🔕 **Tidak**',
-        inline: true,
-      },
-      {
-        name: 'Panel Kategori yang Tersedia',
-        value: '• **Bantuan (#bantuan):** Pertanyaan server & materi belajar\n• **Report (#report):** Laporan pelanggaran & ketertiban\n• **Suggestion (#suggestion):** Ide fitur & saran komunitas',
-        inline: false,
-      },
-    ],
-  });
-
-  const rows = [];
-
-  // Row 1: Role Staff select
-  const roleMenu = new RoleSelectMenuBuilder()
-    .setCustomId('setup:ticket:staff_role')
-    .setPlaceholder('Pilih role staff yang menangani tiket (mis. Moderator)')
-    .setMinValues(0)
-    .setMaxValues(1);
-  if (staffRoleObj) roleMenu.setDefaultRoles(staffRoleObj.id);
-  rows.push(new ActionRowBuilder().addComponents(roleMenu));
-
-  // Row 2: Target channel for quick deployment
-  const chMenu = new ChannelSelectMenuBuilder()
-    .setCustomId('setup:ticket:target_channel')
-    .setPlaceholder('Pilih channel target untuk pasang panel')
-    .setChannelTypes(TEXT_CHANNELS)
-    .setMinValues(0)
-    .setMaxValues(1);
-  rows.push(new ActionRowBuilder().addComponents(chMenu));
-
-  // Row 3: Deployment Buttons for the 3 Categories (Screenshots 3, 4, 5)
-  rows.push(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('setup:ticket:deploy:bantuan')
-        .setLabel('Pasang Panel Bantuan')
-        .setStyle(ButtonStyle.Primary)
-        .setEmoji('💬'),
-      new ButtonBuilder()
-        .setCustomId('setup:ticket:deploy:report')
-        .setLabel('Pasang Panel Report')
-        .setStyle(ButtonStyle.Danger)
-        .setEmoji('🚨'),
-      new ButtonBuilder()
-        .setCustomId('setup:ticket:deploy:suggestion')
-        .setLabel('Pasang Panel Saran')
-        .setStyle(ButtonStyle.Success)
-        .setEmoji('💡')
-    )
-  );
-
-  // Row 4: DM Toggle
-  rows.push(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('setup:ticket:toggle_dm')
-        .setLabel(dmOnClose ? 'DM on Close: Aktif' : 'DM on Close: Nonaktif')
-        .setStyle(ButtonStyle.Secondary)
-        .setEmoji('🔔'),
-      new ButtonBuilder()
-        .setCustomId('setup:back')
-        .setLabel('Menu Utama')
-        .setStyle(ButtonStyle.Primary)
-        .setEmoji('🔙')
-    )
-  );
-
-  return { embeds: [embed], components: rows };
+function channelMenu(id, placeholder, types, current) {
+  const menu = new ChannelSelectMenuBuilder().setCustomId(id).setPlaceholder(placeholder).setChannelTypes(types).setMinValues(0).setMaxValues(1);
+  if (current) menu.setDefaultChannels(current);
+  return new ActionRowBuilder().addComponents(menu);
 }
 
+export async function renderTicketSubPanel(client, guild, { notice = null } = {}) {
+  const config = await getGuildConfig(client, guild.id);
+  const mention = (id, empty) => (id ? `<#${id}>` : empty);
+  const role = (id) => (id ? `<@&${id}>` : 'belum diatur');
+  const dmOnClose = config.dmOnClose !== false;
+
+  return {
+    embeds: [buildPandaEmbed({
+      title: 'Tiket',
+      description: [notice, 'Isi tiket hanya terlihat oleh pembuatnya, Founder, dan Admin. Satu orang bisa membuka satu tiket per jenis.'].filter(Boolean).join('\n\n'),
+      tone: 'accent',
+      fields: [
+        { name: 'Status', value: ticketSetupProblem(guild, config) ?? 'Siap dipakai.' },
+        { name: 'Tim yang melihat tiket', value: `Founder: ${role(config.founderRoleId)}\nAdmin: ${role(config.adminRoleId)}`, inline: true },
+        { name: 'Kategori tiket', value: mention(config.ticketCategoryId, 'Otomatis, bernama Tiket'), inline: true },
+        { name: 'Channel ticket-logs', value: mention(config.ticketLogsChannelId, 'Belum diatur'), inline: true },
+        { name: 'DM saat ditutup', value: dmOnClose ? 'Nyala' : 'Mati', inline: true },
+      ],
+    })],
+    components: [
+      channelMenu('setup:ticket:category', 'Kategori untuk tiket baru', [ChannelType.GuildCategory], config.ticketCategoryId),
+      channelMenu('setup:ticket:logs', 'Channel ticket-logs', [ChannelType.GuildText], config.ticketLogsChannelId),
+      channelMenu('setup:ticket:target_channel', 'Channel tujuan panel (kosong berarti channel ini)', [ChannelType.GuildText]),
+      ...pandaButtons(Object.values(TICKET_CATEGORIES).map((c) => ({ id: `setup:ticket:deploy:${c.key}`, label: `Pasang panel ${c.name.toLowerCase()}`, style: c.style }))),
+      ...pandaButtons([
+        { id: 'setup:ticket:toggle_dm', label: dmOnClose ? 'Matikan DM penutupan' : 'Nyalakan DM penutupan' },
+        { id: 'setup:back', label: 'Menu utama' },
+      ]),
+    ],
+  };
+}
