@@ -2,7 +2,7 @@ import { AttachmentBuilder, MessageFlags } from 'discord.js';
 import { patchGuildConfig, getGuildConfig } from './config/guildConfig.js';
 import { renderBirthdaySubPanel } from '../ui/panels/birthdaySubPanel.js';
 import { renderBirthdayCard } from '../utils/imageGenerator.js';
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 
 export async function handleBirthdaySelect(interaction, client, [action]) {
   const guildId = interaction.guildId;
@@ -33,19 +33,19 @@ export async function handleBirthdayButton(interaction, client, [action]) {
         member: interaction.member,
         guild: interaction.guild,
         dateString: 'Contoh: 17 Agustus',
-        wish: 'Selamat ulang tahun dari keluarga besar Fasilkom UI! Semoga sukses studi dan berkarya!',
+        wish: 'Selamat ulang tahun. Libur ngerjain soal sehari juga nggak apa-apa.',
       });
       if (cardBuffer) {
         files.push(new AttachmentBuilder(cardBuffer, { name: 'birthday-card.png' }));
       }
     } catch {}
 
-    const embed = buildPacilEmbed({
-      title: '🎉 [PREVIEW] SELAMAT ULANG TAHUN WARGA PACIL! 🎂',
-      description: `Ini adalah contoh tampilan pengumuman ulang tahun untuk ${interaction.user.toString()}! 🎈\n\nSemoga panjang umur, sehat selalu, lancar nugas dan praktikum di Fasilkom UI!`,
-      tone: 'gold',
+    const embed = buildPandaEmbed({
+      title: '[Pratinjau] Selamat ulang tahun',
+      description: `Contoh pengumuman ulang tahun untuk ${interaction.user.toString()}.`,
+      tone: 'accent',
       image: files.length ? 'attachment://birthday-card.png' : undefined,
-      footer: 'Preview Kartu Ulang Tahun • Pacil Baik',
+      footer: 'Preview Kartu Ulang Tahun • Panda.in',
     });
 
     return interaction.reply({

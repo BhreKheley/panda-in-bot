@@ -104,7 +104,7 @@ async function run() {
 
   const outputPath = args.output
     ? path.resolve(args.output)
-    : path.join(backupDir, `pacilbot-backup-${createTimestamp()}.dump`);
+    : path.join(backupDir, `pajri-backup-${createTimestamp()}.dump`);
 
   const dumpArgs = [
     '--format=custom',

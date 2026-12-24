@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { PacilBotError, ErrorTypes } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { botHasPermission } from '../../utils/permissionGuard.js';
 import { createControlButtons, formatTime, startCountdown } from '../../handlers/countdownButtons.js';
 
@@ -52,12 +52,12 @@ export default {
 
         const minutes = interaction.options.getInteger("minutes") || 0;
         const seconds = interaction.options.getInteger("seconds") || 0;
-        const title = interaction.options.getString("title") || "Timer Warga Pacil";
+        const title = interaction.options.getString("title") || "Hitung mundur";
 
         const totalSeconds = minutes * 60 + seconds;
 
         if (totalSeconds <= 0) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Invalid duration',
                 ErrorTypes.USER_INPUT,
                 'Durasi hitung mundur minimal 1 detik ya!'
@@ -65,7 +65,7 @@ export default {
         }
 
         if (totalSeconds > 86400) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Duration too long',
                 ErrorTypes.USER_INPUT,
                 'Durasi hitung mundur maksimal 24 jam.'
@@ -73,7 +73,7 @@ export default {
         }
 
         if (!botHasPermission(interaction.channel, [PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Missing permissions',
                 ErrorTypes.PERMISSION,
                 'Bot membutuhkan izin **Kirim Pesan (Send Messages)** dan **Sematkan Tautan (Embed Links)** di channel ini.'
@@ -85,10 +85,10 @@ export default {
 
         const row = createControlButtons(countdownId);
 
-        const initialEmbed = buildPacilEmbed({
+        const initialEmbed = buildPandaEmbed({
             title: `Hitung Mundur • ${title}`,
             icon: '⏱️',
-            tone: 'gold',
+            tone: 'accent',
             description: `Waktu tersisa: **${formatTime(totalSeconds)}**\nDimulai oleh: ${interaction.user.toString()}`,
         });
 

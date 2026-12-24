@@ -1,5 +1,5 @@
 import { AttachmentBuilder } from 'discord.js';
-import { pacilEmbed, PACIL_COLORS } from '../../../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../../../ui/panda.js';
 import { getAllBirthdays } from '../../../services/birthdayService.js';
 import { deleteBirthday } from '../../../utils/database.js';
 import { getCachedGuideCard, renderBirthdayGuideCard } from '../../../utils/imageGenerator.js';
@@ -15,10 +15,10 @@ export default {
         const sortedBirthdays = await getAllBirthdays(client, guildId);
 
         if (sortedBirthdays.length === 0) {
-            const embed = pacilEmbed()
-                .setColor(PACIL_COLORS.gold)
-                .setTitle('Daftar Ulang Tahun Warga Pacil')
-                .setDescription('Belum ada warga yang mengatur tanggal ulang tahun di server ini.\nGunakan `/ultah set` untuk mencatat tanggal ulang tahunmu!');
+            const embed = pandaEmbed()
+                .setColor(PANDA_COLORS.accent)
+                .setTitle('Daftar ulang tahun anggota')
+                .setDescription('Belum ada tanggal ulang tahun yang tercatat di server ini.\nGunakan `/ultah set` untuk mencatatnya.');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -59,9 +59,9 @@ export default {
         }
 
         if (displayIndex === 0) {
-            const embed = pacilEmbed()
-                .setColor(PACIL_COLORS.gold)
-                .setTitle('Daftar Ulang Tahun Warga Pacil')
+            const embed = pandaEmbed()
+                .setColor(PANDA_COLORS.accent)
+                .setTitle('Daftar ulang tahun anggota')
                 .setDescription('Belum ada data ulang tahun dari member yang aktif saat ini.');
             if (files.length) embed.setImage('attachment://birthday-guide.png');
             return await InteractionHelper.safeEditReply(interaction, {
@@ -70,10 +70,10 @@ export default {
             });
         }
 
-        const embed = pacilEmbed()
-            .setColor(PACIL_COLORS.gold)
-            .setTitle('Daftar Ulang Tahun Warga Pacil')
-            .setDescription(`Berikut adalah daftar hari ulang tahun mahasiswa dan warga di **${interaction.guild.name}**:\n\n${birthdayList}\n*Total terdaftar: **${displayIndex} warga***`);
+        const embed = pandaEmbed()
+            .setColor(PANDA_COLORS.accent)
+            .setTitle('Daftar ulang tahun anggota')
+            .setDescription(`Ulang tahun anggota **${interaction.guild.name}**:\n\n${birthdayList}\n*Total terdaftar: **${displayIndex} anggota***`);
         if (files.length) embed.setImage('attachment://birthday-guide.png');
 
         await InteractionHelper.safeEditReply(interaction, {

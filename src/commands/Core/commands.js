@@ -265,7 +265,7 @@ export default {
 
       await enableCategory(client, interaction.guildId, category.key);
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Divisi Diaktifkan (Open 🟢)', `Command pada divisi **${category.displayName}** kini dibuka kembali (Open 🟢) untuk server pacil baik.`)],
+        embeds: [successEmbed('Divisi Diaktifkan (Open 🟢)', `Command pada divisi **${category.displayName}** kini dibuka kembali (Open 🟢) untuk server Panda.in.`)],
       });
     }
 
@@ -279,7 +279,7 @@ export default {
 
     await enableCommand(client, interaction.guildId, commandName);
     return InteractionHelper.safeEditReply(interaction, {
-      embeds: [successEmbed('Command Diaktifkan (Open 🟢)', `Command \`/${commandName}\` berhasil diaktifkan kembali (status: Open 🟢) dan siap digunakan warga Pacil.`)],
+      embeds: [successEmbed('Command diaktifkan', `Command \`/${commandName}\` sudah aktif kembali.`)],
     });
   },
 };

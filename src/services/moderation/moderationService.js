@@ -2,7 +2,7 @@
 
 import { PermissionFlagsBits } from 'discord.js';
 import { logger } from '../../utils/logger.js';
-import { PacilBotError, ErrorTypes } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { logModerationAction } from '../../utils/moderation.js';
 import { notifyModerationTarget } from './moderationPolicy.js';
 
@@ -124,12 +124,12 @@ export class ModerationService {
   static assertModerationHierarchy(moderator, target, action) {
     const botCheck = this.validateBotHierarchy(target, action);
     if (!botCheck.valid) {
-      throw new PacilBotError(botCheck.error, ErrorTypes.PERMISSION, botCheck.error);
+      throw new PajriBotError(botCheck.error, ErrorTypes.PERMISSION, botCheck.error);
     }
 
     const modCheck = this.validateHierarchy(moderator, target, action);
     if (!modCheck.valid) {
-      throw new PacilBotError(modCheck.error, ErrorTypes.PERMISSION, modCheck.error);
+      throw new PajriBotError(modCheck.error, ErrorTypes.PERMISSION, modCheck.error);
     }
   }
 
@@ -142,7 +142,7 @@ export class ModerationService {
   }) {
     try {
       if (!guild || !user || !moderator) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
           'Guild, user, and moderator are required'
@@ -167,7 +167,7 @@ export class ModerationService {
         ]);
 
         if (!isOwner && !hasHighPerms) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'You do not have sufficient permissions to ban users who are not in the server.',
                 ErrorTypes.PERMISSION,
                 'You need "Manage Server" or "Administrator" permissions to ban users not currently in the guild.'
@@ -216,7 +216,7 @@ export class ModerationService {
   }) {
     try {
       if (!guild || !member || !moderator) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
           'Guild, member, and moderator are required'
@@ -227,7 +227,7 @@ export class ModerationService {
 
       if (!member.kickable) {
         const targetLabel = getTargetLabel(member);
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Cannot kick member',
           ErrorTypes.PERMISSION,
           `I cannot kick **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
@@ -275,7 +275,7 @@ export class ModerationService {
   }) {
     try {
       if (!guild || !member || !moderator || !durationMs) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
           'Guild, member, moderator, and duration are required'
@@ -286,7 +286,7 @@ export class ModerationService {
 
       if (!member.moderatable) {
         const targetLabel = getTargetLabel(member);
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Cannot timeout member',
           ErrorTypes.PERMISSION,
           `I cannot timeout **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
@@ -337,7 +337,7 @@ export class ModerationService {
   }) {
     try {
       if (!guild || !member || !moderator) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
           'Guild, member, and moderator are required'
@@ -348,7 +348,7 @@ export class ModerationService {
 
       if (!member.moderatable) {
         const targetLabel = getTargetLabel(member);
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Cannot modify member',
           ErrorTypes.PERMISSION,
           `I cannot modify **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
@@ -357,7 +357,7 @@ export class ModerationService {
       }
 
       if (!member.isCommunicationDisabled()) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'User not timed out',
           ErrorTypes.VALIDATION,
           `${member.user.tag} is not currently timed out`
@@ -400,7 +400,7 @@ export class ModerationService {
   }) {
     try {
       if (!guild || !user || !moderator) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
           'Guild, user, and moderator are required'
@@ -411,7 +411,7 @@ export class ModerationService {
       const banInfo = bans.get(user.id);
 
       if (!banInfo) {
-        throw new PacilBotError(
+        throw new PajriBotError(
           'User not banned',
           ErrorTypes.VALIDATION,
           `${user.tag} is not currently banned from this server`

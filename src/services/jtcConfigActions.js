@@ -2,7 +2,7 @@ import { AttachmentBuilder } from 'discord.js';
 import { getJoinToCreateConfig, saveJoinToCreateConfig } from '../utils/database.js';
 import { renderJtcSubPanel } from '../ui/panels/jtcSubPanel.js';
 import { getCachedGuideCard, renderVoiceGuideCard } from '../utils/imageGenerator.js';
-import { pacilEmbed, PACIL_COLORS } from '../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
 import { logger } from '../utils/logger.js';
 
 export async function handleJtcConfigAction(interaction, client) {
@@ -46,19 +46,19 @@ export async function handleJtcConfigAction(interaction, client) {
         : '⚪ Sistem Join to Create telah **dinonaktifkan**.';
     } else if (customId === 'setup:jtc:send_card') {
       const cardBuffer = await getCachedGuideCard('voice-guide-card', renderVoiceGuideCard, {
-        channelName: 'Ruang Nugas Warga',
+        channelName: 'Ruang Belajar',
         ownerName: interaction.member?.displayName || interaction.user.username,
       });
       const files = [new AttachmentBuilder(cardBuffer, { name: 'voice-guide.png' })];
 
-      const embed = pacilEmbed()
-        .setColor(PACIL_COLORS.gold)
-        .setTitle('Panduan Ruang Suara Mandiri — Fasilkom UI')
+      const embed = pandaEmbed()
+        .setColor(PANDA_COLORS.accent)
+        .setTitle('Panduan ruang suara')
         .setDescription(
-          'Butuh ruang ngobrol, koordinasi tugas kelompok, atau warroom koding bersama teman?\n\n' +
+          'Ruang suara sementara untuk belajar atau mengobrol.\n\n' +
           '• **Cara Menggunakan:** Masuk ke channel voice **[+] Buat Kamar**.\n' +
-          '• **Ruang Privat:** Bot akan membuatkan channel voice baru dan memindahkanmu secara otomatis.\n' +
-          '• **Kontrol Penuh:** Gunakan panel kontrol di chat ruang suaramu untuk mengunci kamar, mengatur kuota, atau mengubah nama ruang.\n' +
+          '• **Ruang Privat:** Bot akan membuatkan channel voice baru dan memindahkan anggota secara otomatis.\n' +
+          '• **Kontrol Penuh:** Gunakan panel kontrol di chat ruang suara untuk mengunci kamar, mengatur kuota, atau mengubah nama ruang.\n' +
           '• **Pembersihan Otomatis:** Saat seluruh anggota keluar dari ruang, channel akan dihapus secara otomatis.'
         )
         .setImage('attachment://voice-guide.png');

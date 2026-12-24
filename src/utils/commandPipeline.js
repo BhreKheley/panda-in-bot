@@ -6,7 +6,7 @@
  *     data: new SlashCommandBuilder()...,
  *     category: 'utility',
  *     async execute(interaction, config, client) {
- *       // throw PacilBotError / createError on failure
+ *       // throw PajriBotError / createError on failure
  *       // use replyUserError for early validation returns
  *       // do NOT wrap in try/catch — interactionCreate handles errors
  *     },

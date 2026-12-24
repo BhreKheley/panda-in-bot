@@ -11,7 +11,7 @@ import { PermissionFlagsBits } from 'discord.js';
 test('imageGenerator menghasilkan buffer PNG valid untuk Welcome & Boost card', async () => {
   const welcomeBuffer = await renderWelcomeCard({
     member: { user: { username: 'testuser', globalName: 'Test User' } },
-    guild: { name: 'Fasilkom UI' },
+    guild: { name: 'Panda.in' },
     inviterTag: '@Akame',
     memberCount: 521,
   });
@@ -21,7 +21,7 @@ test('imageGenerator menghasilkan buffer PNG valid untuk Welcome & Boost card', 
 
   const boostBuffer = await renderBoostCard({
     member: { user: { username: 'booster' } },
-    guild: { name: 'Fasilkom UI' },
+    guild: { name: 'Panda.in' },
     totalBoosts: 12,
     boostTier: 2,
   });

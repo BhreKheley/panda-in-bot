@@ -4,6 +4,7 @@ import { renderLevelingSubPanel } from '../src/ui/panels/levelingSubPanel.js';
 import { handleLevelingConfigAction } from '../src/services/levelingConfigActions.js';
 import { renderConfessionSubPanel } from '../src/ui/panels/confessionSubPanel.js';
 import { handleConfessionConfigAction } from '../src/services/confessionConfigActions.js';
+import { renderTicketSubPanel } from '../src/ui/panels/ticketSubPanel.js';
 import { renderJtcSubPanel } from '../src/ui/panels/jtcSubPanel.js';
 import { handleJtcConfigAction } from '../src/services/jtcConfigActions.js';
 import { renderServerStatsSubPanel } from '../src/ui/panels/serverStatsSubPanel.js';
@@ -20,13 +21,13 @@ import { assertValidPng } from './mocks/index.js';
 test('Subpanels and Features Overhaul Test Suite', async (t) => {
   const mockGuild = {
     id: 'mock-subpanel-guild',
-    name: 'Fasilkom UI Community',
+    name: 'Panda.in Community',
     memberCount: 150,
     channels: {
       cache: new Map([
         ['ch-lvl', { id: 'ch-lvl', name: 'level-announcements', toString: () => '<#ch-lvl>' }],
-        ['ch-confess', { id: 'ch-confess', name: 'menfess-pacil', toString: () => '<#ch-confess>' }],
-        ['ch-jtc', { id: 'ch-jtc', name: 'Buat Kamar Pacil', toString: () => '<#ch-jtc>' }],
+        ['ch-confess', { id: 'ch-confess', name: 'menfess', toString: () => '<#ch-confess>' }],
+        ['ch-jtc', { id: 'ch-jtc', name: 'Buat Kamar Panda', toString: () => '<#ch-jtc>' }],
       ]),
       create: async (opts) => ({ id: `ch-${Date.now()}`, name: opts.name, toString: () => `<#${opts.name}>` }),
     },
@@ -54,11 +55,11 @@ test('Subpanels and Features Overhaul Test Suite', async (t) => {
     },
   };
 
-  await t.test('renderLevelingSubPanel renders clean Makara embed and components', async () => {
+  await t.test('renderLevelingSubPanel renders clean embed and components', async () => {
     const rendered = await renderLevelingSubPanel(mockClient, mockGuild);
     assert.ok(rendered.embeds?.length > 0);
     assert.ok(rendered.components?.length >= 3);
-    assert.match(rendered.embeds[0].data.title, /Leveling/i);
+    assert.match(rendered.embeds[0].data.title, /Level dan XP/);
   });
 
   await t.test('handleLevelingConfigAction toggles and updates leveling settings', async () => {
@@ -80,11 +81,20 @@ test('Subpanels and Features Overhaul Test Suite', async (t) => {
     assert.ok(updatedPayload);
   });
 
+  await t.test('renderTicketSubPanel menampilkan tombol tiap kategori dan muat dalam lima baris', async () => {
+    const rendered = await renderTicketSubPanel(mockClient, mockGuild);
+    assert.equal(rendered.embeds[0].data.title.includes('Tiket bantuan'), true);
+    assert.ok(rendered.components.length <= 5);
+    const ids = rendered.components.flatMap((row) => row.components.map((c) => c.data.custom_id));
+    assert.ok(ids.includes('setup:ticket:deploy:bantuan'));
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
   await t.test('renderConfessionSubPanel renders clean fields and interactive menus', async () => {
     const rendered = await renderConfessionSubPanel(mockClient, mockGuild);
     assert.ok(rendered.embeds?.length > 0);
     assert.ok(rendered.components?.length >= 4);
-    assert.match(rendered.embeds[0].data.title, /Confession/i);
+    assert.match(rendered.embeds[0].data.title, /Menfess/);
   });
 
   await t.test('handleConfessionConfigAction toggles enabled and approval mode', async () => {
@@ -197,13 +207,13 @@ test('Subpanels and Features Overhaul Test Suite', async (t) => {
   });
 
   await t.test('Canvas Guide Cards generate valid PNGs above 30,000 bytes', async () => {
-    const bdayBuffer = await renderBirthdayGuideCard({ guildName: 'FASILKOM UI' });
+    const bdayBuffer = await renderBirthdayGuideCard({ guildName: 'PANDA.IN' });
     assertValidPng(bdayBuffer, 30000);
 
-    const modBuffer = await renderModGuideCard({ guildName: 'FASILKOM UI' });
+    const modBuffer = await renderModGuideCard({ guildName: 'PANDA.IN' });
     assertValidPng(modBuffer, 30000);
 
-    const statsBuffer = await renderServerStatsGuideCard({ guildName: 'FASILKOM UI' });
+    const statsBuffer = await renderServerStatsGuideCard({ guildName: 'PANDA.IN' });
     assertValidPng(statsBuffer, 30000);
   });
 });

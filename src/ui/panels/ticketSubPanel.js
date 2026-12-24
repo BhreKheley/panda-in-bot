@@ -6,7 +6,7 @@ import {
   ChannelType,
   RoleSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
@@ -16,15 +16,15 @@ export async function renderTicketSubPanel(client, guild, { notice = null } = {}
   const staffRoleObj = guildConfig.ticketStaffRoleId ? guild.roles.cache.get(guildConfig.ticketStaffRoleId) : null;
   const dmOnClose = guildConfig.ticketDmOnClose ?? true;
 
-  const embed = buildPacilEmbed({
-    title: 'Ticket System — Pusat Bantuan & Layanan Mahasiswa',
+  const embed = buildPandaEmbed({
+    title: 'Tiket bantuan',
     icon: '🎫',
     description: [
       notice,
-      'Pasang panel tiket mandiri per channel (#bantuan, #report, #suggestion) sesuai arsitektur server Pacil.',
-      'Setiap tiket yang dibuka akan memiliki izin akses privat antara mahasiswa dan tim Staff/Asdos.',
+      'Pasang panel tiket mandiri per channel (#bantuan, #report, #suggestion).',
+      'Setiap tiket yang dibuka akan memiliki izin akses privat antara pembuat tiket dan tim staf.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: 'Role Staff Tiket',
@@ -38,7 +38,7 @@ export async function renderTicketSubPanel(client, guild, { notice = null } = {}
       },
       {
         name: 'Panel Kategori yang Tersedia',
-        value: '• **Bantuan (#bantuan):** Pertanyaan server & materi kuliah\n• **Report (#report):** Laporan pelanggaran & ketertiban\n• **Suggestion (#suggestion):** Ide fitur & saran komunitas',
+        value: '• **Bantuan (#bantuan):** Pertanyaan server & materi belajar\n• **Report (#report):** Laporan pelanggaran & ketertiban\n• **Suggestion (#suggestion):** Ide fitur & saran komunitas',
         inline: false,
       },
     ],
@@ -49,7 +49,7 @@ export async function renderTicketSubPanel(client, guild, { notice = null } = {}
   // Row 1: Role Staff select
   const roleMenu = new RoleSelectMenuBuilder()
     .setCustomId('setup:ticket:staff_role')
-    .setPlaceholder('Pilih role staff yang menangani tiket (mis. Moderator / Asdos)')
+    .setPlaceholder('Pilih role staff yang menangani tiket (mis. Moderator)')
     .setMinValues(0)
     .setMaxValues(1);
   if (staffRoleObj) roleMenu.setDefaultRoles(staffRoleObj.id);

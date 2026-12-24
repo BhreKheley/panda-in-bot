@@ -7,7 +7,7 @@ import {
   setVideoMode, transferOwner,
 } from '../../../services/voiceRoomService.js';
 import { claimDecision, RTC_REGIONS, regionLabel } from '../../../services/voiceRoomLogic.js';
-import { pacilId } from '../../../ui/pacil.js';
+import { pandaId } from '../../../ui/panda.js';
 import { logger } from '../../../utils/logger.js';
 
 const ephemeral = { flags: MessageFlags.Ephemeral };
@@ -25,7 +25,7 @@ export default {
     const ctx = await authorizeRoomAction(interaction, client, channelId, { claim: action === 'claim' });
     if (!ctx) return;
     const { channel, room } = ctx;
-    const modalId = (name) => pacilId(name, channelId);
+    const modalId = (name) => pandaId(name, channelId);
 
     // Aksi berbentuk modal harus dijawab dengan showModal() langsung (tanpa defer).
     if (action === 'rename') return interaction.showModal(textModal(modalId('voiceControlRename'), 'Ganti Nama Ruang', 'Nama baru (maks. 100 karakter)', { value: channel.name, max: 100 }));
@@ -38,7 +38,7 @@ export default {
 
     if (action === 'region') {
       const menu = new StringSelectMenuBuilder()
-        .setCustomId(pacilId('voiceMenu', 'region', channelId))
+        .setCustomId(pandaId('voiceMenu', 'region', channelId))
         .setPlaceholder('Pilih region suara…')
         .addOptions(RTC_REGIONS.map((r) => ({ label: r.label, value: r.value, default: r.rtc === (channel.rtcRegion ?? null) })));
       return interaction.reply({ content: `Region sekarang: **${regionLabel(channel.rtcRegion)}**. Pilih region baru:`, components: [new ActionRowBuilder().addComponents(menu)], ...ephemeral });

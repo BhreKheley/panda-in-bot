@@ -3,7 +3,7 @@ import { getGuildConfig, setGuildConfig } from './config/guildConfig.js';
 import { renderLevelingSubPanel } from '../ui/panels/levelingSubPanel.js';
 import { renderLevelGuideCard } from '../utils/imageGenerator.js';
 import { logger } from '../utils/logger.js';
-import { pacilEmbed, PACIL_COLORS } from '../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
 
 export async function handleLevelingConfigAction(interaction, client) {
   const customId = interaction.customId;
@@ -32,8 +32,8 @@ export async function handleLevelingConfigAction(interaction, client) {
       guildConfig.leveling.enabled = !current;
       await setGuildConfig(client, guildId, guildConfig);
       notice = !current
-        ? '🟢 Sistem Leveling & XP Mahasiswa berhasil **diaktifkan**.'
-        : '⚪ Sistem Leveling & XP Mahasiswa telah **dinonaktifkan**.';
+        ? '🟢 Sistem level dan XP berhasil **diaktifkan**.'
+        : '⚪ Sistem level dan XP telah **dinonaktifkan**.';
     } else if (customId === 'setup:leveling:toggle_announce') {
       const current = guildConfig.leveling.announceLevelUp ?? true;
       guildConfig.leveling.announceLevelUp = !current;
@@ -45,13 +45,13 @@ export async function handleLevelingConfigAction(interaction, client) {
       const cardBuffer = await renderLevelGuideCard();
       const files = [new AttachmentBuilder(cardBuffer, { name: 'level-guide.png' })];
 
-      const guideEmbed = pacilEmbed()
-        .setColor(PACIL_COLORS.gold)
-        .setTitle('Sistem Keaktifan & Leveling Mahasiswa Fasilkom UI')
+      const guideEmbed = pandaEmbed()
+        .setColor(PANDA_COLORS.accent)
+        .setTitle('Level dan XP')
         .setDescription(
-          'Tingkatkan keaktifan diskusimu di server! Setiap pesan dan diskusi matkul akan memberimu XP untuk meraih posisi tertinggi di papan peringkat.\n\n' +
-          '• **Periksa Level Kamu:** Gunakan `/level rank` untuk melihat kartu profil XP.\n' +
-          '• **Papan Peringkat:** Gunakan `/level top` untuk melihat 10 warga paling aktif.'
+          'Setiap pesan di channel diskusi memberi XP. XP menentukan level dan posisi di papan peringkat.\n\n' +
+          '• **Level:** Gunakan `/level rank` untuk melihat kartu profil XP.\n' +
+          '• **Papan Peringkat:** Gunakan `/level top` untuk melihat sepuluh anggota paling aktif.'
         )
         .setImage('attachment://level-guide.png');
 
@@ -60,7 +60,7 @@ export async function handleLevelingConfigAction(interaction, client) {
         files,
       });
 
-      notice = `🖼️ Banner panduan keaktifan mahasiswa berhasil dikirimkan ke channel ini!`;
+      notice = `Panduan level sudah dikirim ke channel ini.`;
     }
 
     const updated = await renderLevelingSubPanel(client, interaction.guild, { notice });

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { pacilPanel, buildPacilEmbed } from '../ui/pacil.js';
+import { pandaPanel, buildPandaEmbed } from '../ui/panda.js';
 import { t } from '../utils/i18n.js';
 import { DEFAULT_REPLY_SETTINGS, shortId } from './confessionLogic.js';
 
@@ -25,25 +25,25 @@ export function newConfessionId() {
 
 export function publicConfessionEmbed(confession, locale) {
   const fromText = confession.from?.trim() || 'Anonim';
-  const toText = confession.to?.trim() || 'Warga Fasilkom UI';
+  const toText = confession.to?.trim() || 'Semua anggota';
 
-  return buildPacilEmbed({
-    title: '💌 Pacil Menfess',
-    tone: 'gold',
+  return buildPandaEmbed({
+    title: 'Panda.in Menfess',
+    tone: 'accent',
     fields: [
       { name: '👤 From:', value: fromText, inline: true },
       { name: '🎯 To:', value: toText, inline: true },
       { name: '💬 Message:', value: confession.content, inline: false },
     ],
-    footer: `Pacil Baik • #${shortId(confession.id)}`,
+    footer: `Panda.in • #${shortId(confession.id)}`,
   });
 }
 
 export function reviewConfessionEmbed(confession, locale) {
   const fromText = confession.from?.trim() || 'Anonim';
-  const toText = confession.to?.trim() || 'Warga Fasilkom UI';
+  const toText = confession.to?.trim() || 'Semua anggota';
 
-  return buildPacilEmbed({
+  return buildPandaEmbed({
     title: '💌 Antrean Review Menfess',
     tone: 'warning',
     fields: [
@@ -59,7 +59,7 @@ export function reviewConfessionEmbed(confession, locale) {
 
 /** Embed satu balasan di thread menfess. */
 export function replyEmbed(reply, locale) {
-  return pacilPanel({
+  return pandaPanel({
     title: reply.label,
     description: reply.content,
     tone: 'accent',

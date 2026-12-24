@@ -1,14 +1,14 @@
-// Tampilan modul hub dashboard /pacilsetup. Semua fungsi menerima data biasa (tanpa akses database)
+// Tampilan modul hub dashboard /pengaturan. Semua fungsi menerima data biasa (tanpa akses database)
 // dan mengembalikan payload pesan { content, embeds, components } yang siap dikirim/diedit.
 
 import {
   ActionRowBuilder, ChannelSelectMenuBuilder, ChannelType, RoleSelectMenuBuilder, StringSelectMenuBuilder,
 } from 'discord.js';
-import { pacilButtons, pacilId, pacilPanel } from './pacil.js';
+import { pandaButtons, pandaId, pandaPanel } from './panda.js';
 import { POLICY_LIMITS, formatCooldown, normalizePolicy } from '../services/commandPolicyLogic.js';
 
-export const CFG = 'pacilcfg';
-export const cid = (...parts) => pacilId(CFG, ...parts);
+export const CFG = 'pandacfg';
+export const cid = (...parts) => pandaId(CFG, ...parts);
 
 export const POST_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 const POLICY_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildVoice, ChannelType.GuildForum, ChannelType.GuildCategory];
@@ -28,7 +28,7 @@ const row = (...components) => new ActionRowBuilder().addComponents(...component
 const backButton = (to = 'home') => ({ id: cid('go', to), label: 'Kembali', emoji: '↩️', style: 'secondary' });
 
 export function menfessView({ config, notice, guild }) {
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Pengaturan Menfess',
     icon: '💌',
     tone: config.enabled ? 'success' : 'warning',
@@ -44,7 +44,7 @@ export function menfessView({ config, notice, guild }) {
     ],
   });
 
-  const toggles = pacilButtons([
+  const toggles = pandaButtons([
     { id: cid('mf', 'enabled'), label: config.enabled ? 'Matikan' : 'Aktifkan', emoji: config.enabled ? '⏸️' : '▶️', style: config.enabled ? 'secondary' : 'success' },
     { id: cid('mf', 'approval'), label: config.requireApproval ? 'Tanpa Persetujuan' : 'Wajib Persetujuan', emoji: '🛂', style: 'secondary' },
     { id: cid('mf', 'replies'), label: config.repliesEnabled ? 'Matikan Balasan' : 'Aktifkan Balasan', emoji: '💬', style: 'secondary' },
@@ -70,7 +70,7 @@ export function menfessView({ config, notice, guild }) {
   if (config.reviewChannelId && (!guild || guild.channels?.cache?.has(config.reviewChannelId))) reviewSelect.setDefaultChannels(config.reviewChannelId);
   if (config.moderatorRoleId && (!guild || guild.roles?.cache?.has(config.moderatorRoleId))) roleSelect.setDefaultRoles(config.moderatorRoleId);
 
-  const deploy = pacilButtons([
+  const deploy = pandaButtons([
     { id: 'setup:act:deploy_confess_panel', label: 'Pasang Panel Publik', emoji: '📌', style: 'success' },
   ]);
 
@@ -79,7 +79,7 @@ export function menfessView({ config, notice, guild }) {
 
 export function stickyView({ stickies, limit, notice }) {
   const lines = stickies.slice(0, 15).map((s) => `• <#${s.channelId}> — **${String(s.title || 'Tanpa judul').slice(0, 60)}**`);
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Sticky Message',
     icon: '📌',
     tone: 'panel',
@@ -91,11 +91,11 @@ export function stickyView({ stickies, limit, notice }) {
       { name: 'Cara mengatur', value: '`/kelola sticky set` untuk membuat atau mengubah\n`/kelola sticky remove` untuk menghapus\n`/kelola sticky list` untuk melihat isinya', inline: false },
     ],
   });
-  return payload(notice, embed, pacilButtons([backButton()]));
+  return payload(notice, embed, pandaButtons([backButton()]));
 }
 
 export function jtcView({ triggers, activeRooms, notice }) {
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Join to Create',
     icon: '🎙️',
     tone: 'panel',
@@ -108,34 +108,34 @@ export function jtcView({ triggers, activeRooms, notice }) {
       { name: 'Pengaturan lanjutan', value: '`/kelola voice dashboard` untuk nama, batas, bitrate, region, dan mode video bawaan.', inline: false },
     ],
   });
-  return payload(notice, embed, pacilButtons([backButton()]));
+  return payload(notice, embed, pandaButtons([backButton()]));
 }
 
 export function accessView({ disabledCommands, disabledCategories, notice }) {
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Aktif / Nonaktif Command',
     icon: '🚦',
     tone: 'panel',
-    description: 'Matikan command atau satu kategori penuh untuk server ini. Command `/pacilsetup` dan `/kelola command` selalu aktif supaya kamu tidak terkunci.',
+    description: 'Matikan command atau satu kategori penuh untuk server ini. Command `/pengaturan` dan `/kelola command` selalu aktif supaya admin tidak terkunci.',
     fields: [
       { name: 'Command nonaktif', value: String(disabledCommands), inline: true },
       { name: 'Kategori nonaktif', value: String(disabledCategories), inline: true },
       { name: 'Buka dashboard', value: 'Jalankan `/kelola command` untuk mengatur per kategori atau per command.', inline: false },
     ],
   });
-  return payload(notice, embed, pacilButtons([backButton()]));
+  return payload(notice, embed, pandaButtons([backButton()]));
 }
 
 export const OTHER_DASHBOARDS = [
   ['🎫 Tiket Bantuan', '/kelola tiket dashboard'],
   ['📝 Audit Logging', '/kelola logging dashboard'],
-  ['✅ Verifikasi Mahasiswa', '/kelola verifikasi dashboard'],
+  ['✅ Verifikasi Anggota', '/kelola verifikasi dashboard'],
   ['📊 Leveling & XP', '/kelola level dashboard'],
   ['🎭 Reaction Role', '/kelola reaksi dashboard'],
 ];
 
 export function otherView({ notice } = {}) {
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Pusat Kontrol Fitur Tambahan',
     icon: '🧰',
     tone: 'panel',
@@ -146,13 +146,13 @@ export function otherView({ notice } = {}) {
     fields: OTHER_DASHBOARDS.map(([name, command]) => ({ name, value: `Command: \`${command}\``, inline: true })),
   });
 
-  const row1 = pacilButtons([
+  const row1 = pandaButtons([
     { id: 'setup:act:deploy_ticket_cat_bantuan', label: 'Tiket Bantuan', emoji: '💬', style: 'primary' },
     { id: 'setup:act:deploy_ticket_cat_report', label: 'Tiket Report', emoji: '🚨', style: 'danger' },
     { id: 'setup:act:deploy_ticket_cat_suggestion', label: 'Tiket Suggestion', emoji: '💡', style: 'primary' },
   ]);
 
-  const row2 = pacilButtons([
+  const row2 = pandaButtons([
     { id: 'setup:act:deploy_staff_panel', label: 'Panel Staff', emoji: '🏛️', style: 'success' },
     { id: 'setup:act:deploy_verify_panel', label: 'Verifikasi', emoji: '✅', style: 'success' },
     backButton(),
@@ -166,7 +166,7 @@ export function otherView({ notice } = {}) {
 }
 
 export function permCategoryView({ categories, notice }) {
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: 'Izin Command',
     icon: '🛡️',
     tone: 'panel',
@@ -186,7 +186,7 @@ export function permCategoryView({ categories, notice }) {
     .addOptions(categories.slice(0, 25).map((c) => ({
       label: c.displayName.slice(0, 100), value: c.key, emoji: c.icon, description: `${c.count} command${c.restricted ? ` • ${c.restricted} dibatasi` : ''}`,
     })));
-  return payload(notice, embed, [row(menu), ...pacilButtons([backButton()])]);
+  return payload(notice, embed, [row(menu), ...pandaButtons([backButton()])]);
 }
 
 export function permCommandsView({ category, page = 0, restrictedKeys = [], notice }) {
@@ -194,7 +194,7 @@ export function permCommandsView({ category, page = 0, restrictedKeys = [], noti
   const current = Math.min(Math.max(page, 0), pages - 1);
   const slice = category.commands.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
   const restricted = new Set(restrictedKeys);
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: `Izin Command • ${category.displayName}`,
     icon: category.icon,
     tone: 'panel',
@@ -215,12 +215,12 @@ export function permCommandsView({ category, page = 0, restrictedKeys = [], noti
       { id: cid('permpg', category.key, String(current + 1)), label: 'Berikutnya', emoji: '▶️', style: 'secondary', disabled: current >= pages - 1 },
     );
   }
-  return payload(notice, embed, [row(menu), ...pacilButtons(nav)]);
+  return payload(notice, embed, [row(menu), ...pandaButtons(nav)]);
 }
 
 export function policyView({ commandKey, description, categoryKey, policy, isProtected, notice }) {
   const p = normalizePolicy(policy);
-  const embed = pacilPanel({
+  const embed = pandaPanel({
     title: `/${commandKey}`,
     icon: '🛡️',
     tone: isProtected ? 'warning' : 'accent',
@@ -234,7 +234,7 @@ export function policyView({ commandKey, description, categoryKey, policy, isPro
     ],
   });
   const back = { id: cid('permback', categoryKey ?? ''), label: 'Kembali', emoji: '↩️', style: 'secondary' };
-  if (isProtected) return payload(notice, embed, pacilButtons([back]));
+  if (isProtected) return payload(notice, embed, pandaButtons([back]));
 
   const roleSelect = new RoleSelectMenuBuilder()
     .setCustomId(cid('prole', commandKey))
@@ -248,7 +248,7 @@ export function policyView({ commandKey, description, categoryKey, policy, isPro
   if (p.allowedRoles.length) roleSelect.setDefaultRoles(...p.allowedRoles);
   if (p.allowedChannels.length) channelSelect.setDefaultChannels(...p.allowedChannels);
 
-  const buttons = pacilButtons([
+  const buttons = pandaButtons([
     { id: cid('pcd', commandKey), label: 'Atur Cooldown', emoji: '⏱️', style: 'primary' },
     { id: cid('preset', commandKey), label: 'Hapus Batasan', emoji: '🧹', style: 'danger' },
     back,

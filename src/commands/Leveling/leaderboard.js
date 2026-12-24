@@ -1,7 +1,7 @@
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { SlashCommandBuilder, MessageFlags, AttachmentBuilder } from 'discord.js';
 import { logger } from '../../utils/logger.js';
-import { PacilBotError, ErrorTypes } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { getLeaderboard, getLevelingConfig, getXpForLevel } from '../../services/leveling/leveling.js';
 import { getCachedGuideCard, renderLevelGuideCard } from '../../utils/imageGenerator.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
@@ -11,7 +11,7 @@ export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('leaderboard')
-    .setDescription('Lihat papan peringkat keaktifan mahasiswa di server Fasilkom UI')
+    .setDescription('Lihat papan peringkat keaktifan anggota')
     .setDMPermission(false),
   category: 'Leveling',
 
@@ -21,7 +21,7 @@ export default {
     const levelingConfig = await getLevelingConfig(client, interaction.guildId);
 
     if (!levelingConfig?.enabled) {
-      const disabledEmbed = buildPacilEmbed({
+      const disabledEmbed = buildPandaEmbed({
         title: 'Sistem Leveling Nonaktif',
         icon: '📊',
         description: 'Sistem leveling saat ini sedang dinonaktifkan di server ini.',
@@ -36,7 +36,7 @@ export default {
     const leaderboard = await getLeaderboard(client, interaction.guildId, 10);
 
     if (leaderboard.length === 0) {
-      throw new PacilBotError(
+      throw new PajriBotError(
         'No leaderboard data found',
         ErrorTypes.DATABASE,
         'Belum ada data aktivitas obrolan yang tercatat. Kirim pesan di channel untuk mulai mengumpulkan XP!'
@@ -62,11 +62,11 @@ export default {
       })
     );
 
-    const embed = buildPacilEmbed({
-      title: 'Papan Peringkat Aktivitas Mahasiswa',
+    const embed = buildPandaEmbed({
+      title: 'Papan peringkat',
       icon: '🏆',
-      description: `Berikut adalah 10 mahasiswa teraktif berdasarkan perolehan XP di **${interaction.guild.name}**:\n\n${leaderboardText.join('\n')}`,
-      tone: 'gold',
+      description: `Sepuluh anggota dengan XP terbanyak di **${interaction.guild.name}**:\n\n${leaderboardText.join('\n')}`,
+      tone: 'accent',
     });
 
     let files = [];

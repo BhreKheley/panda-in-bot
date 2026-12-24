@@ -32,7 +32,7 @@ export class InteractionHelper {
     }
 
     static patchInteractionResponses(interaction) {
-        if (!interaction || interaction.__pacilResponsePatched) {
+        if (!interaction || interaction.__pandaResponsePatched) {
             return;
         }
 
@@ -70,7 +70,7 @@ export class InteractionHelper {
             return await originalFollowUp(options);
         };
 
-        interaction.__pacilResponsePatched = true;
+        interaction.__pandaResponsePatched = true;
     }
 
     static isInteractionValid(interaction) {

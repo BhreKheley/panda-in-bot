@@ -2,25 +2,25 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import axios from 'axios';
 import { logger } from './logger.js';
 
-// Makara Fasilkom UI Theme Colors
+// Palet Panda.in dan turunannya
 const COLORS = {
-  navyDark: '#08172c',
-  navyMid: '#0d2a4f',
-  navyLight: '#163b6d',
-  gold: '#f2a900',
-  goldLight: '#ffd166',
-  goldGlow: 'rgba(242, 169, 0, 0.45)',
+  navyDark: '#101239',
+  navyMid: '#1b1d55',
+  navyLight: '#2b2d78',
+  gold: '#F5C443',
+  goldLight: '#F5C443',
+  goldGlow: 'rgba(245, 196, 67, 0.45)',
   textPrimary: '#ffffff',
-  textSecondary: '#a0b3cf',
-  textMuted: '#6b84a6',
-  cardBg: 'rgba(10, 26, 49, 0.75)',
-  cardBorder: '#20406b',
-  innerBoxBg: 'rgba(8, 20, 38, 0.85)',
-  success: '#10B981',
-  warning: '#F59E0B',
-  error: '#EF4444',
-  info: '#0284C7',
-  rose: '#f472b6',
+  textSecondary: '#C3BFF5',
+  textMuted: '#9D99DE',
+  cardBg: 'rgba(16, 18, 57, 0.75)',
+  cardBorder: '#2F3178',
+  innerBoxBg: 'rgba(11, 13, 43, 0.85)',
+  success: '#C3BFF5',
+  warning: '#F5C443',
+  error: '#D94848',
+  info: '#6763E2',
+  rose: '#C3BFF5',
 };
 
 /**
@@ -32,7 +32,7 @@ async function fetchImageSafe(url, timeoutMs = 3500) {
     const res = await axios.get(url, {
       responseType: 'arraybuffer',
       timeout: timeoutMs,
-      headers: { 'User-Agent': 'PacilBot/2.2 (Fasilkom UI Discord Bot)' },
+      headers: { 'User-Agent': 'PajriBot' },
     });
     return Buffer.from(res.data);
   } catch (err) {
@@ -83,7 +83,7 @@ function drawTechGrid(ctx, width, height) {
 }
 
 /**
- * Draws Makara gold corner bracket accents.
+ * Draws corner bracket accents.
  */
 function drawCornerAccents(ctx, width, height, inset = 35, length = 13) {
   ctx.save();
@@ -206,11 +206,11 @@ export async function renderWelcomeCard({
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
 
-  // 1. Background Gradient (Makara Navy)
+  // 1. Background Gradient
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -219,14 +219,14 @@ export async function renderWelcomeCard({
 
   // 3. Subtle Glowing Ambient Lights
   const glowGrad = ctx.createRadialGradient(160, 170, 20, 160, 170, 240);
-  glowGrad.addColorStop(0, 'rgba(13, 58, 115, 0.4)');
+  glowGrad.addColorStop(0, 'rgba(103, 99, 226, 0.4)');
   glowGrad.addColorStop(1, 'transparent');
   ctx.fillStyle = glowGrad;
   ctx.fillRect(0, 0, width, height);
 
   // Top-right Gold Glow
   const goldAura = ctx.createRadialGradient(720, 40, 10, 720, 40, 180);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.12)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.12)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -267,9 +267,9 @@ export async function renderWelcomeCard({
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(20, 43, 77, 0.85)';
+  ctx.fillStyle = 'rgba(27, 29, 85, 0.85)';
   ctx.fill();
-  ctx.strokeStyle = '#2d5488';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -336,7 +336,7 @@ export async function renderWelcomeCard({
   ctx.restore();
 
   // Big Username
-  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Mahasiswa Baru';
+  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Anggota Baru';
   const displayName = rawName.length > 20 ? rawName.slice(0, 19) + '…' : rawName;
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
@@ -345,7 +345,7 @@ export async function renderWelcomeCard({
   ctx.restore();
 
   // Server Subtext
-  const serverName = guild?.name || 'FASILKOM UI';
+  const serverName = guild?.name || 'Panda.in';
   const cleanServer = serverName.length > 32 ? serverName.slice(0, 31) + '…' : serverName;
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
@@ -363,7 +363,7 @@ export async function renderWelcomeCard({
   roundRect(ctx, textLeft, boxY, box1Width, boxHeight, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -384,7 +384,7 @@ export async function renderWelcomeCard({
   roundRect(ctx, box2X, boxY, box2Width, boxHeight, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -406,8 +406,8 @@ export async function renderWelcomeCard({
 export function drawAvatarFallback(ctx, x, y, radius, name = 'U') {
   const safeName = typeof name === 'string' && name.length > 0 ? name : 'U';
   const grad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
-  grad.addColorStop(0, '#0d3a73');
-  grad.addColorStop(1, '#f2a900');
+  grad.addColorStop(0, '#6763E2');
+  grad.addColorStop(1, '#F5C443');
   ctx.fillStyle = grad;
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 
@@ -434,9 +434,9 @@ export async function renderBoostCard({
 
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#100726');
-  bgGrad.addColorStop(0.5, '#0b1633');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0, '#171a4e');
+  bgGrad.addColorStop(0.5, '#14163f');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -444,8 +444,8 @@ export async function renderBoostCard({
 
   // Celebratory golden aura
   const goldAura = ctx.createRadialGradient(400, 170, 20, 400, 170, 320);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.22)');
-  goldAura.addColorStop(0.7, 'rgba(244, 114, 182, 0.08)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.22)');
+  goldAura.addColorStop(0.7, 'rgba(195, 191, 245, 0.08)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -453,13 +453,13 @@ export async function renderBoostCard({
   // Outer frame
   ctx.save();
   roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = '#3b2469';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
 
   // Top Right Badge: SERVER BOOSTER
-  const pillText = `💎 SERVER BOOSTER TIER ${boostTier}`;
+  const pillText = `SERVER BOOSTER TIER ${boostTier}`;
   ctx.font = 'bold 12px sans-serif';
   const pillWidth = Math.max(160, ctx.measureText(pillText).width + 24);
   const pillHeight = 28;
@@ -468,7 +468,7 @@ export async function renderBoostCard({
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.18)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.18)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1.2;
@@ -486,11 +486,11 @@ export async function renderBoostCard({
   const avatarRadius = 66;
 
   ctx.save();
-  ctx.shadowColor = '#f472b6';
+  ctx.shadowColor = '#C3BFF5';
   ctx.shadowBlur = 24;
   ctx.beginPath();
   ctx.arc(avatarX, avatarY, avatarRadius + 4, 0, Math.PI * 2);
-  ctx.strokeStyle = '#f472b6';
+  ctx.strokeStyle = '#C3BFF5';
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.restore();
@@ -534,7 +534,7 @@ export async function renderBoostCard({
   ctx.fillText(displayName, textLeft, 145);
   ctx.restore();
 
-  const serverName = guild?.name || 'FASILKOM UI';
+  const serverName = guild?.name || 'Panda.in';
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '15px sans-serif';
@@ -551,7 +551,7 @@ export async function renderBoostCard({
   roundRect(ctx, textLeft, boxY, box1Width, boxHeight, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#2d2254';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -559,9 +559,9 @@ export async function renderBoostCard({
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('STATUS HAK ISTIMEWA', textLeft + 16, boxY + 24);
 
-  ctx.fillStyle = '#4ade80';
+  ctx.fillStyle = '#C3BFF5';
   ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('✅ Custom Role & Circle Unlocked', textLeft + 16, boxY + 48);
+  ctx.fillText('Custom role terbuka', textLeft + 16, boxY + 48);
   ctx.restore();
 
   // Box 2: Total Server Boosts
@@ -571,7 +571,7 @@ export async function renderBoostCard({
   roundRect(ctx, box2X, boxY, box2Width, boxHeight, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#2d2254';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -588,13 +588,13 @@ export async function renderBoostCard({
 }
 
 /**
- * Renders modern dynamic Birthday Card image for Fasilkom UI community members (800x340).
+ * Renders modern dynamic Birthday Card image for Panda.in members (800x340).
  */
 export async function renderBirthdayCard({
   member,
   guild,
   dateString = 'Hari Ini',
-  wish = 'Semoga IPK 4.0, lancar nugas DDP & SDA, dan sukses selalu di Pacil!',
+  wish = 'Selamat ulang tahun. Libur ngerjain soal sehari juga nggak apa-apa.',
 } = {}) {
   const width = 800;
   const height = 340;
@@ -603,9 +603,9 @@ export async function renderBirthdayCard({
 
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#0c1b33');
-  bgGrad.addColorStop(0.5, '#08172c');
-  bgGrad.addColorStop(1, '#050e1c');
+  bgGrad.addColorStop(0, '#14163f');
+  bgGrad.addColorStop(0.5, '#101239');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -613,8 +613,8 @@ export async function renderBirthdayCard({
 
   // Golden celebratory aura
   const goldAura = ctx.createRadialGradient(400, 170, 20, 400, 170, 320);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.25)');
-  goldAura.addColorStop(0.6, 'rgba(255, 209, 102, 0.08)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.25)');
+  goldAura.addColorStop(0.6, 'rgba(245, 196, 67, 0.08)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -629,8 +629,8 @@ export async function renderBirthdayCard({
 
   drawCornerAccents(ctx, width, height, 32, 14);
 
-  // Top Right Pill: BIRTHDAY WARGA PACIL
-  const pillText = '🎂 BIRTHDAY WARGA PACIL';
+  // Top Right Pill
+  const pillText = 'ULANG TAHUN ANGGOTA';
   ctx.save();
   ctx.font = 'bold 12px sans-serif';
   const pillWidth = Math.max(180, ctx.measureText(pillText).width + 24);
@@ -638,7 +638,7 @@ export async function renderBirthdayCard({
   const pillX = width - 45 - pillWidth;
   const pillY = 38;
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.2)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.2)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1.2;
@@ -693,11 +693,11 @@ export async function renderBirthdayCard({
   ctx.save();
   ctx.fillStyle = COLORS.goldLight;
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('🎉 SELAMAT ULANG TAHUN DARI FASILKOM UI!', textLeft, 105);
+  ctx.fillText('SELAMAT ULANG TAHUN', textLeft, 105);
   ctx.restore();
 
   // Display Name
-  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Warga Pacil';
+  const rawName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Anggota';
   const displayName = rawName.length > 20 ? rawName.slice(0, 19) + '…' : rawName;
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
@@ -706,11 +706,11 @@ export async function renderBirthdayCard({
   ctx.restore();
 
   // Server Subtitle
-  const serverName = guild?.name || 'FASILKOM UI';
+  const serverName = guild?.name || 'Panda.in';
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '15px sans-serif';
-  ctx.fillText(`Keluarga Besar ${serverName} • Pacil Baik`, textLeft, 175);
+  ctx.fillText(`Dari teman-teman di ${serverName}`, textLeft, 175);
   ctx.restore();
 
   // Meta Cards
@@ -723,7 +723,7 @@ export async function renderBirthdayCard({
   roundRect(ctx, textLeft, boxY, box1Width, boxHeight, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#20406b';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -743,7 +743,7 @@ export async function renderBirthdayCard({
   roundRect(ctx, box2X, boxY, box2Width, boxHeight, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#20406b';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -760,9 +760,9 @@ export async function renderBirthdayCard({
 }
 
 /**
- * Renders modern visual guide card for Student SSO UI Verification (#verifikasi).
+ * Renders modern visual guide card for one-click verification (#verifikasi).
  */
-export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) {
+export async function renderVerifyGuideCard({ guildName = 'Panda.in' } = {}) {
   const width = 800;
   const height = 340;
   const canvas = createCanvas(width, height);
@@ -771,8 +771,8 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0c2242');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -780,7 +780,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
 
   // Subtle ambient gold glow
   const goldAura = ctx.createRadialGradient(400, 60, 10, 400, 60, 240);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.16)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.16)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -796,7 +796,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
   drawCornerAccents(ctx, width, height);
 
   // Top Right Badge
-  const pillText = 'PORTAL SSO UI • RESMI & AMAN';
+  const pillText = 'SATU KLIK';
   ctx.font = 'bold 11px sans-serif';
   const pillWidth = ctx.measureText(pillText).width + 24;
   const pillHeight = 28;
@@ -805,7 +805,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.15)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -827,7 +827,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
   ctx.shadowBlur = 16;
   ctx.beginPath();
   ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.85)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 2.5;
@@ -840,7 +840,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
   ctx.font = 'bold 44px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🎓', iconX, iconY);
+  ctx.fillText('P', iconX, iconY);
   ctx.restore();
 
   // Right Side Titles
@@ -849,19 +849,19 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('OTENTIKASI MAHASISWA FASILKOM UI', textLeft, 85);
+  ctx.fillText(guildName.toUpperCase().slice(0, 40), textLeft, 85);
   ctx.restore();
 
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
   ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('VERIFIKASI AKUN SSO UI', textLeft, 120);
+  ctx.fillText('VERIFIKASI ANGGOTA', textLeft, 120);
   ctx.restore();
 
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '14px sans-serif';
-  ctx.fillText('Masuk via sso.ui.ac.id untuk mendapatkan role prodi, angkatan, & akses server', textLeft, 145);
+  ctx.fillText('Tekan tombol verifikasi untuk membuka akses channel server.', textLeft, 145);
   ctx.restore();
 
   // 3 Process Step Boxes
@@ -869,9 +869,9 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
   const stepH = 75;
   const stepW = 168;
   const steps = [
-    { num: '01', title: 'Klik Verifikasi', desc: 'Dapatkan link login resmi SSO UI' },
-    { num: '02', title: 'Login SSO UI', desc: 'Aman langsung di sso.ui.ac.id' },
-    { num: '03', title: 'Role Otomatis', desc: 'Dapatkan role CS/SI & Angkatan' },
+    { num: '01', title: 'Baca Aturan', desc: 'Pahami tata tertib server' },
+    { num: '02', title: 'Tekan Verifikasi', desc: 'Tombolnya ada di bawah pesan ini' },
+    { num: '03', title: 'Role Terpasang', desc: 'Akses channel langsung terbuka' },
   ];
 
   steps.forEach((step, idx) => {
@@ -880,7 +880,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
     roundRect(ctx, sX, stepY, stepW, stepH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -904,7 +904,7 @@ export async function renderVerifyGuideCard({ guildName = 'FASILKOM UI' } = {}) 
 /**
  * Renders modern visual guide card for Helpdesk & Ticket panels (#bantuan, #report, #suggestion).
  */
-export async function renderTicketGuideCard({ category = 'bantuan', guildName = 'FASILKOM UI' } = {}) {
+export async function renderTicketGuideCard({ category = 'bantuan', guildName = 'Panda.in' } = {}) {
   const width = 800;
   const height = 340;
   const canvas = createCanvas(width, height);
@@ -913,8 +913,8 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -933,24 +933,24 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
   const catConfigs = {
     bantuan: {
       tag: 'PUSAT BANTUAN & HELPDESK',
-      title: 'LAYANAN BANTUAN MAHASISWA',
-      icon: '💬',
-      desc: 'Bantuan pertanyaan server, bot, materi kuliah, dan kendala teknis',
+      title: 'LAYANAN BANTUAN',
+      icon: 'P',
+      desc: 'Bantuan seputar server, bot, materi belajar, dan kendala teknis',
       accent: COLORS.gold,
     },
     report: {
       tag: 'KETERTIBAN & LAPORAN',
       title: 'LAPORAN PELANGGARAN SERVER',
-      icon: '🚨',
+      icon: 'P',
       desc: 'Laporkan spam, pelecehan, pelanggaran aturan, atau appeal punishment',
-      accent: '#ef4444',
+      accent: '#D94848',
     },
     suggestion: {
       tag: 'KOTAK SARAN & ASPIRASI',
       title: 'SARAN PENGEMBANGAN SERVER',
-      icon: '💡',
+      icon: 'P',
       desc: 'Kirimkan ide fitur, channel baru, event seru, dan masukan komunitas',
-      accent: '#ffd166',
+      accent: '#F5C443',
     },
   };
 
@@ -965,7 +965,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(20, 43, 77, 0.85)';
+  ctx.fillStyle = 'rgba(27, 29, 85, 0.85)';
   ctx.fill();
   ctx.strokeStyle = currentCat.accent;
   ctx.lineWidth = 1;
@@ -983,7 +983,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
   ctx.save();
   ctx.beginPath();
   ctx.arc(emblemX, emblemY, 60, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.8)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.8)';
   ctx.fill();
   ctx.strokeStyle = currentCat.accent;
   ctx.lineWidth = 2;
@@ -1001,7 +1001,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
   ctx.save();
   ctx.fillStyle = currentCat.accent;
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('PACIL SUPPORT DESK • FASILKOM UI', textLeft, 90);
+  ctx.fillText('PANDA.IN • BANTUAN', textLeft, 90);
   ctx.restore();
 
   ctx.save();
@@ -1026,7 +1026,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
   roundRect(ctx, textLeft, bY, bW, bH, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1046,7 +1046,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
   roundRect(ctx, b2X, bY, b2W, bH, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1056,7 +1056,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
 
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '12px sans-serif';
-  drawWrappedText(ctx, 'Tiket akan ditangani langsung oleh BPH, Staff, dan Asdos Fasilkom UI.', b2X + 14, bY + 40, b2W - 28, 16, 2);
+  drawWrappedText(ctx, 'Tiket ditangani langsung oleh tim staf server.', b2X + 14, bY + 40, b2W - 28, 16, 2);
   ctx.restore();
 
   return canvas.toBuffer('image/png');
@@ -1065,7 +1065,7 @@ export async function renderTicketGuideCard({ category = 'bantuan', guildName = 
 /**
  * Renders modern visual guide card for Booster Perks & Custom Roles (#custom-role).
  */
-export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
+export async function renderCustomRoleCard({ guildName = 'Panda.in' } = {}) {
   const width = 800;
   const height = 340;
   const canvas = createCanvas(width, height);
@@ -1073,9 +1073,9 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
 
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#100726');
-  bgGrad.addColorStop(0.5, '#0c1b3a');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0, '#171a4e');
+  bgGrad.addColorStop(0.5, '#14163f');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -1084,7 +1084,7 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
   // Outer frame & corners
   ctx.save();
   roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = '#3b2469';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -1101,7 +1101,7 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.18)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.18)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -1119,7 +1119,7 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(emblemX, emblemY, 60, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(45, 20, 80, 0.85)';
+  ctx.fillStyle = 'rgba(43, 45, 120, 0.85)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 2;
@@ -1129,7 +1129,7 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
   ctx.font = 'bold 38px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🎨', emblemX, emblemY);
+  ctx.fillText('P', emblemX, emblemY);
   ctx.restore();
 
   // Titles
@@ -1137,19 +1137,19 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('HAK ISTIMEWA KOMUNITAS • FASILKOM UI', textLeft, 90);
+  ctx.fillText('PANDA.IN • HAK ISTIMEWA BOOSTER', textLeft, 90);
   ctx.restore();
 
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('CUSTOM ROLE & CIRCLE HUB', textLeft, 125);
+  ctx.fillText('CUSTOM ROLE', textLeft, 125);
   ctx.restore();
 
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '14px sans-serif';
-  ctx.fillText('Buat role unik dengan warna hex personal dan kelola ruang circle sendiri', textLeft, 155);
+  ctx.fillText('Buat role sendiri, lalu atur nama, warna, dan ikonnya', textLeft, 155);
   ctx.restore();
 
   // 3 Perk boxes
@@ -1158,8 +1158,8 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
   const pW = 168;
   const perks = [
     { title: 'Warna Personal', desc: 'Pilihan solid hex, gradien, & ikon role' },
-    { title: 'Gift Role', desc: 'Bagikan custom role ke teman circle kamu' },
-    { title: 'Circle Privat', desc: 'Channel text & voice privat untuk kelompok' },
+    { title: 'Gift Role', desc: 'Bagikan custom role ke anggota lain' },
+    { title: 'Ubah Kapan Saja', desc: 'Nama, warna, dan ikon bisa diganti' },
   ];
 
   perks.forEach((p, idx) => {
@@ -1168,7 +1168,7 @@ export async function renderCustomRoleCard({ guildName = 'FASILKOM UI' } = {}) {
     roundRect(ctx, pX, pY, pW, pH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#2d2254';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -1197,8 +1197,8 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -1206,7 +1206,7 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
 
   // Subtle ambient gold glow
   const goldAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 260);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.15)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -1225,22 +1225,22 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('🏛️ FASILKOM UI • PANDUAN MAHASISWA BARU', 42, 58);
+  ctx.fillText('PANDA.IN • PANDUAN ANGGOTA BARU', 42, 58);
 
-  const serverName = guildName || 'FASILKOM UI';
+  const serverName = guildName || 'Panda.in';
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '13px sans-serif';
   ctx.fillText(`Selamat datang di ${serverName} • Ikuti 3 langkah awal berikut untuk memulai:`, 42, 82);
   ctx.restore();
 
   // Top Right Pill
-  const badgeText = '🔰 ORIENTASI MABA';
+  const badgeText = 'MULAI DARI SINI';
   ctx.save();
   ctx.font = 'bold 11px sans-serif';
   const badgeW = ctx.measureText(badgeText).width + 24;
   const badgeX = width - 42 - badgeW;
   roundRect(ctx, badgeX, 42, badgeW, 26, 13);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.15)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -1255,18 +1255,18 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
   const defaultSteps = [
     {
       num: '1',
-      title: 'Verifikasi Akun',
-      desc: 'Ambil role mahasiswa Fasilkom via form verifikasi / #verifikasi.',
+      title: 'Baca Aturan',
+      desc: 'Pahami tata tertib sebelum ikut berdiskusi.',
     },
     {
       num: '2',
-      title: 'Pilih Role Studi',
-      desc: 'Ambil role program studi (Ilkom / SI) dan Angkatan di #reaction-roles.',
+      title: 'Pilih Role',
+      desc: 'Ambil role yang sesuai di channel pilihan role.',
     },
     {
       num: '3',
-      title: 'Mulai Eksplorasi',
-      desc: 'Kunjungi channel #general, circle nugas, dan voice room.',
+      title: 'Mulai Belajar',
+      desc: 'Buka channel diskusi dan ruang suara untuk belajar bareng.',
     },
   ];
 
@@ -1285,7 +1285,7 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
     roundRect(ctx, boxX, colY, colW, colH, 12);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
@@ -1331,9 +1331,9 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
   const tipW = width - 84;
   ctx.save();
   roundRect(ctx, 42, tipY, tipW, tipH, 8);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.35)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1341,14 +1341,14 @@ export async function renderWelcomeGuideCard({ guildName, guideSteps } = {}) {
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('💡 Butuh bantuan lebih lanjut? Buka channel #bantuan-tiket atau ketik /pacil bantuan', width / 2, tipY + tipH / 2);
+  ctx.fillText('Butuh bantuan? Buka tiket atau ketik /panda bantuan', width / 2, tipY + tipH / 2);
   ctx.restore();
 
   return canvas.toBuffer('image/png');
 }
 
 /**
- * Renders visual help and directory hub card for /pacil bantuan (800x320).
+ * Renders visual help and directory hub card for /panda bantuan (800x320).
  */
 export async function renderHelpGuideCard({ client, guildId } = {}) {
   const width = 800;
@@ -1359,8 +1359,8 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0b213f');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -1368,7 +1368,7 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
 
   // Radial Gold Glow
   const goldAura = ctx.createRadialGradient(400, 60, 10, 400, 60, 260);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.15)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -1387,21 +1387,21 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('🎓 PUSAT BANTUAN & DIREKTORI FITUR PACIL BAIK', 42, 56);
+  ctx.fillText('PUSAT BANTUAN DAN DAFTAR FITUR PANDA.IN', 42, 56);
 
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '12px sans-serif';
-  ctx.fillText('Bot Komunitas Mahasiswa Fakultas Ilmu Komputer Universitas Indonesia', 42, 78);
+  ctx.fillText('Komunitas belajar UTBK-SNBT 2027', 42, 78);
   ctx.restore();
 
   // Status Pill: ALL SYSTEMS OPERATIONAL
-  const pillText = '🟢 ALL SYSTEMS OPERATIONAL';
+  const pillText = 'ALL SYSTEMS OPERATIONAL';
   ctx.save();
   ctx.font = 'bold 10px sans-serif';
   const pillW = ctx.measureText(pillText).width + 20;
   const pillX = width - 42 - pillW;
   roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.success;
   ctx.lineWidth = 1.2;
@@ -1414,10 +1414,10 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
 
   // 4 Feature Module Boxes
   const modules = [
-    { icon: '🎵', name: 'MUSIK', desc: 'Lavalink streaming, autoplay, dan lirik lagu berkualitas tinggi.' },
-    { icon: '📊', name: 'LEVELING', desc: 'Sistem XP interaksi, rank card grafis, dan leaderboard server.' },
-    { icon: '🛡️', name: 'MODERASI', desc: 'Proteksi server, tiket bantuan mahasiswa, dan log audit otomatis.' },
-    { icon: '👥', name: 'KOMUNITAS', desc: 'Circle ruang nugas privat, menfess kampus anonim, dan role angkatan.' },
+    { name: 'MUSIK', desc: 'Lavalink streaming, autoplay, dan lirik lagu berkualitas tinggi.' },
+    { name: 'LEVELING', desc: 'Sistem XP interaksi, rank card grafis, dan leaderboard server.' },
+    { name: 'MODERASI', desc: 'Proteksi server, tiket bantuan, dan log audit otomatis.' },
+    { name: 'KOMUNITAS', desc: 'Custom role, hall of fame booster, dan daftar staf server.' },
   ];
 
   const colW = 168;
@@ -1434,20 +1434,20 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
     roundRect(ctx, boxX, colY, colW, colH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
     // Module Icon & Name
     ctx.fillStyle = COLORS.gold;
     ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(`${mod.icon} ${mod.name}`, boxX + 14, colY + 30);
+    ctx.fillText(mod.name, boxX + 14, colY + 30);
 
     // Divider
     ctx.beginPath();
     ctx.moveTo(boxX + 14, colY + 44);
     ctx.lineTo(boxX + colW - 14, colY + 44);
-    ctx.strokeStyle = 'rgba(242, 169, 0, 0.25)';
+    ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -1464,9 +1464,9 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
   const footerW = width - 84;
   ctx.save();
   roundRect(ctx, 42, footerY, footerW, footerH, 8);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.35)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1474,7 +1474,7 @@ export async function renderHelpGuideCard({ client, guildId } = {}) {
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('💡 Gunakan dropdown menu di bawah untuk membuka detail command per divisi', width / 2, footerY + footerH / 2);
+  ctx.fillText('Gunakan dropdown menu di bawah untuk membuka detail command per divisi', width / 2, footerY + footerH / 2);
   ctx.restore();
 
   return canvas.toBuffer('image/png');
@@ -1490,7 +1490,6 @@ export async function renderRankCard({
   xpNeeded = 1000,
   totalXp = 0,
   rankPosition = 1,
-  angkatanLabel = null,
 } = {}) {
   const width = 800;
   const height = 260;
@@ -1500,8 +1499,8 @@ export async function renderRankCard({
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0d2a4f');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#1b1d55');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -1509,13 +1508,13 @@ export async function renderRankCard({
 
   // Auras
   const avatarAura = ctx.createRadialGradient(105, 105, 10, 105, 105, 160);
-  avatarAura.addColorStop(0, 'rgba(13, 58, 115, 0.45)');
+  avatarAura.addColorStop(0, 'rgba(103, 99, 226, 0.45)');
   avatarAura.addColorStop(1, 'transparent');
   ctx.fillStyle = avatarAura;
   ctx.fillRect(0, 0, width, height);
 
   const goldAura = ctx.createRadialGradient(720, 50, 10, 720, 50, 160);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.15)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -1553,7 +1552,7 @@ export async function renderRankCard({
   ctx.stroke();
 
   // Avatar loading with fallback
-  const rawUsername = member?.user?.username || member?.displayName || 'Mahasiswa';
+  const rawUsername = member?.user?.username || member?.displayName || 'Anggota';
   const avatarUrl = member?.user?.displayAvatarURL?.({ extension: 'png', size: 256 })
     || member?.displayAvatarURL?.({ extension: 'png', size: 256 });
   const avatarBuffer = await fetchImageSafe(avatarUrl);
@@ -1599,7 +1598,7 @@ export async function renderRankCard({
   // 2. User Info & Rank
   const textLeft = 195;
 
-  const rawDisplayName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Mahasiswa Pacil';
+  const rawDisplayName = member?.user?.globalName || member?.user?.username || member?.displayName || 'Anggota';
   const cleanDisplayName = rawDisplayName.length > 20 ? rawDisplayName.slice(0, 19) + '…' : rawDisplayName;
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
@@ -1611,26 +1610,6 @@ export async function renderRankCard({
   const handle = `@${member?.user?.username || 'member'}`;
   ctx.fillText(handle, textLeft, 80);
 
-  // Badge angkatan Fasilkom UI (mis. "COSMIC 2024"), diambil dari role angkatan member.
-  if (angkatanLabel) {
-    const badgeText = String(angkatanLabel).toUpperCase().slice(0, 24);
-    const badgeX = textLeft + ctx.measureText(handle).width + 10;
-    ctx.font = 'bold 11px sans-serif';
-    const badgeW = ctx.measureText(badgeText).width + 16;
-    const badgeH = 18;
-    const badgeY = 80 - 13;
-    ctx.fillStyle = COLORS.gold;
-    if (typeof ctx.roundRect === 'function') {
-      ctx.beginPath();
-      ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 9);
-      ctx.fill();
-    } else {
-      ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
-    }
-    ctx.fillStyle = COLORS.navyDark;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(badgeText, badgeX + 8, badgeY + badgeH / 2 + 1);
-  }
   ctx.restore();
 
   // Rank in Top Right Corner
@@ -1666,9 +1645,9 @@ export async function renderRankCard({
   const barH = 20;
   ctx.save();
   roundRect(ctx, textLeft, barY, barW, barH, 10);
-  ctx.fillStyle = '#132742';
+  ctx.fillStyle = '#1b1d55';
   ctx.fill();
-  ctx.strokeStyle = '#23426d';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1676,7 +1655,7 @@ export async function renderRankCard({
     const fillW = Math.max(10, Math.floor(barW * pct));
     roundRect(ctx, textLeft, barY, fillW, barH, 10);
     const barGrad = ctx.createLinearGradient(textLeft, barY, textLeft + fillW, barY);
-    barGrad.addColorStop(0, '#0d3a73');
+    barGrad.addColorStop(0, '#6763E2');
     barGrad.addColorStop(1, COLORS.gold);
     ctx.fillStyle = barGrad;
     ctx.fill();
@@ -1693,7 +1672,7 @@ export async function renderRankCard({
   roundRect(ctx, textLeft, cardY, cardW, cardH, 8);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1713,7 +1692,7 @@ export async function renderRankCard({
   roundRect(ctx, card2X, cardY, cardW, cardH, 8);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1742,15 +1721,15 @@ export async function renderLevelGuideCard() {
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
   drawTechGrid(ctx, width, height);
 
   const goldAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 240);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.15)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -1769,21 +1748,21 @@ export async function renderLevelGuideCard() {
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('📊 PANDUAN SISTEM LEVELING & XP PACIL', 42, 56);
+  ctx.fillText('PANDUAN LEVEL DAN XP', 42, 56);
 
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '12px sans-serif';
-  ctx.fillText('Tingkatkan keaktifan diskusi untuk membuka role kehormatan dan reward khusus', 42, 78);
+  ctx.fillText('XP didapat dari diskusi. Role hadiah diatur oleh admin server.', 42, 78);
   ctx.restore();
 
   // Top Right Pill
-  const pillText = '⭐ LEVEL SYSTEM';
+  const pillText = 'LEVEL SYSTEM';
   ctx.save();
   ctx.font = 'bold 10px sans-serif';
   const pillW = ctx.measureText(pillText).width + 22;
   const pillX = width - 42 - pillW;
   roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.15)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -1804,26 +1783,26 @@ export async function renderLevelGuideCard() {
   roundRect(ctx, 42, boxY, boxW, boxH, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('⚡ ATURAN PEROLEHAN XP', 58, boxY + 28);
+  ctx.fillText('ATURAN PEROLEHAN XP', 58, boxY + 28);
 
   ctx.beginPath();
   ctx.moveTo(58, boxY + 40);
   ctx.lineTo(42 + boxW - 16, boxY + 40);
-  ctx.strokeStyle = 'rgba(242, 169, 0, 0.25)';
+  ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   const rules = [
     '• 15 - 25 XP per pesan (cooldown 60 detik)',
-    '• Bonus XP untuk interaksi voice room aktif',
+    '• Jeda dan jumlah XP bisa diatur admin',
     '• Channel spam & bot otomatis dikecualikan',
-    '• Pengali 1.5x XP saat event belajar bersama',
+    '• Pengali XP bisa dipasang saat event',
   ];
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '12px sans-serif';
@@ -1838,26 +1817,26 @@ export async function renderLevelGuideCard() {
   roundRect(ctx, box2X, boxY, boxW, boxH, 10);
   ctx.fillStyle = COLORS.innerBoxBg;
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('🎖️ TINGKATAN ROLE REWARD', box2X + 16, boxY + 28);
+  ctx.fillText('TINGKATAN ROLE REWARD', box2X + 16, boxY + 28);
 
   ctx.beginPath();
   ctx.moveTo(box2X + 16, boxY + 40);
   ctx.lineTo(box2X + boxW - 16, boxY + 40);
-  ctx.strokeStyle = 'rgba(242, 169, 0, 0.25)';
+  ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   const rewards = [
-    { badge: 'Lv 5', color: '#a0b3cf', title: 'Maba Aktif', desc: 'Fitur stiker & command hiburan' },
-    { badge: 'Lv 10', color: '#38bdf8', title: 'Sophomore', desc: 'Ruang nugas privat & voice prioritas' },
-    { badge: 'Lv 20', color: '#f2a900', title: 'Senior Scholar', desc: 'Hak custom role & badge profil' },
-    { badge: 'Lv 50', color: '#f472b6', title: 'Pacil Legend', desc: 'Hall of Fame & hak istimewa eksklusif' },
+    { badge: 'Lv 5', color: '#C3BFF5', title: 'Tahap awal', desc: 'Role hadiah bila diatur admin' },
+    { badge: 'Lv 10', color: '#C3BFF5', title: 'Mulai rutin', desc: 'Role hadiah bila diatur admin' },
+    { badge: 'Lv 20', color: '#F5C443', title: 'Konsisten', desc: 'Role hadiah bila diatur admin' },
+    { badge: 'Lv 50', color: '#C3BFF5', title: 'Paling tekun', desc: 'Role hadiah bila diatur admin' },
   ];
 
   rewards.forEach((rw, idx) => {
@@ -1891,9 +1870,9 @@ export async function renderLevelGuideCard() {
   const tipW = width - 84;
   ctx.save();
   roundRect(ctx, 42, tipY, tipW, tipH, 8);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.35)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -1901,7 +1880,7 @@ export async function renderLevelGuideCard() {
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('💡 Ketik /level rank untuk melihat profil level Anda atau /level top untuk daftar teratas', width / 2, tipY + tipH / 2);
+  ctx.fillText('Ketik /level rank untuk melihat profil level atau /level top untuk daftar teratas', width / 2, tipY + tipH / 2);
   ctx.restore();
 
   return canvas.toBuffer('image/png');
@@ -1918,9 +1897,9 @@ export async function renderConfessionGuideCard() {
 
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#100726');
-  bgGrad.addColorStop(0.5, '#0d1b38');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0, '#171a4e');
+  bgGrad.addColorStop(0.5, '#14163f');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -1928,13 +1907,13 @@ export async function renderConfessionGuideCard() {
 
   // Rose Gold and Gold Ambient Glow
   const roseAura = ctx.createRadialGradient(250, 60, 10, 250, 60, 220);
-  roseAura.addColorStop(0, 'rgba(244, 114, 182, 0.18)');
+  roseAura.addColorStop(0, 'rgba(195, 191, 245, 0.18)');
   roseAura.addColorStop(1, 'transparent');
   ctx.fillStyle = roseAura;
   ctx.fillRect(0, 0, width, height);
 
   const goldAura = ctx.createRadialGradient(650, 60, 10, 650, 60, 220);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.15)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -1942,7 +1921,7 @@ export async function renderConfessionGuideCard() {
   // Outer frame
   ctx.save();
   roundRect(ctx, 20, 20, width - 40, height - 40, 16);
-  ctx.strokeStyle = '#3b2469';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -1951,28 +1930,28 @@ export async function renderConfessionGuideCard() {
 
   // Header Title
   ctx.save();
-  ctx.fillStyle = '#f472b6';
+  ctx.fillStyle = '#C3BFF5';
   ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('💌 PACIL MENFESS CORNER • SUARA MAHASISWA', 42, 56);
+  ctx.fillText('PANDA.IN MENFESS', 42, 56);
 
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '12px sans-serif';
-  ctx.fillText('Ruang berbagi pesan, curahan hati, dan apresiasi kampus secara anonim', 42, 78);
+  ctx.fillText('Ruang berbagi pesan, curhat, dan apresiasi secara anonim', 42, 78);
   ctx.restore();
 
   // Top Right Pill
-  const pillText = '🔒 100% ANONIM';
+  const pillText = 'ANONIM';
   ctx.save();
   ctx.font = 'bold 10px sans-serif';
   const pillW = ctx.measureText(pillText).width + 22;
   const pillX = width - 42 - pillW;
   roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(244, 114, 182, 0.15)';
+  ctx.fillStyle = 'rgba(195, 191, 245, 0.15)';
   ctx.fill();
-  ctx.strokeStyle = '#f472b6';
+  ctx.strokeStyle = '#C3BFF5';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.fillStyle = '#f9a8d4';
+  ctx.fillStyle = '#C3BFF5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(pillText, pillX + pillW / 2, 53);
@@ -1981,15 +1960,15 @@ export async function renderConfessionGuideCard() {
   // 3 Pillar Boxes
   const pillars = [
     {
-      title: '🔒 100% ANONIM',
-      desc: 'Identitas pengirim dirahasiakan sepenuhnya dari publik dan member server.',
+      title: 'ANONIM',
+      desc: 'Identitas pengirim tidak ditampilkan. Moderator tetap bisa melihatnya.',
     },
     {
-      title: '📝 FORMAT RAPI',
+      title: 'FORMAT RAPI',
       desc: 'Pilihan kolom From (samaran), To (target), dan Message curhat terstruktur.',
     },
     {
-      title: '💬 THREAD BALASAN',
+      title: 'THREAD BALASAN',
       desc: 'Setiap pesan menfess otomatis membuat thread diskusi interaktif anonim.',
     },
   ];
@@ -2008,7 +1987,7 @@ export async function renderConfessionGuideCard() {
     roundRect(ctx, boxX, colY, colW, colH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#2d2254';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -2019,7 +1998,7 @@ export async function renderConfessionGuideCard() {
     ctx.beginPath();
     ctx.moveTo(boxX + 16, colY + 38);
     ctx.lineTo(boxX + colW - 16, colY + 38);
-    ctx.strokeStyle = 'rgba(242, 169, 0, 0.25)';
+    ctx.strokeStyle = 'rgba(245, 196, 67, 0.25)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -2035,15 +2014,15 @@ export async function renderConfessionGuideCard() {
   const warnW = width - 84;
   ctx.save();
   roundRect(ctx, 42, warnY, warnW, warnH, 10);
-  ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+  ctx.fillStyle = 'rgba(217, 72, 72, 0.12)';
   ctx.fill();
-  ctx.strokeStyle = '#ef4444';
+  ctx.strokeStyle = '#D94848';
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  ctx.fillStyle = '#ef4444';
+  ctx.fillStyle = '#D94848';
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('⚠️ ETIKA & KETENTUAN PENGIRIMAN MENFESS', 60, warnY + 24);
+  ctx.fillText('ETIKA & KETENTUAN PENGIRIMAN MENFESS', 60, warnY + 24);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '11px sans-serif';
@@ -2055,7 +2034,7 @@ export async function renderConfessionGuideCard() {
 }
 
 /**
- * Renders visual guide for community rules and code of conduct (/pacil panduan) (800x340).
+ * Renders visual guide for community rules and code of conduct (/panda panduan) (800x340).
  */
 export async function renderRulesGuideCard({ guildName } = {}) {
   const width = 800;
@@ -2066,15 +2045,15 @@ export async function renderRulesGuideCard({ guildName } = {}) {
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
   drawTechGrid(ctx, width, height);
 
   const goldAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 260);
-  goldAura.addColorStop(0, 'rgba(242, 169, 0, 0.15)');
+  goldAura.addColorStop(0, 'rgba(245, 196, 67, 0.15)');
   goldAura.addColorStop(1, 'transparent');
   ctx.fillStyle = goldAura;
   ctx.fillRect(0, 0, width, height);
@@ -2093,22 +2072,22 @@ export async function renderRulesGuideCard({ guildName } = {}) {
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('📜 TATA TERTIB & ETIKA KOMUNITAS PACIL BAIK', 42, 56);
+  ctx.fillText('TATA TERTIB PANDA.IN', 42, 56);
 
-  const serverName = guildName || 'FASILKOM UI';
+  const serverName = guildName || 'Panda.in';
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '12px sans-serif';
-  ctx.fillText(`${serverName} • Norma kehidupan kampus dan interaksi digital sehat`, 42, 78);
+  ctx.fillText(`${serverName} • Aturan bersama supaya server tetap nyaman`, 42, 78);
   ctx.restore();
 
   // Top Right Pill
-  const pillText = '⚖️ CODE OF CONDUCT';
+  const pillText = 'CODE OF CONDUCT';
   ctx.save();
   ctx.font = 'bold 10px sans-serif';
   const pillW = ctx.measureText(pillText).width + 22;
   const pillX = width - 42 - pillW;
   roundRect(ctx, pillX, 40, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.15)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -2122,20 +2101,20 @@ export async function renderRulesGuideCard({ guildName } = {}) {
   // 4 Pilar Tata Tertib (2x2 Grid)
   const rules = [
     {
-      title: '⚖️ Integritas Akademik',
-      desc: 'Dilarang keras membagikan jawaban tugas/ujian langsung atau melakukan plagiarisme kode kuliah Fasilkom UI.',
+      title: 'Kejujuran Belajar',
+      desc: 'Dilarang membagikan bocoran soal, menawarkan joki, atau menyalin karya orang lain tanpa izin.',
     },
     {
-      title: '🤝 Inklusivitas & Kesopanan',
-      desc: 'Saling menghargai tanpa membedakan angkatan, prodi, suku, agama, ras, dan identitas gender.',
+      title: 'Saling Menghargai',
+      desc: 'Dilarang merendahkan orang lain karena sekolah, pilihan jurusan, suku, agama, ras, atau gender.',
     },
     {
-      title: '🛡️ Keamanan & Privasi',
-      desc: 'Jaga kerahasiaan identitas rekan mahasiswa. Dilarang menyebarkan tangkapan layar privat tanpa izin.',
+      title: 'Keamanan & Privasi',
+      desc: 'Jaga data pribadi semua anggota. Dilarang menyebarkan percakapan privat tanpa izin.',
     },
     {
-      title: '📌 Saluran Tepat Topik',
-      desc: 'Manfaatkan channel sesuai fungsinya (#tugas-diskusi untuk akademik, #general untuk obrolan santai).',
+      title: 'Saluran Tepat Topik',
+      desc: 'Gunakan channel sesuai topiknya, baik untuk diskusi soal maupun obrolan santai.',
     },
   ];
 
@@ -2161,7 +2140,7 @@ export async function renderRulesGuideCard({ guildName } = {}) {
     roundRect(ctx, pos.x, pos.y, colW, rowH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -2187,7 +2166,7 @@ export async function renderRulesGuideCard({ guildName } = {}) {
   ctx.beginPath();
   ctx.moveTo(42, 318);
   ctx.lineTo(width - 42, 318);
-  ctx.strokeStyle = 'rgba(242, 169, 0, 0.35)';
+  ctx.strokeStyle = 'rgba(245, 196, 67, 0.35)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -2207,15 +2186,15 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0b213f');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
   drawTechGrid(ctx, width, height);
 
   const cyanAura = ctx.createRadialGradient(400, 50, 10, 400, 50, 240);
-  cyanAura.addColorStop(0, 'rgba(2, 132, 199, 0.18)');
+  cyanAura.addColorStop(0, 'rgba(103, 99, 226, 0.18)');
   cyanAura.addColorStop(1, 'transparent');
   ctx.fillStyle = cyanAura;
   ctx.fillRect(0, 0, width, height);
@@ -2234,7 +2213,7 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
   ctx.save();
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('🔊 PANDUAN KONTROL RUANG SUARA (JTC)', 42, 54);
+  ctx.fillText('PANDUAN KONTROL RUANG SUARA (JTC)', 42, 54);
 
   const cleanRoom = channelName || 'Private Room';
   const cleanOwner = ownerName || 'Host Ruang';
@@ -2244,18 +2223,18 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
   ctx.restore();
 
   // Top Right Pill
-  const pillText = '🎙️ VOICE ROOM ACTIVE';
+  const pillText = 'VOICE ROOM ACTIVE';
   ctx.save();
   ctx.font = 'bold 10px sans-serif';
   const pillW = ctx.measureText(pillText).width + 20;
   const pillX = width - 42 - pillW;
   roundRect(ctx, pillX, 38, pillW, 26, 13);
-  ctx.fillStyle = 'rgba(2, 132, 199, 0.15)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.info;
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#C3BFF5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(pillText, pillX + pillW / 2, 51);
@@ -2263,12 +2242,12 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
 
   // 6 Action Buttons (3 cols x 2 rows)
   const buttons = [
-    { title: '🔒 Kunci / Buka', desc: 'Batasi akses hanya untuk teman tertentu.' },
-    { title: '🙈 Sembunyikan', desc: 'Buat ruang tidak terlihat oleh member lain.' },
-    { title: '✏️ Ganti Nama', desc: 'Sesuaikan nama ruang (contoh: Diskusi SDA).' },
-    { title: '👥 Batas User', desc: 'Atur kuota maksimal peserta (1 - 99 orang).' },
-    { title: '🎚️ Bitrate Suara', desc: 'Sesuaikan kualitas audio (64 - 384 kbps).' },
-    { title: '👑 Klaim / Transfer', desc: 'Pindahkan host jika ketua offline.' },
+    { title: 'Kunci / Buka', desc: 'Batasi akses hanya untuk teman tertentu.' },
+    { title: 'Sembunyikan', desc: 'Buat ruang tidak terlihat oleh member lain.' },
+    { title: 'Ganti Nama', desc: 'Sesuaikan nama ruang (contoh: Bahas Soal PU).' },
+    { title: 'Batas User', desc: 'Atur kuota maksimal peserta (1 - 99 orang).' },
+    { title: 'Bitrate Suara', desc: 'Sesuaikan kualitas audio (64 - 384 kbps).' },
+    { title: 'Klaim / Transfer', desc: 'Pindahkan host jika ketua offline.' },
   ];
 
   const colW = 226;
@@ -2289,7 +2268,7 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
     roundRect(ctx, boxX, boxY, colW, rowH, 8);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -2309,9 +2288,9 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
   const bannerW = width - 84;
   ctx.save();
   roundRect(ctx, 42, bannerY, bannerW, bannerH, 8);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.35)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.35)';
   ctx.fill();
-  ctx.strokeStyle = '#1b375e';
+  ctx.strokeStyle = '#2F3178';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -2319,7 +2298,7 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('💡 Gunakan fitur mute/push-to-talk di ruang publik agar diskusi tetap kondusif.', width / 2, bannerY + bannerH / 2);
+  ctx.fillText('Gunakan fitur mute/push-to-talk di ruang publik agar diskusi tetap kondusif.', width / 2, bannerY + bannerH / 2);
   ctx.restore();
 
   return canvas.toBuffer('image/png');
@@ -2328,7 +2307,7 @@ export async function renderVoiceGuideCard({ channelName, ownerName } = {}) {
 /**
  * Renders visual guide card for the Birthday feature (800x340).
  */
-export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}) {
+export async function renderBirthdayGuideCard({ guildName = 'Panda.in' } = {}) {
   const width = 800;
   const height = 340;
   const canvas = createCanvas(width, height);
@@ -2337,8 +2316,8 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -2355,7 +2334,7 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
   drawCornerAccents(ctx, width, height);
 
   // Top pill
-  const pillText = '🎂 KALENDER ULANG TAHUN';
+  const pillText = 'KALENDER ULANG TAHUN';
   ctx.font = 'bold 11px sans-serif';
   const pillWidth = ctx.measureText(pillText).width + 24;
   const pillHeight = 28;
@@ -2364,7 +2343,7 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(242, 169, 0, 0.15)';
+  ctx.fillStyle = 'rgba(245, 196, 67, 0.15)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -2386,7 +2365,7 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
   ctx.shadowBlur = 16;
   ctx.beginPath();
   ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.85)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 2.5;
@@ -2398,7 +2377,7 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
   ctx.font = 'bold 44px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🎂', iconX, iconY);
+  ctx.fillText('P', iconX, iconY);
   ctx.restore();
 
   // Right Side Titles
@@ -2413,13 +2392,13 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
   ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('SISTEM ULANG TAHUN WARGA', textLeft, 120);
+  ctx.fillText('ULANG TAHUN ANGGOTA', textLeft, 120);
   ctx.restore();
 
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '14px sans-serif';
-  ctx.fillText('Rayakan momen spesial bersama seluruh mahasiswa Fasilkom UI', textLeft, 145);
+  ctx.fillText('Simpan tanggalnya, ucapan dikirim otomatis pada harinya', textLeft, 145);
   ctx.restore();
 
   // 3 Process Step Boxes
@@ -2438,7 +2417,7 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
     roundRect(ctx, sX, stepY, stepW, stepH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -2462,7 +2441,7 @@ export async function renderBirthdayGuideCard({ guildName = 'FASILKOM UI' } = {}
 /**
  * Renders visual guide card for Moderation & Server Conduct (800x340).
  */
-export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
+export async function renderModGuideCard({ guildName = 'Panda.in' } = {}) {
   const width = 800;
   const height = 340;
   const canvas = createCanvas(width, height);
@@ -2471,8 +2450,8 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -2489,7 +2468,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
   drawCornerAccents(ctx, width, height);
 
   // Top Pill
-  const pillText = '🛡️ TATA TERTIB & MODERASI';
+  const pillText = 'TATA TERTIB & MODERASI';
   ctx.font = 'bold 11px sans-serif';
   const pillWidth = ctx.measureText(pillText).width + 24;
   const pillHeight = 28;
@@ -2498,7 +2477,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.85)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 1;
@@ -2520,7 +2499,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
   ctx.shadowBlur = 16;
   ctx.beginPath();
   ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.85)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
   ctx.fill();
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 2.5;
@@ -2532,7 +2511,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
   ctx.font = 'bold 44px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🛡️', iconX, iconY);
+  ctx.fillText('P', iconX, iconY);
   ctx.restore();
 
   // Right Side Titles
@@ -2547,13 +2526,13 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
   ctx.save();
   ctx.fillStyle = COLORS.textPrimary;
   ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('KODE ETIK WARGA PACIL', textLeft, 120);
+  ctx.fillText('ATURAN ANGGOTA', textLeft, 120);
   ctx.restore();
 
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '14px sans-serif';
-  ctx.fillText('Menjaga lingkungan kampus digital yang suportif, kondusif, dan berintegritas', textLeft, 145);
+  ctx.fillText('Menjaga ruang belajar tetap aman dan nyaman untuk semua', textLeft, 145);
   ctx.restore();
 
   // 3 Boxes
@@ -2561,7 +2540,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
   const stepH = 75;
   const stepW = 168;
   const rules = [
-    { num: '01', title: 'Saling Menghormati', desc: 'Jaga kesopanan antar angkatan, prodi, dan dosen' },
+    { num: '01', title: 'Saling Menghormati', desc: 'Jaga kesopanan kepada semua anggota' },
     { num: '02', title: 'Bebas Spam & Iklan', desc: 'Dilarang broadcast DM, phishing, atau spam invite' },
     { num: '03', title: 'Eskalasi Terukur', desc: 'Sanksi bertahap mulai dari warn, timeout, hingga sanksi tegas' },
   ];
@@ -2572,7 +2551,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
     roundRect(ctx, sX, stepY, stepW, stepH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -2596,7 +2575,7 @@ export async function renderModGuideCard({ guildName = 'FASILKOM UI' } = {}) {
 /**
  * Renders visual guide card for Server Stats (800x340).
  */
-export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } = {}) {
+export async function renderServerStatsGuideCard({ guildName = 'Panda.in' } = {}) {
   const width = 800;
   const height = 340;
   const canvas = createCanvas(width, height);
@@ -2605,8 +2584,8 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
   // Background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, COLORS.navyDark);
-  bgGrad.addColorStop(0.5, '#0a2140');
-  bgGrad.addColorStop(1, '#051122');
+  bgGrad.addColorStop(0.5, '#171a4e');
+  bgGrad.addColorStop(1, '#0b0d2b');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -2623,7 +2602,7 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
   drawCornerAccents(ctx, width, height);
 
   // Top Pill
-  const pillText = '📊 LIVE TELEMETRI SERVER';
+  const pillText = 'LIVE TELEMETRI SERVER';
   ctx.font = 'bold 11px sans-serif';
   const pillWidth = ctx.measureText(pillText).width + 24;
   const pillHeight = 28;
@@ -2632,13 +2611,13 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
 
   ctx.save();
   roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 14);
-  ctx.fillStyle = 'rgba(20, 43, 77, 0.85)';
+  ctx.fillStyle = 'rgba(27, 29, 85, 0.85)';
   ctx.fill();
-  ctx.strokeStyle = '#00b4d8';
+  ctx.strokeStyle = '#C3BFF5';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  ctx.fillStyle = '#00b4d8';
+  ctx.fillStyle = '#C3BFF5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(pillText, pillX + pillWidth / 2, pillY + pillHeight / 2);
@@ -2652,19 +2631,19 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
   ctx.save();
   ctx.beginPath();
   ctx.arc(iconX, iconY, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(13, 58, 115, 0.85)';
+  ctx.fillStyle = 'rgba(103, 99, 226, 0.85)';
   ctx.fill();
-  ctx.strokeStyle = '#00b4d8';
+  ctx.strokeStyle = '#C3BFF5';
   ctx.lineWidth = 2.5;
   ctx.stroke();
   ctx.restore();
 
   ctx.save();
-  ctx.fillStyle = '#00b4d8';
+  ctx.fillStyle = '#C3BFF5';
   ctx.font = 'bold 44px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('📊', iconX, iconY);
+  ctx.fillText('P', iconX, iconY);
   ctx.restore();
 
   // Right Side Titles
@@ -2685,7 +2664,7 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
   ctx.save();
   ctx.fillStyle = COLORS.textSecondary;
   ctx.font = '14px sans-serif';
-  ctx.fillText('Perhitungan otomatis populasi member, mahasiswa terverifikasi, dan bot', textLeft, 145);
+  ctx.fillText('Jumlah anggota dan bot dihitung otomatis', textLeft, 145);
   ctx.restore();
 
   // 3 Stat Boxes
@@ -2694,7 +2673,7 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
   const stepW = 168;
   const items = [
     { num: '01', title: 'Total Member', desc: 'Menghitung seluruh pengguna yang bergabung di server' },
-    { num: '02', title: 'Warga Pacil', desc: 'Mahasiswa yang sudah berhasil verifikasi akun SSO UI' },
+    { num: '02', title: 'Anggota', desc: 'Menghitung anggota tanpa menyertakan bot' },
     { num: '03', title: 'Voice & Bot', desc: 'Pemantauan channel voice aktif dan layanan bot' },
   ];
 
@@ -2704,11 +2683,11 @@ export async function renderServerStatsGuideCard({ guildName = 'FASILKOM UI' } =
     roundRect(ctx, sX, stepY, stepW, stepH, 10);
     ctx.fillStyle = COLORS.innerBoxBg;
     ctx.fill();
-    ctx.strokeStyle = '#1b375e';
+    ctx.strokeStyle = '#2F3178';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = '#00b4d8';
+    ctx.fillStyle = '#C3BFF5';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText(item.num, sX + 12, stepY + 22);
 

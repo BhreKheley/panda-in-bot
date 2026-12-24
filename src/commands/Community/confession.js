@@ -6,7 +6,7 @@ import {
 import { getGuildConfig, patchGuildConfig } from '../../services/config/guildConfig.js';
 import { findConfessionRecords, getConfessionConfig } from '../../services/confessionService.js';
 import { clampReplyCooldown } from '../../services/confessionLogic.js';
-import { pacilPanel, buildPacilEmbed } from '../../ui/pacil.js';
+import { pandaPanel, buildPandaEmbed } from '../../ui/panda.js';
 import { t } from '../../utils/i18n.js';
 import { getCachedGuideCard, renderConfessionGuideCard } from '../../utils/imageGenerator.js';
 
@@ -14,7 +14,7 @@ const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
 function configurationEmbed(config, locale) {
   const channel = (id) => id ? `<#${id}>` : '—';
-  return pacilPanel({
+  return pandaPanel({
     title: t(locale, 'configTitle'),
     icon: '💌',
     description: config.enabled ? t(locale, 'statusEnabled') : t(locale, 'statusDisabled'),
@@ -66,15 +66,15 @@ export default {
 
     if (subcommand === 'panel') {
       const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
-      const panelEmbed = buildPacilEmbed({
-        title: '💌 Pacil Baik Menfess Corner',
-        description: 'Punya keluh kesah, salam, apresiasi, atau curhatan seputar kampus Fasilkom UI? Kirimkan menfess kamu secara terstruktur dan aman (100% anonim dari publik) melalui tombol di bawah!',
-        tone: 'gold',
+      const panelEmbed = buildPandaEmbed({
+        title: 'Panda.in Menfess',
+        description: 'Kirim salam, apresiasi, atau curhat lewat tombol di bawah. Nama pengirim tidak ditampilkan ke publik, tetapi moderator dapat melihatnya.',
+        tone: 'accent',
         fields: [
-          { name: '📝 Format Menfess', value: '• **From:** Nama samaran / inisial / anonim\n• **To:** Target (Angkatan/Kelas/Individu)\n• **Message:** Isi pesan atau curhatan kamu', inline: false },
-          { name: '🛡️ Keamanan & Etika', value: 'Harap gunakan bahasa yang sopan. Pesan berisi pelecehan, doxxing, atau ujaran kebencian akan ditindak oleh moderator.', inline: false },
+          { name: 'Format Menfess', value: '• **From:** Nama samaran / inisial / anonim\n• **To:** Penerima (orang atau kelompok)\n• **Message:** Isi pesan', inline: false },
+          { name: 'Keamanan dan etika', value: 'Harap gunakan bahasa yang sopan. Pesan berisi pelecehan, doxxing, atau ujaran kebencian akan ditindak oleh moderator.', inline: false },
         ],
-        footer: 'Pacil Baik • Fasilkom UI Community Menfess',
+        footer: 'Panda.in Community Menfess',
       });
 
       const row = new ActionRowBuilder().addComponents(
@@ -103,7 +103,7 @@ export default {
       
       const modal = new ModalBuilder()
         .setCustomId(`confession_modal:${interaction.guildId}`)
-        .setTitle('Kirim Menfess Pacil');
+        .setTitle('Kirim Menfess');
 
       const fromInput = new TextInputBuilder()
         .setCustomId('from')
@@ -115,9 +115,9 @@ export default {
 
       const toInput = new TextInputBuilder()
         .setCustomId('to')
-        .setLabel('To (Ditujukan untuk siapa / angkatan / kelas)')
+        .setLabel('To (Ditujukan untuk siapa)')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('Contoh: Angkatan 24, DAA Kelas B, dll.')
+        .setPlaceholder('Contoh: pejuang saintek, teman ruang belajar')
         .setMaxLength(100)
         .setRequired(true);
 
@@ -166,7 +166,7 @@ export async function lookupConfession(interaction, client) {
   const results = await findConfessionRecords(client, interaction.guildId, interaction.options.getString('id'));
   if (!results.length) return interaction.reply({ content: t(interaction, 'lookupNotFound'), flags: MessageFlags.Ephemeral });
   return interaction.reply({
-    embeds: results.map(({ kind, record }) => pacilPanel({
+    embeds: results.map(({ kind, record }) => pandaPanel({
       title: t(interaction, 'lookupTitle'), icon: '🔎', tone: 'warning',
       description: String(record.content).slice(0, 1000),
       fields: [

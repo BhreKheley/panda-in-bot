@@ -13,7 +13,7 @@ import { resolvePrefixAccessKey } from '../src/utils/messageAdapter.js';
 const client = { commands: new Collection() };
 await loadCommands(client);
 
-const EXPECTED = ['acara', 'booster', 'circle', 'kelola', 'level', 'menfess', 'mod', 'musik', 'pacil', 'pacilsetup', 'tiket', 'ultah', 'umumkan', 'verify'];
+const EXPECTED = ['acara', 'booster', 'circle', 'kelola', 'level', 'menfess', 'mod', 'musik', 'panda', 'pengaturan', 'tiket', 'ultah', 'umumkan', 'verify'];
 
 function payloadSize(json) {
   let total = 0;
@@ -91,7 +91,7 @@ test('group meneruskan nama subcommand asli ke modul', async () => {
 
 test('subcommand yang diganti nama memakai nama aslinya di modul', async () => {
   const report = fakeModule('report', { subs: ['file', 'setchannel'] });
-  const composite = buildComposite({ name: 'pacil', description: 'uji', entries: [{ kind: 'sub', name: 'lapor', module: report.module, from: 'file' }] });
+  const composite = buildComposite({ name: 'panda', description: 'uji', entries: [{ kind: 'sub', name: 'lapor', module: report.module, from: 'file' }] });
   await composite.execute(fakeInteraction({ sub: 'lapor' }).interaction);
   assert.equal(report.seen[0].sub, 'file');
   const json = composite.data.toJSON();
@@ -112,8 +112,8 @@ test('kategori mengikuti modul asal', () => {
   const kelola = client.commands.get('kelola');
   assert.equal(kelola.resolveCategory(fakeInteraction({ group: 'tiket', sub: 'setup' }).interaction), 'Ticket');
   assert.equal(kelola.resolveCategory(fakeInteraction({ group: 'reaksi', sub: 'setup' }).interaction), 'Reaction_roles');
-  const pacil = client.commands.get('pacil');
-  assert.equal(pacil.resolveCategory(fakeInteraction({ sub: 'lapor' }).interaction), 'Utility');
+  const panda = client.commands.get('panda');
+  assert.equal(panda.resolveCategory(fakeInteraction({ sub: 'lapor' }).interaction), 'Utility');
 });
 
 test('registry menempatkan subcommand gabungan di kategori modul asal', () => {
@@ -122,7 +122,7 @@ test('registry menempatkan subcommand gabungan di kategori modul asal', () => {
   assert.ok(names('ticket').includes('kelola tiket setup'));
   assert.ok(names('ticket').includes('tiket claim'));
   assert.ok(names('leveling').includes('level rank'));
-  assert.ok(names('utility').includes('pacil lapor'));
+  assert.ok(names('utility').includes('panda lapor'));
 });
 
 test('menonaktifkan group mematikan subcommand di dalamnya', () => {
@@ -150,7 +150,7 @@ test('kunci command lama diterjemahkan ke kunci baru', () => {
     ticket: 'kelola tiket',
     'confession send': 'menfess kirim',
     'confession configure': 'kelola menfess configure',
-    'report file': 'pacil lapor',
+    'report file': 'panda lapor',
     rank: 'level rank',
     leaderboard: 'level top',
     'level setup': 'kelola level setup',
@@ -158,7 +158,7 @@ test('kunci command lama diterjemahkan ke kunci baru', () => {
     ban: 'mod ban',
   };
   for (const [from, to] of Object.entries(cases)) assert.equal(translateLegacyCommandKey(from), to, from);
-  for (const key of ['level', 'level rank', 'kelola tiket', 'pacil lapor', 'mod ban']) {
+  for (const key of ['level', 'level rank', 'kelola tiket', 'panda lapor', 'mod ban']) {
     assert.equal(translateLegacyCommandKey(key), null, `${key} sudah kunci baru`);
   }
 });
@@ -203,10 +203,10 @@ test('alias prefix menunjuk ke command dan subcommand baru', () => {
   assert.equal(resolvePrefixAccessKey(client.commands.get('level').data, ['rank']), 'level rank');
 });
 
-test('group dan formulir di /pacil tidak bisa dipanggil lewat prefix', () => {
-  const pacil = client.commands.get('pacil');
+test('group dan formulir di /panda tidak bisa dipanggil lewat prefix', () => {
+  const panda = client.commands.get('panda');
   for (const sub of ['info', 'daftar', 'bantuan', 'hapus-data', 'lapor']) {
-    assert.equal(getPrefixRestriction(pacil, [sub], resolveSubcommandAlias).blocked, true, sub);
+    assert.equal(getPrefixRestriction(panda, [sub], resolveSubcommandAlias).blocked, true, sub);
   }
-  assert.equal(getPrefixRestriction(pacil, ['status'], resolveSubcommandAlias).blocked, false);
+  assert.equal(getPrefixRestriction(panda, ['status'], resolveSubcommandAlias).blocked, false);
 });

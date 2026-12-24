@@ -4,7 +4,7 @@ import {
 } from 'discord.js';
 import { countStickies, getSticky, listStickies, removeSticky } from '../../services/stickyService.js';
 import { STICKY_LIMITS } from '../../services/stickyLogic.js';
-import { pacilNotice, pacilPanel } from '../../ui/pacil.js';
+import { pandaNotice, pandaPanel } from '../../ui/panda.js';
 import { t } from '../../utils/i18n.js';
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
@@ -39,7 +39,7 @@ export default {
 
     if (subcommand === 'list') {
       const stickies = await listStickies(client, guildId);
-      const embed = pacilPanel({
+      const embed = pandaPanel({
         title: t(interaction, 'stickyListTitle'),
         icon: '📌',
         description: stickies.length
@@ -60,7 +60,7 @@ export default {
       const fullChannel = await interaction.guild.channels.fetch(channel.id).catch(() => null);
       await removeSticky(client, guildId, channel.id, fullChannel);
       return interaction.reply({
-        embeds: [pacilNotice({ tone: 'success', title: t(interaction, 'stickyModalTitle'), body: t(interaction, 'stickyRemoved', { channel: `<#${channel.id}>` }) })],
+        embeds: [pandaNotice({ tone: 'success', title: t(interaction, 'stickyModalTitle'), body: t(interaction, 'stickyRemoved', { channel: `<#${channel.id}>` }) })],
         flags: MessageFlags.Ephemeral,
       });
     }

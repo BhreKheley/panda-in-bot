@@ -1,4 +1,4 @@
-// Aksi konfigurasi Booster dari panel /pacilsetup: setup:booster:<aksi> (tombol) dan modal setup:booster:namelen.
+// Aksi konfigurasi Booster dari panel /pengaturan: setup:booster:<aksi> (tombol) dan modal setup:booster:namelen.
 import { MessageFlags, TextInputStyle } from 'discord.js';
 import { BOOSTER_NAME_LIMITS, getBoosterConfig, saveBoosterConfig } from './boosterService.js';
 import { renderBoosterSubPanel } from '../ui/panels/boosterSubPanel.js';

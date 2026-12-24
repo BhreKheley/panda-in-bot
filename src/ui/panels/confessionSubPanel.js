@@ -6,7 +6,7 @@ import {
   ChannelType,
   RoleSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getConfessionConfig } from '../../services/confessionService.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 import { SETUP_BACK_ID } from './mainDashboard.js';
@@ -24,15 +24,15 @@ export async function renderConfessionSubPanel(client, guild, { notice = null } 
   const reviewChannelObj = config.reviewChannelId ? guild.channels.cache.get(config.reviewChannelId) : null;
   const modRoleObj = config.moderatorRoleId ? guild.roles.cache.get(config.moderatorRoleId) : null;
 
-  const embed = buildPacilEmbed({
-    title: 'Confession & Menfess — Saluran Anonim Warga Pacil',
+  const embed = buildPandaEmbed({
+    title: 'Menfess',
     icon: '💌',
     description: [
       notice,
-      'Fasilitas pengiriman menfess dan keluh kesah perkuliahan secara anonim untuk mahasiswa Fasilkom UI.',
+      'Anggota dapat mengirim pesan tanpa menampilkan nama.',
       'Dukungan sistem antrean verifikasi moderator untuk mencegah penyalahgunaan kata kasar atau doxxing.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: 'Status Fitur',

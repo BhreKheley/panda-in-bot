@@ -8,7 +8,7 @@ import {
 } from './serverstatsService.js';
 import { renderServerStatsSubPanel } from '../ui/panels/serverStatsSubPanel.js';
 import { getCachedGuideCard, renderServerStatsGuideCard } from '../utils/imageGenerator.js';
-import { pacilEmbed, PACIL_COLORS } from '../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../ui/panda.js';
 import { logger } from '../utils/logger.js';
 
 export async function handleServerStatsConfigAction(interaction, client) {
@@ -73,13 +73,13 @@ export async function handleServerStatsConfigAction(interaction, client) {
       });
       const files = [new AttachmentBuilder(cardBuffer, { name: 'stats-guide.png' })];
 
-      const embed = pacilEmbed()
-        .setColor(PACIL_COLORS.gold)
-        .setTitle('Statistik Populasi Komunitas Mahasiswa Fasilkom UI')
+      const embed = pandaEmbed()
+        .setColor(PANDA_COLORS.accent)
+        .setTitle('Statistik server')
         .setDescription(
-          'Channel statistik server diperbarui secara berkala oleh bot untuk memantau pertumbuhan dan keaktifan mahasiswa di server.\n\n' +
+          'Channel statistik server diperbarui secara berkala oleh bot untuk menampilkan jumlah anggota.\n\n' +
           '• **Akurat & Terkunci:** Channel berbentuk voice channel yang terkunci (hanya dapat dilihat).\n' +
-          '• **Real-Time Update:** Jumlah diperbarui secara otomatis setiap kali ada mahasiswa bergabung, keluar, atau verifikasi SSO UI.'
+          '• **Real-Time Update:** Jumlah diperbarui secara otomatis saat ada anggota yang bergabung atau keluar.'
         )
         .setImage('attachment://stats-guide.png');
 

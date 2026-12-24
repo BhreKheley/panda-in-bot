@@ -6,7 +6,7 @@ import {
   ChannelType,
   RoleSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
@@ -16,14 +16,14 @@ export async function renderBirthdaySubPanel(client, guild, { notice = null } = 
   const channelId = config.birthdayChannelId || null;
   const roleId = config.birthdayRoleId || null;
 
-  const embed = buildPacilEmbed({
-    title: '🎂 Sub-Panel: Sistem Ulang Tahun Warga Pacil',
+  const embed = buildPandaEmbed({
+    title: '🎂 Sub-Panel: Ulang Tahun Anggota',
     description: [
       notice,
-      'Rayakan hari ulang tahun mahasiswa dan anggota komunitas Fasilkom UI secara otomatis!',
-      'Bot akan memeriksa ulang tahun setiap hari, memberikan role sementara, dan mengirim kartu ucapan visual berlatar Makara Fasilkom UI.',
+      'Ucapan ulang tahun anggota dikirim otomatis setiap hari.',
+      'Bot akan memeriksa ulang tahun setiap hari, memberikan role sementara, dan mengirim kartu ucapan visual berlatar Panda.in.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: '📢 Channel Pengumuman',
@@ -46,7 +46,7 @@ export async function renderBirthdaySubPanel(client, guild, { notice = null } = 
         inline: false,
       },
     ],
-    footer: 'Pacil Baik • Fasilkom UI Birthday Desk',
+    footer: 'Panda.in Birthday Desk',
   });
 
   const channelMenu = new ChannelSelectMenuBuilder()

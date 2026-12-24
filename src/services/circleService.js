@@ -5,7 +5,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
-import { buildPacilEmbed, PACIL_COLORS } from '../ui/pacil.js';
+import { buildPandaEmbed, PANDA_COLORS } from '../ui/panda.js';
 import { logger } from '../utils/logger.js';
 
 export const circleKey = (guildId, circleId) => `guild:${guildId}:circles:${circleId}`;
@@ -77,7 +77,7 @@ async function buildCircle(client, guild, member, rawCircleName, created) {
   // 1. Buat Role Circle Khusus
   const role = await guild.roles.create({
     name: `${circleName}`,
-    color: PACIL_COLORS.gold,
+    color: PANDA_COLORS.accent,
     reason: `Private Circle created by ${member.user.tag}`,
   });
 
@@ -149,17 +149,17 @@ async function buildCircle(client, guild, member, rawCircleName, created) {
   created.push(voiceChannel);
 
   // 5. Sambut di Text Channel
-  const welcomeEmbed = buildPacilEmbed({
+  const welcomeEmbed = buildPandaEmbed({
     title: `👥 Selamat Datang di Circle "${circleName}"!`,
-    description: `Kategori dan channel ini **hanya dapat dilihat** oleh anggota dengan role <@&${role.id}>.\n\nSelamat berdiskusi, nugas bareng, atau nongkrong santai bersama circle kamu di Fasilkom UI!`,
-    tone: 'gold',
+    description: `Kategori dan channel ini **hanya dapat dilihat** oleh anggota dengan role <@&${role.id}>.\n\nRuang ini dapat langsung dipakai untuk belajar kelompok.`,
+    tone: 'accent',
     fields: [
       { name: '👑 Pembuat Circle', value: `<@${member.id}>`, inline: true },
       { name: '🎭 Role Circle', value: `<@&${role.id}>`, inline: true },
       { name: '💡 Cara Ajak Teman', value: 'Gunakan command `/circle add @user` atau tombol di bawah untuk menambahkan teman.', inline: false },
       { name: '⚙️ Manajemen', value: '• `/circle add @user` — Tambah anggota\n• `/circle remove @user` — Keluarkan anggota\n• `/circle leave` — Keluar dari circle\n• `/circle delete` — Hapus circle', inline: false },
     ],
-    footer: 'Pacil Baik • Private Circle System',
+    footer: 'Panda.in • Private Circle System',
   });
 
   await textChannel.send({ embeds: [welcomeEmbed] });

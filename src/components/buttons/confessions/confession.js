@@ -61,7 +61,7 @@ async function openConfessModal(interaction, client) {
   }
   const modal = new ModalBuilder()
     .setCustomId(`confession_modal:${interaction.guildId}`)
-    .setTitle('Kirim Menfess Pacil');
+    .setTitle('Kirim Menfess');
 
   const fromInput = new TextInputBuilder()
     .setCustomId('from')
@@ -73,9 +73,9 @@ async function openConfessModal(interaction, client) {
 
   const toInput = new TextInputBuilder()
     .setCustomId('to')
-    .setLabel('To (Target penerima: Angkatan/Kelas/dll)')
+    .setLabel('To (Ditujukan untuk siapa)')
     .setStyle(TextInputStyle.Short)
-    .setPlaceholder('Contoh: Angkatan 24, DAA Kelas B, dll.')
+    .setPlaceholder('Contoh: pejuang saintek, teman ruang belajar')
     .setMaxLength(100)
     .setRequired(true);
 

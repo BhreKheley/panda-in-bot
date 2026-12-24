@@ -1,4 +1,4 @@
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 import { getGuildConfig } from '../../../services/config/guildConfig.js';
 import { logEvent, EVENT_TYPES, resolveLogChannel } from '../../../services/loggingService.js';
 import { formatLogLine, resolveUserAuthor } from '../../../utils/logging/logEmbeds.js';
@@ -22,7 +22,7 @@ export default {
         const reportChannelId = resolveLogChannel(guildConfig, 'reports');
 
         if (!reportChannelId) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Channel laporan belum dikonfigurasi. Minta moderator/admin untuk mengatur channel laporan melalui `/kelola logging dashboard` atau `/pacilsetup`.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Channel laporan belum dikonfigurasi. Minta moderator/admin untuk mengatur channel laporan melalui `/kelola logging dashboard` atau `/pengaturan`.' });
         }
 
         const ownerMention = interaction.guild.ownerId
@@ -47,11 +47,11 @@ export default {
             },
         });
 
-        const replyEmbed = buildPacilEmbed({
+        const replyEmbed = buildPandaEmbed({
             title: 'Laporan Berhasil Diteruskan',
             icon: '📨',
-            description: `Laporan terhadap member **${targetUser.tag}** telah berhasil dikirimkan ke tim moderator Fasilkom UI untuk ditinjau. Terima kasih atas partisipasimu menjaga ketertiban komunitas!`,
-            tone: 'gold',
+            description: `Laporan terhadap member **${targetUser.tag}** sudah dikirim ke tim moderator untuk ditinjau.`,
+            tone: 'accent',
         });
 
         await InteractionHelper.safeEditReply(interaction, {

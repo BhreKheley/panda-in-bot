@@ -1,6 +1,6 @@
 /**
  * MockDiscordEntities - Comprehensive mock implementations of Discord.js entities
- * for Pacil-Bot offline test suites.
+ * for Pajri offline test suites.
  */
 
 import { Collection } from 'discord.js';
@@ -13,7 +13,7 @@ export { Collection };
 export class MockUser {
   constructor({
     id = 'mock-user-1',
-    username = 'PacilUser',
+    username = 'PandaUser',
     discriminator = '0',
     tag = null,
     bot = false,
@@ -414,7 +414,7 @@ export class MockGuildMember {
 export class MockGuild {
   constructor({
     id = 'mock-guild-1',
-    name = 'Pacil Fasilkom UI',
+    name = 'Panda.in Uji',
     icon = 'mock_guild_icon',
     memberCount = 100,
     client = null,

@@ -6,7 +6,7 @@ import {
   ChannelType,
   StringSelectMenuBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 import { SETUP_BACK_ID } from './mainDashboard.js';
 
@@ -23,15 +23,15 @@ export async function renderLevelingSubPanel(client, guild, { notice = null } = 
   const xpRate = Number(leveling.xpRate) || 1.0;
   const cooldown = Number(leveling.cooldown || leveling.xpCooldown) || 60;
 
-  const embed = buildPacilEmbed({
-    title: 'Leveling & Keaktifan — Sistem XP Mahasiswa',
+  const embed = buildPandaEmbed({
+    title: 'Level dan XP',
     icon: '📊',
     description: [
       notice,
-      'Sistem pemeringkatan keaktifan mahasiswa Fasilkom UI berbasis obrolan dan diskusi matkul.',
-      'Warga Pacil yang aktif berdiskusi akan mendapatkan XP, kenaikan level, dan kartu rank profil.',
+      'XP dihitung dari pesan di channel diskusi.',
+      'Anggota yang aktif mendapat XP, naik level, dan kartu rank.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: 'Status Leveling',
@@ -84,9 +84,9 @@ export async function renderLevelingSubPanel(client, guild, { notice = null } = 
     .setPlaceholder('Atur multiplier rate XP…')
     .addOptions([
       { label: '1.0x — Normal (Keaktifan Standar)', value: '1.0', default: xpRate === 1.0, emoji: '⚡' },
-      { label: '1.25x — Semester Aktif (+25% XP)', value: '1.25', default: xpRate === 1.25, emoji: '🔥' },
-      { label: '1.50x — Event Matkul (+50% XP)', value: '1.5', default: xpRate === 1.5, emoji: '🚀' },
-      { label: '2.00x — Minggu UAS / Libur Semester (Double XP)', value: '2.0', default: xpRate === 2.0, emoji: '🏆' },
+      { label: '1.25x — Pekan Belajar (+25% XP)', value: '1.25', default: xpRate === 1.25, emoji: '🔥' },
+      { label: '1.50x — Event Belajar (+50% XP)', value: '1.5', default: xpRate === 1.5, emoji: '🚀' },
+      { label: '2.00x — Event Khusus (Double XP)', value: '2.0', default: xpRate === 2.0, emoji: '🏆' },
     ]);
   rows.push(new ActionRowBuilder().addComponents(rateMenu));
 

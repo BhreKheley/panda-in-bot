@@ -1,8 +1,8 @@
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
 import { getLevelingConfig, saveLevelingConfig } from '../../services/leveling/leveling.js';
 import { botHasPermission } from '../../utils/permissionGuard.js';
-import { PacilBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
 import levelDashboard from './modules/level_dashboard.js';
@@ -12,7 +12,7 @@ export default {
     register: false,
     data: new SlashCommandBuilder()
         .setName('level')
-        .setDescription('Kelola sistem leveling dan reward keaktifan mahasiswa')
+        .setDescription('Kelola sistem level dan role hadiah')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false)
         .addSubcommand((subcommand) =>
@@ -133,7 +133,7 @@ export default {
             }
 
             if (!botHasPermission(channel, ['SendMessages', 'EmbedLinks'])) {
-                throw new PacilBotError(
+                throw new PajriBotError(
                     'Bot missing permissions in the specified channel',
                     ErrorTypes.PERMISSION,
                     `Bot membutuhkan izin **SendMessages** dan **EmbedLinks** di ${channel} untuk mengirim notifikasi level up.`,
@@ -143,7 +143,7 @@ export default {
             const existingConfig = await getLevelingConfig(client, interaction.guildId);
 
             if (existingConfig.configured) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Sistem leveling sudah terpasang di server ini (notifikasi dialirkan ke <#${existingConfig.levelUpChannel}>).\n\nGunakan \`/pacilsetup\` atau \`/level dashboard\` untuk menyesuaikan pengaturan.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Sistem leveling sudah terpasang di server ini (notifikasi dialirkan ke <#${existingConfig.levelUpChannel}>).\n\nGunakan \`/pengaturan\` atau \`/level dashboard\` untuk menyesuaikan pengaturan.` });
             }
 
             const newConfig = {
@@ -167,11 +167,11 @@ export default {
                 userId: interaction.user.id,
             });
 
-            const embed = buildPacilEmbed({
+            const embed = buildPandaEmbed({
                 title: 'Sistem Leveling Berhasil Diaktifkan',
                 icon: '📈',
                 tone: 'success',
-                description: 'Sistem perolehan XP dan level keaktifan mahasiswa kini telah siap digunakan.',
+                description: 'Sistem XP dan level sudah aktif.',
                 fields: [
                     { name: 'Channel Notifikasi', value: channel.toString(), inline: true },
                     { name: 'Rentang XP per Pesan', value: `${xpMin} – ${xpMax} XP`, inline: true },

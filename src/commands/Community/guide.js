@@ -7,7 +7,7 @@ export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('guide')
-    .setDescription('Buka panduan interaktif mahasiswa Fasilkom UI (Pacil Baik)')
+    .setDescription('Buka panduan server Panda.in')
     .setDMPermission(false),
   category: 'Community',
 

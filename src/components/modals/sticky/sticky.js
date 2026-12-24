@@ -1,7 +1,7 @@
 import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { repostSticky, saveSticky } from '../../../services/stickyService.js';
 import { validateSticky } from '../../../services/stickyLogic.js';
-import { pacilNotice } from '../../../ui/pacil.js';
+import { pandaNotice } from '../../../ui/panda.js';
 import { t } from '../../../utils/i18n.js';
 
 export default {
@@ -29,7 +29,7 @@ export default {
     await saveSticky(client, interaction.guildId, channel.id, checked.value, interaction.user.id);
     await repostSticky(client, channel);
     return interaction.editReply({
-      embeds: [pacilNotice({ tone: 'success', title: t(interaction, 'stickyModalTitle'), body: t(interaction, 'stickySaved', { channel: `<#${channel.id}>` }) })],
+      embeds: [pandaNotice({ tone: 'success', title: t(interaction, 'stickyModalTitle'), body: t(interaction, 'stickySaved', { channel: `<#${channel.id}>` }) })],
     });
   },
 };

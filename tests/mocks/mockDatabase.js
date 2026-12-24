@@ -1,6 +1,6 @@
 /**
- * MockDatabase - In-memory database simulator for Pacil-Bot offline unit & integration testing.
- * Implements the database interface used across Pacil-Bot services and commands.
+ * MockDatabase - In-memory database simulator for Pajri offline unit & integration testing.
+ * Implements the database interface used across Pajri services and commands.
  */
 
 function deepClone(value) {

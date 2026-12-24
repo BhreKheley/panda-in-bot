@@ -119,8 +119,8 @@ async function handlePrefixCommand(message, client) {
     const statusCheck = await isCommandAvailable(client, accessKey, message.guild.id, command.category);
     if (!statusCheck.allowed && !isBotOwner(message.author.id)) {
       const embed = createEmbed({
-        title: `${statusCheck.icon || '🔴'} Command Sedang Ditutup / Maintenance`,
-        description: `Waduh warga Pacil, command \`${prefix}${commandName}\` saat ini **tidak dapat digunakan**.\n\n**Status / Keterangan:**\n> ${statusCheck.reason}\n\n*Gunakan \`/help\` atau \`/status\` untuk melihat status command bot.*`,
+        title: `Command sedang ditutup`,
+        description: `Command \`${prefix}${commandName}\` saat ini tidak dapat digunakan.\n\n**Keterangan:**\n> ${statusCheck.reason}\n\n*Gunakan \`/help\` atau \`/status\` untuk melihat status command bot.*`,
         color: 'error',
       });
       await message.channel.send({ embeds: [embed] }).catch(() => {});

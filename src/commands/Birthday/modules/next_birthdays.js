@@ -1,5 +1,5 @@
 import { AttachmentBuilder } from 'discord.js';
-import { pacilEmbed, PACIL_COLORS } from '../../../ui/pacil.js';
+import { pandaEmbed, PANDA_COLORS } from '../../../ui/panda.js';
 import { getUpcomingBirthdays } from '../../../services/birthdayService.js';
 import { deleteBirthday } from '../../../utils/database.js';
 import { getCachedGuideCard, renderBirthdayGuideCard } from '../../../utils/imageGenerator.js';
@@ -13,9 +13,9 @@ export default {
         const next5 = await getUpcomingBirthdays(client, interaction.guildId, 5);
 
         if (next5.length === 0) {
-            const embed = pacilEmbed()
-                .setColor(PACIL_COLORS.gold)
-                .setTitle('Ulang Tahun Warga Terdekat')
+            const embed = pandaEmbed()
+                .setColor(PANDA_COLORS.accent)
+                .setTitle('Ulang tahun terdekat')
                 .setDescription('Belum ada tanggal ulang tahun yang tercatat di server ini.\nGunakan `/ultah set` untuk mencatat tanggal ulang tahunmu!');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
@@ -47,10 +47,10 @@ export default {
         }
 
         if (birthdayEntries.length === 0) {
-            const embed = pacilEmbed()
-                .setColor(PACIL_COLORS.gold)
-                .setTitle('Ulang Tahun Warga Terdekat')
-                .setDescription('Tidak ada ulang tahun terdekat dari warga yang aktif saat ini.');
+            const embed = pandaEmbed()
+                .setColor(PANDA_COLORS.accent)
+                .setTitle('Ulang tahun terdekat')
+                .setDescription('Belum ada ulang tahun terdekat dari anggota yang aktif.');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -62,9 +62,9 @@ export default {
 
         listText += '\n\n*Gunakan `/ultah set` untuk mendaftarkan tanggal ulang tahunmu.*';
 
-        const embed = pacilEmbed()
-            .setColor(PACIL_COLORS.gold)
-            .setTitle('Ulang Tahun Warga Terdekat')
+        const embed = pandaEmbed()
+            .setColor(PANDA_COLORS.accent)
+            .setTitle('Ulang tahun terdekat')
             .setDescription(`Berikut adalah jadwal ulang tahun terdekat di **${interaction.guild.name}**:\n\n${listText}`);
 
         let files = [];

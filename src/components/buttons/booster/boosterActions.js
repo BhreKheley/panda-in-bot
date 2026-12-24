@@ -6,7 +6,7 @@ import {
   MessageFlags,
 } from 'discord.js';
 import { getBoosterConfig, getUserBoosterRole, deleteUserBoosterRole } from '../../../services/boosterService.js';
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 
 export default {
   name: 'booster',
@@ -16,7 +16,7 @@ export default {
 
     if (!isBooster && !isAdmin) {
       return interaction.reply({
-        content: '❌ Fitur ini khusus untuk Server Booster server Pacil Baik Fasilkom UI! Terima kasih atas dukungannya.',
+        content: '❌ Fitur ini khusus untuk Server Booster.',
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -45,7 +45,7 @@ export default {
         .setCustomId('role_name')
         .setLabel('Nama Role Impian')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('Contoh: Sepuh Basdat, Elite Pacil, dll.')
+        .setPlaceholder('Contoh: Pejuang Subuh')
         .setMinLength(2)
         .setMaxLength(cfg.nameMaxLength)
         .setRequired(true);
@@ -54,7 +54,7 @@ export default {
         .setCustomId('role_color')
         .setLabel('Hex solid, atau 2 hex untuk gradien')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('#F2A900  atau  #0d3a73, #f2a900')
+        .setPlaceholder('#6763E2  atau  #101239, #6763E2')
         .setMaxLength(20)
         .setRequired(false);
 
@@ -111,7 +111,7 @@ export default {
         .setCustomId('new_color')
         .setLabel('Hex solid, atau 2 hex untuk gradien')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('#f2a900')
+        .setPlaceholder('#6763E2')
         .setMaxLength(20)
         .setRequired(true);
 

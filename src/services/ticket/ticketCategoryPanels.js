@@ -3,34 +3,33 @@ import {
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 
 export const TICKET_CATEGORIES = {
   bantuan: {
     key: 'bantuan',
     name: 'Bantuan',
     channelPrefix: 'help',
-    title: 'PACIL SUPPORT — BANTUAN',
+    title: 'Tiket Bantuan',
     description:
       'Butuh bantuan?\n\n' +
-      'Gunakan ticket ini untuk mendapatkan bantuan dari Staff Fasilkom UI.\n\n' +
+      'Gunakan ticket ini untuk mendapatkan bantuan dari tim staf.\n\n' +
       '**Contoh:**\n' +
-      '• Pertanyaan tentang server & perkuliahan\n' +
+      '• Pertanyaan tentang server dan materi belajar\n' +
       '• Bantuan menggunakan fitur bot & server\n' +
       '• Technical Issue\n' +
       '• Request bantuan lainnya\n\n' +
-      'Klik tombol di bawah untuk membuat ticket.\n' +
-      '*Pacil Help-desk*',
+      'Klik tombol di bawah untuk membuat ticket.',
     buttonLabel: 'Buat Ticket Bantuan',
     buttonEmoji: '💬',
     buttonStyle: ButtonStyle.Primary,
-    tone: 'navy',
+    tone: 'panel',
   },
   report: {
     key: 'report',
     name: 'Report',
     channelPrefix: 'report',
-    title: 'PACIL SUPPORT — REPORT',
+    title: 'Tiket Laporan',
     description:
       'Ingin melaporkan sesuatu?\n\n' +
       'Gunakan ticket ini untuk melaporkan masalah yang terjadi di server.\n\n' +
@@ -41,8 +40,7 @@ export const TICKET_CATEGORIES = {
       '• Appeal Punishment\n' +
       '• Request Unmute / Unban\n\n' +
       'Mohon sertakan bukti dan informasi yang jelas jika tersedia.\n\n' +
-      'Klik tombol di bawah untuk membuat ticket.\n' +
-      '*Pacil Help-desk*',
+      'Klik tombol di bawah untuk membuat ticket.',
     buttonLabel: 'Buat Ticket Report',
     buttonEmoji: '🚨',
     buttonStyle: ButtonStyle.Danger,
@@ -52,9 +50,9 @@ export const TICKET_CATEGORIES = {
     key: 'suggestion',
     name: 'Suggestion',
     channelPrefix: 'saran',
-    title: 'PACIL SUPPORT — SUGGESTION',
+    title: 'Tiket Saran',
     description:
-      'Punya ide untuk Pacil Server?\n\n' +
+      'Punya ide untuk server ini?\n\n' +
       'Gunakan ticket ini untuk memberikan saran atau masukan mengenai server.\n\n' +
       '**Contoh:**\n' +
       '• Suggestion fitur\n' +
@@ -62,13 +60,12 @@ export const TICKET_CATEGORIES = {
       '• Suggestion event\n' +
       '• Suggestion sistem server\n' +
       '• Ide pengembangan komunitas\n\n' +
-      'Jelaskan ide kamu dengan detail agar lebih mudah dipertimbangkan.\n\n' +
-      'Klik tombol di bawah untuk membuat ticket.\n' +
-      '*Pacil Help-desk*',
+      'Jelaskan idenya dengan rinci agar lebih mudah dipertimbangkan.\n\n' +
+      'Klik tombol di bawah untuk membuat ticket.',
     buttonLabel: 'Buat Ticket Suggestion',
     buttonEmoji: '💡',
     buttonStyle: ButtonStyle.Primary,
-    tone: 'gold',
+    tone: 'accent',
   },
 };
 
@@ -78,7 +75,7 @@ export const TICKET_CATEGORIES = {
 export function buildCategoryTicketPanel(categoryKey) {
   const cat = TICKET_CATEGORIES[categoryKey] || TICKET_CATEGORIES.bantuan;
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: cat.title,
     description: cat.description,
     tone: cat.tone,

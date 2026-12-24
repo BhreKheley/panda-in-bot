@@ -155,7 +155,7 @@ test('Stress 1.3: Production InteractionHelper compatibility', async () => {
 
   // 2. patchInteractionResponses compatibility
   InteractionHelper.patchInteractionResponses(interaction);
-  assert.equal(interaction.__pacilResponsePatched, true);
+  assert.equal(interaction.__pandaResponsePatched, true);
 
   // Reply via patched response
   await interaction.reply({ content: 'Patched Pong!' });

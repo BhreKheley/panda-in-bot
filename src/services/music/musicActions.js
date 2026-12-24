@@ -3,7 +3,7 @@ import { MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { successEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { botHasPermission } from '../../utils/permissionGuard.js';
-import { PacilBotError, ErrorTypes } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { getGuildMusicData, clearUpdateInterval } from './playerStore.js';
 import { canControlMusic, requireVoiceChannel, VOICE_CHANNEL_DENIAL } from './permissions.js';
 import {
@@ -27,7 +27,7 @@ function getConnectedLavalinkNodes(client) {
 
 export function assertLavalinkNodeAvailable(client) {
     if (!getConnectedLavalinkNodes(client).length) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Lavalink unavailable',
             ErrorTypes.CONFIGURATION,
             'Musik sedang tidak tersedia: tidak ada node Lavalink yang terhubung. Coba lagi sebentar, atau pasang node Lavalink milik sendiri (lihat docs/DEPLOY.md).',
@@ -37,7 +37,7 @@ export function assertLavalinkNodeAvailable(client) {
 
 function assertBotVoicePermissions(channel) {
     if (!channel) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Voice channel unavailable',
             ErrorTypes.CONFIGURATION,
             'Voice channel tidak ditemukan atau tidak dapat diakses.',
@@ -45,7 +45,7 @@ function assertBotVoicePermissions(channel) {
     }
 
     if (!botHasPermission(channel, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak])) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Missing voice permissions',
             ErrorTypes.PERMISSION,
             'Bot membutuhkan izin **Lihat Channel (View Channel)**, **Masuk (Connect)**, dan **Bicara (Speak)** di voice channel tersebut.',
@@ -78,7 +78,7 @@ async function waitForPlayerConnection(player) {
 
     if (!player.connection?.isReady) {
         player.destroy?.();
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Voice connection failed',
             ErrorTypes.NETWORK,
             'Koneksi audio ke voice channel belum berhasil terhubung (Discord voice handshake timeout). Pastikan bot memiliki izin View Channel, Connect, dan Speak di voice channel tersebut, lalu coba lagi.',
@@ -93,7 +93,7 @@ async function startPlayback(player) {
     } catch (error) {
         // Node Lavalink putus / sesi suara belum dikonfirmasi: buang player basi agar percobaan berikutnya bersih.
         player.destroy?.();
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Playback error: ${error?.message || error}`,
             ErrorTypes.NETWORK,
             'Koneksi ke server musik belum siap atau terputus (node Lavalink sedang tidak stabil). Coba lagi beberapa detik lagi.',
@@ -108,7 +108,7 @@ export function getPlayer(client, guildId) {
 
 export function assertRiffyAvailable(client) {
     if (!client.riffy) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Lavalink not configured',
             ErrorTypes.CONFIGURATION,
             'Music is unavailable — Lavalink is not configured.',
@@ -118,7 +118,7 @@ export function assertRiffyAvailable(client) {
 
 export function assertInVoice(member) {
     if (!requireVoiceChannel(member)) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Not in voice channel',
             ErrorTypes.USER_INPUT,
             'You need to be in a voice channel.',
@@ -128,7 +128,7 @@ export function assertInVoice(member) {
 
 export function assertCanControl(member, player) {
     if (!canControlMusic(member, player)) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Wrong voice channel',
             ErrorTypes.PERMISSION,
             VOICE_CHANNEL_DENIAL,
@@ -222,7 +222,7 @@ export async function joinVoiceChannel(client, interaction) {
 
 export async function playQuery(client, interaction, query) {
     if (YOUTUBE_URL_PATTERN.test(query)) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'YouTube URL blocked',
             ErrorTypes.USER_INPUT,
             'YouTube links are not supported. Try a song name instead.',
@@ -254,7 +254,7 @@ export async function playQuery(client, interaction, query) {
             }
         }
     } catch (error) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             `Lavalink resolve error: ${error?.message || error}`,
             ErrorTypes.NETWORK,
             'Gagal mencari atau memuat lagu dari server musik (Lavalink node sedang gangguan atau offline). Silakan coba lagi beberapa saat lagi.',
@@ -298,11 +298,11 @@ export async function playQuery(client, interaction, query) {
     ) {
         const track = tracks?.[0];
         if (!track) {
-            throw new PacilBotError('No results', ErrorTypes.USER_INPUT, 'No results found for that query.');
+            throw new PajriBotError('No results', ErrorTypes.USER_INPUT, 'No results found for that query.');
         }
 
         if (isDuplicateTrack(player, track)) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Duplicate track',
                 ErrorTypes.USER_INPUT,
                 `**${track.info.title}** is already in the queue or playing.`,
@@ -329,13 +329,13 @@ export async function playQuery(client, interaction, query) {
         };
     }
 
-    throw new PacilBotError('No results', ErrorTypes.USER_INPUT, `No results found. (loadType: ${loadType})`);
+    throw new PajriBotError('No results', ErrorTypes.USER_INPUT, `No results found. (loadType: ${loadType})`);
 }
 
 export async function skipTrack(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.current) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
     }
     assertCanControl(interaction.member, player);
     const title = player.current.info?.title || 'Unknown';
@@ -351,7 +351,7 @@ export async function skipTrack(client, interaction) {
 export async function stopPlayback(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
     }
     assertCanControl(interaction.member, player);
 
@@ -401,12 +401,12 @@ export async function applyResume(client, guildId) {
 export async function pausePlayback(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.current) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
     }
     assertCanControl(interaction.member, player);
 
     if (player.paused) {
-        throw new PacilBotError('Already paused', ErrorTypes.USER_INPUT, 'Playback is already paused.');
+        throw new PajriBotError('Already paused', ErrorTypes.USER_INPUT, 'Playback is already paused.');
     }
 
     await applyPause(client, interaction.guild.id);
@@ -416,12 +416,12 @@ export async function pausePlayback(client, interaction) {
 export async function resumePlayback(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.current) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
     }
     assertCanControl(interaction.member, player);
 
     if (!player.paused) {
-        throw new PacilBotError('Not paused', ErrorTypes.USER_INPUT, 'Playback is not paused.');
+        throw new PajriBotError('Not paused', ErrorTypes.USER_INPUT, 'Playback is not paused.');
     }
 
     await applyResume(client, interaction.guild.id);
@@ -431,7 +431,7 @@ export async function resumePlayback(client, interaction) {
 export async function shuffleQueue(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.queue?.length) {
-        throw new PacilBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is empty.');
+        throw new PajriBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is empty.');
     }
     assertCanControl(interaction.member, player);
     player.queue.shuffle();
@@ -443,7 +443,7 @@ export async function shuffleQueue(client, interaction) {
 export async function setLoopMode(client, interaction, mode) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
     }
     assertCanControl(interaction.member, player);
 
@@ -465,7 +465,7 @@ export async function toggleLoop(client, interaction) {
 export async function setVolume(client, interaction, volume) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
     }
     assertCanControl(interaction.member, player);
 
@@ -484,13 +484,13 @@ export async function adjustVolume(client, interaction, delta) {
 export async function seekTrack(client, interaction, seconds) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.current) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
     }
     assertCanControl(interaction.member, player);
 
     const info = player.current.info || {};
     if (info.isStream || info.isSeekable === false) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Not seekable',
             ErrorTypes.USER_INPUT,
             'This track cannot be seeked (it may be a live stream).',
@@ -499,7 +499,7 @@ export async function seekTrack(client, interaction, seconds) {
 
     const position = Math.max(0, seconds * 1000);
     if (info.length && position > info.length) {
-        throw new PacilBotError(
+        throw new PajriBotError(
             'Seek out of range',
             ErrorTypes.USER_INPUT,
             `You can only seek up to ${Math.floor(info.length / 1000)}s for this track.`,
@@ -514,13 +514,13 @@ export async function seekTrack(client, interaction, seconds) {
 export async function removeFromQueue(client, interaction, index) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.queue?.length) {
-        throw new PacilBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is empty.');
+        throw new PajriBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is empty.');
     }
     assertCanControl(interaction.member, player);
 
     const queueIndex = index - 1;
     if (queueIndex < 0 || queueIndex >= player.queue.length) {
-        throw new PacilBotError('Invalid index', ErrorTypes.USER_INPUT, `Invalid queue position. Queue has ${player.queue.length} track(s).`);
+        throw new PajriBotError('Invalid index', ErrorTypes.USER_INPUT, `Invalid queue position. Queue has ${player.queue.length} track(s).`);
     }
 
     const removed = player.queue[queueIndex];
@@ -532,14 +532,14 @@ export async function removeFromQueue(client, interaction, index) {
 export async function moveInQueue(client, interaction, from, to) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.queue?.length) {
-        throw new PacilBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is empty.');
+        throw new PajriBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is empty.');
     }
     assertCanControl(interaction.member, player);
 
     const fromIndex = from - 1;
     const toIndex = to - 1;
     if (fromIndex < 0 || fromIndex >= player.queue.length || toIndex < 0 || toIndex >= player.queue.length) {
-        throw new PacilBotError('Invalid index', ErrorTypes.USER_INPUT, 'Invalid queue positions.');
+        throw new PajriBotError('Invalid index', ErrorTypes.USER_INPUT, 'Invalid queue positions.');
     }
 
     const track = player.queue[fromIndex];
@@ -552,7 +552,7 @@ export async function moveInQueue(client, interaction, from, to) {
 export async function clearQueue(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.queue?.length) {
-        throw new PacilBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is already empty.');
+        throw new PajriBotError('Empty queue', ErrorTypes.USER_INPUT, 'The queue is already empty.');
     }
     assertCanControl(interaction.member, player);
     player.queue.clear();
@@ -563,7 +563,7 @@ export async function clearQueue(client, interaction) {
 export async function setAutoplay(client, interaction, enabled) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'Belum ada musik yang diputar. Pakai `/musik play` dulu ya.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'Belum ada musik yang diputar. Pakai `/musik play` dulu ya.');
     }
     assertCanControl(interaction.member, player);
 
@@ -592,7 +592,7 @@ export async function setTwentyFourSeven(client, interaction, enabled) {
 export function buildNowPlayingReply(client, guildId) {
     const player = getPlayer(client, guildId);
     if (!player?.current) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'Nothing is playing right now.');
     }
     const guildData = getGuildMusicData(guildId);
     return {
@@ -603,7 +603,7 @@ export function buildNowPlayingReply(client, guildId) {
 export function buildQueueReply(client, guildId, page = 0) {
     const player = getPlayer(client, guildId);
     if (!player) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'No active music player.');
     }
 
     const totalPages = Math.max(1, Math.ceil((player.queue?.length || 0) / getQueuePageSize()));
@@ -661,7 +661,7 @@ export async function leaveVoiceChannel(client, interaction) {
     const guildId = interaction.guild.id;
     const player = getPlayer(client, guildId);
     if (!player) {
-        throw new PacilBotError('No player', ErrorTypes.USER_INPUT, 'I am not in a voice channel.');
+        throw new PajriBotError('No player', ErrorTypes.USER_INPUT, 'I am not in a voice channel.');
     }
     assertCanControl(interaction.member, player);
 

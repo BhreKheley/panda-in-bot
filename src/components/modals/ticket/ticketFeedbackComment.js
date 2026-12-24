@@ -1,4 +1,4 @@
-import { pacilEmbed } from '../../../ui/pacil.js';
+import { pandaEmbed } from '../../../ui/panda.js';
 import { MessageFlags } from 'discord.js';
 import { getTicketData, saveTicketData } from '../../../utils/database.js';
 import { logger } from '../../../utils/logger.js';
@@ -7,7 +7,7 @@ import { logTicketFeedback } from '../../../utils/ticket/ticketLogging.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 
 function buildEmbed(title, description, color) {
-    return pacilEmbed()
+    return pandaEmbed()
         .setTitle(title)
         .setDescription(description)
         .setColor(color);

@@ -66,7 +66,7 @@ export async function createInitialHelpMenu(client, guildId = null) {
     const options = [
         {
             label: "📋 Semua Command (All Commands)",
-            description: `Daftar lengkap ${statusSummary.totalCommands} command bot Pacil Baik`,
+            description: `Daftar lengkap ${statusSummary.totalCommands} command Pajri`,
             value: ALL_COMMANDS_ID,
             emoji: "📋",
         },
@@ -81,7 +81,7 @@ export async function createInitialHelpMenu(client, guildId = null) {
         }),
     ];
 
-    const botName = client?.user?.username || "Pacil Baik";
+    const botName = client?.user?.username || "Pajri";
     const healthBadge = statusSummary.overallHealth === 'healthy'
         ? '🟢 **Semua Layanan Normal**'
         : statusSummary.overallHealth === 'degraded'
@@ -89,15 +89,15 @@ export async function createInitialHelpMenu(client, guildId = null) {
         : '🛠️ **Mode Pemeliharaan / Maintenance**';
 
     const embed = createEmbed({
-        title: `🎓 ${botName} — Pusat Bantuan & Direktori Command`,
+        title: `${botName}: bantuan dan daftar command`,
         description: [
-            `Halo warga Pacil! 👋 Bot **${botName}** hadir khusus untuk nemenin anak-anak Fasilkom UI di server **pacil baik** buat belajar, ngoding, denger musik, dan seru-seruan bareng di Discord.`,
+            `Gw **${botName}**. Command yang bisa lu pakai ada di menu bawah.`,
             '',
             `### 📡 Status Command Saat Ini`,
             `> ${healthBadge}`,
             `> 🟢 **${statusSummary.openCount}** Open / Aktif · 🔴 **${statusSummary.closedCount}** Closed · ⚠️ **${statusSummary.degradedCount}** Ada Kendala`,
             '',
-            `*💡 **Tips Indikator Status:** Command bertanda 🟢 siap dipakai tanpa kendala. Jika bertanda 🔴 atau ⚠️, berarti sedang ditutup/diperbaiki oleh tim dev Pacil Baik.*`,
+            `*💡 **Tips Indikator Status:** Command bertanda 🟢 siap dipakai tanpa kendala. Tanda 🔴 berarti ditutup. Tanda ⚠️ berarti sedang ada kendala.*`,
         ].join('\n'),
         color: statusSummary.overallHealth === 'healthy' ? 'primary' : 'warning',
         thumbnail: client.user?.displayAvatarURL?.({ size: 1024 }),
@@ -107,28 +107,28 @@ export async function createInitialHelpMenu(client, guildId = null) {
                 value: [
                     '**1. Buka Direktori** — Gunakan dropdown menu di bawah untuk memilih kategori fitur.',
                     '**2. Cek Status** — Klik tombol **Cek Status Bot** untuk melihat latensi, database, & kesehatan node musik.',
-                    '**3. Konfigurasi Server** — Pengurus server bisa menjalankan `/pacilsetup` (khusus Administrator).',
+                    '**3. Konfigurasi Server** — Pengurus server bisa menjalankan `/pengaturan` (khusus Administrator).',
                 ].join('\n'),
                 inline: false,
             },
             {
-                name: '⚡ Fitur Utama Pacil Baik',
+                name: 'Fitur utama',
                 value: [
-                    '• **🎵 Music**: Putar musik santai temen begadang nugas SDA / Basdat',
-                    '• **📊 Leveling**: Sistem XP ngobrol dan peringkat server',
-                    '• **🛡️ Moderasi & Log**: Jaga ketertiban server pacil baik tetap aman & kondusif',
-                    '• **🎉 Giveaway & Birthday**: Rayakan ulang tahun & event angkatan',
+                    '• **Musik**: Putar lagu di channel suara',
+                    '• **Level**: XP dari diskusi dan peringkat server',
+                    '• **Tiket**: Bantuan privat dengan tim staf',
+                    '• **Acara**: Polling, giveaway, dan hitung mundur',
                 ].join('\n'),
                 inline: false,
             },
             {
-                name: '💻 Dukungan & Info',
-                value: `-# Dibuat dengan bangga untuk mahasiswa Fasilkom UI • Gunakan \`/\` atau prefix \`!\``,
+                name: 'Cara memanggil',
+                value: `-# Gunakan \`/\` atau prefix \`!\``,
                 inline: false,
             },
         ],
         footer: {
-            text: "Pacil Baik • Fasilkom UI",
+            text: "Panda.in",
         },
         timestamp: true,
     });
@@ -180,7 +180,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName("help")
-        .setDescription("Menampilkan menu bantuan dan status seluruh command bot Pacil Baik"),
+        .setDescription("Menampilkan menu bantuan dan status seluruh command Pajri"),
 
     async execute(interaction, guildConfig, client) {
         await InteractionHelper.safeDefer(interaction);
@@ -201,9 +201,9 @@ export default {
 
                 const closedEmbed = createEmbed({
                     title: "Menu Bantuan Ditutup",
-                    description: "Sesi menu bantuan telah berakhir karena timeout. Ketik `/pacil bantuan` lagi kapan saja saat butuh bantuan!",
+                    description: "Sesi menu bantuan telah berakhir karena timeout. Ketik `/panda bantuan` lagi kapan saja saat butuh bantuan!",
                     color: "secondary",
-                    footer: { text: "Pacil Baik • Fasilkom UI" },
+                    footer: { text: "Panda.in" },
                 });
 
                 await InteractionHelper.safeEditReply(interaction, {

@@ -1,6 +1,6 @@
-// Sticky message: pesan embed Pacil yang selalu dipost ulang di bagian bawah channel.
+// Sticky message: pesan embed yang selalu dipost ulang di bagian bawah channel.
 
-import { pacilPanel } from '../ui/pacil.js';
+import { pandaPanel } from '../ui/panda.js';
 import { Mutex } from '../utils/mutex.js';
 import { logger } from '../utils/logger.js';
 import { createStickyScheduler, stickyCacheKey } from './stickyLogic.js';
@@ -76,13 +76,13 @@ export async function removeSticky(client, guildId, channelId, channel = null) {
 }
 
 export function buildStickyEmbed(sticky) {
-  return pacilPanel({
+  return pandaPanel({
     title: sticky.title || 'Pesan Tersemat',
     icon: '📌',
     description: sticky.content,
     color: sticky.color || undefined,
     tone: 'accent',
-    footer: 'Sticky • Pacil Baik',
+    footer: 'Sticky • Panda.in',
   });
 }
 

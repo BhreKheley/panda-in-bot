@@ -4,7 +4,7 @@ import confession from './confession.js';
 
 export default buildComposite({
   name: 'menfess',
-  description: 'Kirim menfess anonim ke warga Pacil',
+  description: 'Kirim menfess anonim ke anggota server',
   category: 'Community',
   entries: [
     { kind: 'sub', name: 'kirim', description: 'Tulis dan kirim menfess anonim', module: confession, category: 'Community', from: 'send' },

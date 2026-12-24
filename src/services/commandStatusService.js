@@ -1,4 +1,6 @@
-import { isCommandEnabled } from './commandAccessService.js';
+import { disabledModuleFor, isCommandEnabledInConfig } from './commandAccessService.js';
+import { getGuildConfig } from './config/guildConfig.js';
+import { moduleOffMessage } from '../config/modules.js';
 import { isCommandCategoryEnabled, isMaintenanceMode } from '../config/bot.js';
 import { logger } from '../utils/logger.js';
 
@@ -82,7 +84,7 @@ export function recordCommandSuccess(commandName) {
 /**
  * Set a manual global status for a command (e.g. closed or maintenance).
  */
-export function setGlobalCommandStatus(commandName, status, reason = null, updatedBy = 'Admin Pacil Baik') {
+export function setGlobalCommandStatus(commandName, status, reason = null, updatedBy = 'Admin Panda.in') {
   const key = String(commandName).toLowerCase().trim();
   if (status === CommandStatus.OPEN) {
     globalOverrides.delete(key);
@@ -196,12 +198,12 @@ export async function getCommandStatus(client, commandName, guildId = null, cate
 
   // 4. Check guild-level disable
   let isGuildDisabled = false;
+  let offModule = null;
   if (guildId && client) {
     try {
-      const enabledInGuild = await isCommandEnabled(client, guildId, normalized, resolvedCategory);
-      if (!enabledInGuild) {
-        isGuildDisabled = true;
-      }
+      const config = await getGuildConfig(client, guildId);
+      offModule = disabledModuleFor(config, normalized);
+      isGuildDisabled = !isCommandEnabledInConfig(config, normalized, resolvedCategory);
     } catch {
       // Ignore guild config fetch error in status calculation
     }
@@ -214,11 +216,12 @@ export async function getCommandStatus(client, commandName, guildId = null, cate
       icon: STATUS_ICONS[CommandStatus.CLOSED],
       label: STATUS_LABELS[CommandStatus.CLOSED],
       isOpen: false,
-      reason: 'Command ini dinonaktifkan untuk server ini.',
+      reason: offModule ? moduleOffMessage(offModule) : 'Command ini dinonaktifkan untuk server ini.',
       lastError: null,
       lastErrorTime: null,
       errorCount: 0,
       isGuildDisabled: true,
+      isModuleOff: Boolean(offModule),
       isGlobalOverride: false,
     };
   }
@@ -286,6 +289,8 @@ export async function getSystemStatusSummary(client, guildId = null) {
       const category = command.category || 'Core';
 
       const status = await getCommandStatus(client, cmdName, guildId, category);
+      // Modul yang sengaja mati bukan gangguan, jadi tidak ikut dihitung.
+      if (status.isModuleOff) continue;
       allCommands.push({
         ...status,
         category,

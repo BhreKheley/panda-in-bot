@@ -1,8 +1,7 @@
-import { botConfig, getColor } from '../../config/bot.js';
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, AttachmentBuilder } from 'discord.js';
-import { createEmbed, infoEmbed, successEmbed } from '../../utils/embeds.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
-import { renderVerifyGuideCard } from '../../utils/imageGenerator.js';
+import { botConfig } from '../../config/bot.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
+import { infoEmbed, successEmbed } from '../../utils/embeds.js';
+import { buildVerificationPanelMessage } from '../../ui/verificationPanel.js';
 import { getGuildConfig, setGuildConfig } from '../../services/config/guildConfig.js';
 import { withErrorHandling, createError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import { removeVerification, verifyUser } from '../../services/verificationService.js';
@@ -185,44 +184,12 @@ async function handleSetup(interaction, guild, client) {
 
     await InteractionHelper.safeDefer(interaction);
 
-    const cardBuffer = await renderVerifyGuideCard({ guildName: guild.name });
-    const file = new AttachmentBuilder(cardBuffer, { name: 'verify-guide.png' });
-
-    const verifyEmbed = buildPacilEmbed({
-        title: "PORTAL VERIFIKASI MAHASISWA UI",
-        icon: "🎓",
-        description: message || "Selamat datang di server komunitas **pacil baik**! Untuk menjaga keamanan dan kenyamanan berinteraksi, silakan lakukan verifikasi status mahasiswa kamu melalui portal resmi **SSO UI**.",
-        tone: "gold",
-        image: "attachment://verify-guide.png",
-        fields: [
-            {
-                name: "Perlindungan & Keamanan",
-                value: "Autentikasi dilakukan langsung di portal resmi `sso.ui.ac.id`. Bot tidak dapat melihat password SSO kamu.",
-                inline: false,
-            },
-            {
-                name: "Role Otomatis yang Didapat",
-                value: "• **Warga Pacil** (Role Utama)\n• **Program Studi** (Ilmu Komputer / Sistem Informasi)\n• **Angkatan** (Tahun Masuk Mahasiswa)",
-                inline: false,
-            }
-        ]
-    });
-
-    const verifyButton = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-            .setCustomId("verify_user")
-            .setLabel("Mulai Verifikasi SSO UI")
-            .setStyle(ButtonStyle.Success)
-            .setEmoji("🔐")
+    const verifyMessage = await verificationChannel.send(
+        await buildVerificationPanelMessage(guild, { message, buttonText })
     );
 
-    const verifyMessage = await verificationChannel.send({
-        embeds: [verifyEmbed],
-        components: [verifyButton],
-        files: [file],
-    });
-
     guildConfig.verification = {
+        ...guildConfig.verification,
         enabled: true,
         channelId: verificationChannel.id,
         messageId: verifyMessage.id,

@@ -4,7 +4,7 @@ import birthday from './birthday.js';
 
 export default buildComposite({
   name: 'ultah',
-  description: 'Simpan dan lihat ulang tahun warga Pacil',
+  description: 'Simpan dan lihat ulang tahun anggota',
   category: 'Birthday',
   entries: [
     { kind: 'flatten', module: birthday, category: 'Birthday', only: ['set', 'info', 'list', 'remove', 'next'] },

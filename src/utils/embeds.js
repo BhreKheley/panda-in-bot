@@ -1,16 +1,16 @@
 // embeds.js
 
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 
 /**
- * Pembungkus kompatibilitas: semua embed dibangun oleh buildPacilEmbed (src/ui/pacil.js)
+ * Pembungkus kompatibilitas: semua embed dibangun oleh buildPandaEmbed (src/ui/panda.js)
  * sehingga warna, footer, dan pembersih teks seragam di seluruh bot.
  */
 export function createEmbed({
   title = '', description = '', color = 'primary', fields = [], author = null,
   footer = null, thumbnail = null, image = null, timestamp = true, url = null,
 } = {}) {
-  return buildPacilEmbed({
+  return buildPandaEmbed({
     title: title || undefined,
     description: description || undefined,
     color,
@@ -25,9 +25,9 @@ export function createEmbed({
 }
 
 /**
- * Creates an aesthetic Pacil Baik embed with UI Makara / Fasilkom Navy accents.
+ * Creates an embed in the Panda.in palette.
  */
-export function createPacilEmbed({
+export function createPandaEmbed({
   title = '',
   description = '',
   color = 'primary',

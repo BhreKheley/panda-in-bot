@@ -1,7 +1,7 @@
-// Kebijakan moderasi per server (dapat diubah di /pacilsetup → Moderasi):
+// Kebijakan moderasi per server (dapat diubah di /pengaturan → Moderasi):
 // DM ke member saat dikenai tindakan, dan eskalasi otomatis dari jumlah peringatan.
 
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { logModerationAction } from '../../utils/moderation.js';
 import { logger } from '../../utils/logger.js';
 
@@ -36,7 +36,7 @@ export async function notifyModerationTarget({ guild, user, action, reason, deta
   try {
     const p = policy ?? await getModerationPolicy(guild.client, guild.id);
     if (!p.dmOnAction || !user || user.bot) return false;
-    const embed = buildPacilEmbed({
+    const embed = buildPandaEmbed({
       title: `${ACTION_LABEL[action] ?? 'Tindakan Moderasi'} di ${guild.name}`,
       description: 'Pesan otomatis dari moderator server.',
       tone: action === 'warn' ? 'warning' : 'error',
@@ -59,7 +59,7 @@ export async function notifyModerationTarget({ guild, user, action, reason, deta
 export async function applyWarnEscalation({ guild, member, totalCount, policy, reason }) {
   const esc = policy.escalation;
   if (!esc?.enabled || !member) return null;
-  const botTag = guild.client.user?.tag ?? 'Pacil Bot';
+  const botTag = guild.client.user?.tag ?? 'Pajri';
   try {
     if (esc.kickAt > 0 && totalCount >= esc.kickAt) {
       if (!member.kickable) return `⚠️ Eskalasi: batas kick (${esc.kickAt}) tercapai, tetapi bot tidak bisa mengeluarkan member ini.`;

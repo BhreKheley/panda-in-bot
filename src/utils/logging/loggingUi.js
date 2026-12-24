@@ -106,7 +106,7 @@ export function createLoggingMainMenuSelect() {
           .setEmoji('📝'),
         new StringSelectMenuOptionBuilder()
           .setLabel('Set Reports Channel')
-          .setDescription('User reports filed via /pacil lapor')
+          .setDescription('User reports filed via /panda lapor')
           .setValue('set:reports')
           .setEmoji('🚨'),
         new StringSelectMenuOptionBuilder()

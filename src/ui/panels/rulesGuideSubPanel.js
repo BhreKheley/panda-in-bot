@@ -5,58 +5,55 @@ import {
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { applyGuideOverride, getGuideOverrides } from '../../services/guideService.js';
 
 export const GUIDE_PAGES = {
   server: {
-    title: '🗺️ Panduan Server Pacil Baik (Fasilkom UI)',
+    title: 'Panduan Server Panda.in',
     description:
-      'Selamat datang di server komunitas mahasiswa Fakultas Ilmu Komputer Universitas Indonesia!\n\n' +
-      '• **Tujuan Server:** Sebagai wadah komunikasi, belajar bareng, diskusi akademik, dan silaturahmi antar angkatan Fasilkom UI.\n' +
-      '• **Channel Penting:**\n' +
-      '  - `#start-here` / `#verifikasi` — Verifikasi status mahasiswa UI.\n' +
-      '  - `#announcement` — Pengumuman resmi akademik/kepanitiaan.\n' +
-      '  - `#general` — Tempat ngobrol santai antar warga Pacil.\n' +
-      '  - `#tugas-diskusi` — Tanya jawab seputar materi kuliah (Alpro, DAA, PBP, Basdat, dll).',
-    tone: 'navy',
+      'Panda.in adalah komunitas belajar untuk persiapan UTBK-SNBT 2027.\n\n' +
+      '• **Tujuan server:** Tempat belajar bareng, membahas soal, dan saling mengingatkan jadwal.\n' +
+      '• **Mulai dari mana:** Baca tata tertib, ambil role yang sesuai, lalu buka channel belajar.\n' +
+      '• **Bertanya:** Tulis soal, langkah yang sudah dicoba, dan bagian yang belum jelas.',
+    tone: 'panel',
   },
   roles: {
-    title: '🎭 Panduan Peran & Angkatan (Roles)',
+    title: 'Panduan Role',
     description:
-      'Di Pacil Baik, role digunakan untuk mempermudah koordinasi kelas dan angkatan:\n\n' +
-      '• **Role Angkatan:** Menandakan tahun masuk (misal: 2021, 2022, 2023, 2024).\n' +
-      '• **Role Program Studi:** Ilmu Komputer (Ilkom) & Sistem Informasi (SI).\n' +
-      '• **Role Minat:** Web Dev, Mobile, AI/ML, Cyber Security, UI/UX, Game Dev.\n' +
-      '• **Cara Ambil Role:** Kunjungi channel `#reaction-roles` atau gunakan dashboard verifikasi.',
-    tone: 'gold',
+      'Role menentukan akses channel dan pengingat yang diterima.\n\n' +
+      '• **Mengambil role:** Buka channel pilihan role, lalu pilih yang sesuai.\n' +
+      '• **Melepas role:** Pilih role yang sama sekali lagi.\n' +
+      '• **Role tim:** Role staf dan moderator hanya diberikan oleh admin.',
+    tone: 'accent',
   },
   voice: {
-    title: '🔊 Panduan Voice Channel & Circle Room',
+    title: 'Panduan Ruang Suara',
     description:
-      'Server ini dilengkapi sistem otomatisasi ruang suara:\n\n' +
-      '• **Join to Create (JTC):** Masuk ke channel `➕ Buat Voice Room` untuk membuat ruang sementara otomatis. Pemilik room dapat mengunci, mengubah bitrate, atau membatasi user.\n' +
-      '• **Private Circle:** Butuh ruang privat untuk kelompok tugas semester? Gunakan `/circle request` atau tekan tombol di `#circle-hub` untuk membuat kategori privat beserta role dan text/voice channel terisolasi!',
-    tone: 'navy',
+      'Ruang suara sementara dapat dibuat oleh semua anggota.\n\n' +
+      '• **Membuat ruang:** Masuk ke channel suara pembuat ruang. Bot membuat ruang baru dan memindahkan anggota ke sana.\n' +
+      '• **Mengatur ruang:** Pemilik ruang dapat mengunci, mengganti nama, dan membatasi jumlah orang lewat panel di chat ruang.\n' +
+      '• **Penghapusan:** Ruang dihapus otomatis setelah kosong.',
+    tone: 'panel',
   },
   ticket: {
-    title: '🎫 Panduan Bantuan & Tiket (Support)',
+    title: 'Panduan Tiket Bantuan',
     description:
-      'Jika kamu mengalami kendala teknis, butuh bantuan moderator, atau ingin melaporkan pelanggaran:\n\n' +
-      '• Buka tiket via `#bantuan-tiket`.\n' +
-      '• Jelaskan masalahmu secara detail dan sopan.\n' +
-      '• Moderator atau Admin server akan segera merespons tiketmu secara privat.',
-    tone: 'gold',
+      'Tiket dipakai untuk kendala teknis, bantuan moderator, dan laporan pelanggaran.\n\n' +
+      '• Buka tiket lewat tombol di channel bantuan.\n' +
+      '• Jelaskan masalahnya dengan rinci dan sertakan bukti bila ada.\n' +
+      '• Isi tiket hanya dapat dibaca oleh pembuat tiket dan tim staf.',
+    tone: 'accent',
   },
   bot: {
-    title: '🤖 Panduan Fitur Pacil Bot',
+    title: 'Panduan Fitur Pajri',
     description:
-      'Perintah-perintah unggulan yang dapat kamu gunakan:\n\n' +
-      '• `/circle [request|add|remove|leave|delete]` — Manajemen kelompok/circle privat.\n' +
-      '• `/menfess kirim` — Kirim menfess kampus terstruktur (From, To, Message).\n' +
-      '• `/musik play <lagu>` — Memutar musik berkualitas tinggi di voice channel.\n' +
-      '• `/pacil panduan` — Membuka kembali menu panduan interaktif ini kapan saja.',
-    tone: 'navy',
+      'Command yang sering dipakai:\n\n' +
+      '• `/level rank`: melihat level dan XP.\n' +
+      '• `/musik play <lagu>`: memutar musik di channel suara.\n' +
+      '• `/panda bantuan`: melihat semua command.\n' +
+      '• `/panda panduan`: membuka panduan ini lagi.',
+    tone: 'panel',
   },
 };
 
@@ -64,7 +61,7 @@ export function renderRulesGuidePublicEmbed(category = 'server', overrides = {})
   const key = GUIDE_PAGES[category] ? category : 'server';
   const page = applyGuideOverride(GUIDE_PAGES[key], overrides[key]);
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: page.title,
     description: page.description,
     tone: page.tone,
@@ -77,17 +74,17 @@ export function renderRulesGuidePublicEmbed(category = 'server', overrides = {})
     .addOptions(
       new StringSelectMenuOptionBuilder()
         .setLabel('Navigasi Server')
-        .setDescription('Channel penting & pengenalan Pacil Baik')
+        .setDescription('Channel penting & pengenalan Panda.in')
         .setValue('server')
         .setEmoji('🗺️'),
       new StringSelectMenuOptionBuilder()
-        .setLabel('Peran & Angkatan (Roles)')
-        .setDescription('Role Ilkom, SI, angkatan, & minat bidang')
+        .setLabel('Role')
+        .setDescription('Cara mengambil dan melepas role')
         .setValue('roles')
         .setEmoji('🎭'),
       new StringSelectMenuOptionBuilder()
-        .setLabel('Voice & Circle Room')
-        .setDescription('Join-to-Create & Private Circle nugas')
+        .setLabel('Ruang Suara')
+        .setDescription('Cara membuat dan mengatur ruang')
         .setValue('voice')
         .setEmoji('🔊'),
       new StringSelectMenuOptionBuilder()
@@ -97,7 +94,7 @@ export function renderRulesGuidePublicEmbed(category = 'server', overrides = {})
         .setEmoji('🎫'),
       new StringSelectMenuOptionBuilder()
         .setLabel('Daftar Fitur Bot')
-        .setDescription('Command confession, musik, & utilitas')
+        .setDescription('Command yang sering dipakai')
         .setValue('bot')
         .setEmoji('🤖')
     );
@@ -109,17 +106,17 @@ export function renderRulesGuidePublicEmbed(category = 'server', overrides = {})
 export async function renderRulesGuideSubPanel(client, guild, { notice = null } = {}) {
   const overrides = await getGuideOverrides(client, guild.id);
   const edited = Object.keys(overrides).filter((k) => GUIDE_PAGES[k]);
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: '📜 Sub-Panel: Rules & Interactive Guide',
     description:
       (notice ? `${notice}\n\n` : '') +
-      'Kelola panduan interaktif mahasiswa dan tata tertib server Pacil Baik Fasilkom UI.\n\n' +
+      'Kelola panduan interaktif dan tata tertib server.\n\n' +
       'Gunakan tombol di bawah untuk memasang pesan embed peraturan resmi (Community Guidelines & Server Etiquette) atau panel panduan interaktif.',
-    tone: 'gold',
+    tone: 'accent',
     fields: [
       {
         name: '🛡️ Tata Tertib (Rules)',
-        value: 'Terbagi menjadi 2 pilar:\n1. **Community Guidelines** (Inklusivitas, anti-SARA, larangan plagiarisme kode).\n2. **Server Etiquette** (Gunakan channel sesuai topik, hargai privasi, no spam/doxxing).',
+        value: 'Terbagi menjadi 2 pilar:\n1. **Community Guidelines** (Saling menghargai, anti-SARA, kejujuran belajar).\n2. **Server Etiquette** (Gunakan channel sesuai topik, hargai privasi, no spam/doxxing).',
         inline: false,
       },
       {
@@ -133,14 +130,14 @@ export async function renderRulesGuideSubPanel(client, guild, { notice = null } 
         inline: false,
       },
     ],
-    footer: 'Makara Fasilkom UI • Pacil Bot',
+    footer: 'Panda.in',
   });
 
   const editor = new StringSelectMenuBuilder()
     .setCustomId('setup:guide:edit')
     .setPlaceholder('Edit isi halaman panduan…')
     .addOptions(Object.entries(GUIDE_PAGES).map(([value, page]) => new StringSelectMenuOptionBuilder()
-      .setLabel(page.title.replace(/^\S+\s/, '').slice(0, 100)).setValue(value).setDescription(overrides[value] ? 'Sudah disesuaikan' : 'Isi bawaan')));
+      .setLabel(page.title.slice(0, 100)).setValue(value).setDescription(overrides[value] ? 'Sudah disesuaikan' : 'Isi bawaan')));
   const editorRow = new ActionRowBuilder().addComponents(editor);
 
   const buttonRow = new ActionRowBuilder().addComponents(

@@ -13,7 +13,7 @@ test('Overhaul Phase 3: Consolidated Commands & UI Consistency Suite', async (t)
 
   const mockGuild = {
     id: 'g-test-mod',
-    name: 'Fasilkom UI Test Guild',
+    name: 'Panda.in Test Guild',
     ownerId: 'u-owner',
     channels: { cache: new Map() },
     memberCount: 150,
@@ -31,7 +31,7 @@ test('Overhaul Phase 3: Consolidated Commands & UI Consistency Suite', async (t)
           toString: () => '<@u-target>',
         }],
       ]),
-      fetch: async () => new Map([['u-target', { id: 'u-target', user: { id: 'u-target', tag: 'MabaPacil#0001' } }]]),
+      fetch: async () => new Map([['u-target', { id: 'u-target', user: { id: 'u-target', tag: 'AnggotaPanda#0001' } }]]),
       me: {
         id: 'bot-id',
         roles: { highest: { position: 10 } },
@@ -65,7 +65,7 @@ test('Overhaul Phase 3: Consolidated Commands & UI Consistency Suite', async (t)
 
     // Test execute warn
     let repliedPayload = null;
-    const fakeTarget = { id: 'u-target', username: 'MabaPacil', tag: 'MabaPacil#0001', toString: () => '<@u-target>' };
+    const fakeTarget = { id: 'u-target', username: 'AnggotaPanda', tag: 'AnggotaPanda#0001', toString: () => '<@u-target>' };
     const fakeInteraction = {
       id: 'i-mock-warn',
       createdTimestamp: Date.now(),
@@ -140,7 +140,7 @@ test('Overhaul Phase 3: Consolidated Commands & UI Consistency Suite', async (t)
       deferred: false,
       replied: false,
       guild: mockGuild,
-      user: { id: 'u-admin', username: 'AdminPacil' },
+      user: { id: 'u-admin', username: 'AdminPanda' },
       member: {
         permissions: { has: () => true },
       },
@@ -162,7 +162,7 @@ test('Overhaul Phase 3: Consolidated Commands & UI Consistency Suite', async (t)
       replied: false,
       guildId: mockGuild.id,
       guild: mockGuild,
-      user: { id: 'u-target', username: 'MabaPacil' },
+      user: { id: 'u-target', username: 'AnggotaPanda' },
       deferReply: async () => { fakeInteraction.deferred = true; },
       editReply: async (p) => { replyPayload = p; fakeInteraction.replied = true; },
     };

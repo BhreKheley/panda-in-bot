@@ -1,5 +1,5 @@
 /**
- * MockInteraction - Full-fidelity Discord.js Interaction mock for Pacil-Bot offline test suite.
+ * MockInteraction - Full-fidelity Discord.js Interaction mock for Pajri offline test suite.
  * Supports ChatInputCommand, Button, SelectMenu, and ModalSubmit interactions.
  */
 
@@ -45,7 +45,7 @@ export class MockInteraction {
     this.client = client;
 
     // Entities initialization
-    this.guild = guild instanceof MockGuild ? guild : new MockGuild(guild || { id: 'mock-guild-1', name: 'Pacil Fasilkom UI' });
+    this.guild = guild instanceof MockGuild ? guild : new MockGuild(guild || { id: 'mock-guild-1', name: 'Panda.in Uji' });
     this.guildId = this.guild.id;
 
     if (user instanceof MockUser) {
@@ -53,7 +53,7 @@ export class MockInteraction {
     } else if (typeof user === 'object' && user !== null) {
       this.user = new MockUser(user);
     } else {
-      this.user = new MockUser({ id: 'mock-user-1', username: 'PacilUser' });
+      this.user = new MockUser({ id: 'mock-user-1', username: 'PandaUser' });
     }
 
     if (member instanceof MockGuildMember) {

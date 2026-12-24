@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { buildPacilEmbed } from '../pacil.js';
+import { buildPandaEmbed } from '../panda.js';
 import { getModerationPolicy } from '../../services/moderation/moderationPolicy.js';
 
 export async function renderModerationSubPanel(client, guild, { notice = null } = {}) {
@@ -7,13 +7,13 @@ export async function renderModerationSubPanel(client, guild, { notice = null } 
   const esc = policy.escalation;
   const on = (v) => (v ? '✅ Aktif' : '⛔ Nonaktif');
 
-  const embed = buildPacilEmbed({
+  const embed = buildPandaEmbed({
     title: '🛡️ Moderasi',
     description: [
       notice,
       'Kebijakan otomatis untuk `/mod warn`, `/mod timeout`, `/mod kick`, dan `/mod ban`. Channel log moderasi diatur di modul **Fitur Lainnya → Logging**.',
     ].filter(Boolean).join('\n\n'),
-    tone: 'navy',
+    tone: 'panel',
     fields: [
       { name: 'DM ke Member', value: `${on(policy.dmOnAction)}\nMember diberi tahu alasan saat dikenai tindakan.`, inline: false },
       {
@@ -26,14 +26,14 @@ export async function renderModerationSubPanel(client, guild, { notice = null } 
         inline: false,
       },
       {
-        name: '📋 Template Alasan Pelanggaran (Fasilkom UI Standard)',
+        name: 'Template alasan pelanggaran',
         value: [
           '• **Spam**: Pesan berulang / flood teks / mention massal',
           '• **Harassment**: Ujaran kebencian / provokasi tidak etis',
           '• **NSFW**: Konten tidak pantas / materi eksplisit',
-          '• **Akademik**: Joki tugas / plagiarisme / kebocoran soal kuis',
+          '• **Joki**: Joki / bocoran soal / penjiplakan',
           '• **Iklan**: Promosi liar / tautan tanpa izin pengurus',
-          '• **Impersonation**: Meniru civitas akademika / asdos / dosen',
+          '• **Impersonation**: Meniru staf, mentor, atau anggota lain',
           '• **Voice**: Gangguan voice channel / soundboard spam',
           '*(Tersedia otomatis via autocomplete pada `/mod warn`, `/mod timeout`, `/mod kick`, `/mod ban`)*',
         ].join('\n'),

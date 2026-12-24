@@ -4,7 +4,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 
 /**
  * Builds the Staff List embed from current guild members.
@@ -37,7 +37,7 @@ export async function buildStaffListEmbed(guild) {
       !m.user.bot &&
       !admins.has(m.id) &&
       !mods.has(m.id) &&
-      m.roles.cache.some((r) => /support|helper|asdos|mentor|akademik|asisten/i.test(r.name))
+      m.roles.cache.some((r) => /support|helper|mentor|tutor|pengajar/i.test(r.name))
   );
 
   const formatList = (col) => {
@@ -56,25 +56,25 @@ export async function buildStaffListEmbed(guild) {
       .join('\n');
   };
 
-  return buildPacilEmbed({
-    title: '🏛️ STRUKTUR STAFF FASILKOM UI',
+  return buildPandaEmbed({
+    title: 'Daftar staf Panda.in',
     description:
-      'Berikut adalah daftar tim pengurus, moderator, dan mentor akademik yang siap membantumu di server Pacil.\n\n' +
-      'Silakan hubungi staff jika menemukan kendala atau butuh bantuan.',
-    tone: 'gold',
+      'Daftar admin, moderator, dan mentor di server ini.\n\n' +
+      'Hubungi staf bila menemukan kendala.',
+    tone: 'accent',
     fields: [
       {
-        name: '👑 Server Administrators / BPH',
+        name: 'Admin',
         value: formatList(admins),
         inline: false,
       },
       {
-        name: '🛡️ Moderator Tim Ketertiban',
+        name: 'Moderator',
         value: formatList(mods),
         inline: false,
       },
       {
-        name: '🎓 Academic Mentors & Support Desk',
+        name: 'Mentor dan bantuan',
         value: formatList(supports),
         inline: false,
       },
@@ -87,7 +87,7 @@ export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('staff')
-    .setDescription('Tampilkan daftar pengurus dan staff komunitas Fasilkom UI')
+    .setDescription('Tampilkan daftar admin, moderator, dan mentor')
     .addSubcommand((sub) =>
       sub
         .setName('view')

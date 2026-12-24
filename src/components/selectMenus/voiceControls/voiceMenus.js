@@ -4,7 +4,7 @@ import {
   resetUser, transferOwner,
 } from '../../../services/voiceRoomService.js';
 import { RTC_REGIONS, regionLabel, userActionDecision } from '../../../services/voiceRoomLogic.js';
-import { pacilId } from '../../../ui/pacil.js';
+import { pandaId } from '../../../ui/panda.js';
 import { logger } from '../../../utils/logger.js';
 
 const ephemeral = { flags: MessageFlags.Ephemeral };
@@ -52,7 +52,7 @@ const voiceMenu = {
       const spec = ACTION_TEXT[value];
       if (!spec) return interaction.deferUpdate();
       const picker = new UserSelectMenuBuilder()
-        .setCustomId(pacilId('voiceUser', value, channelId))
+        .setCustomId(pandaId('voiceUser', value, channelId))
         .setPlaceholder('Pilih pengguna…')
         .setMinValues(1)
         .setMaxValues(spec.multi ? 5 : 1);

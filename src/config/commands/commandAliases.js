@@ -6,8 +6,8 @@
 export const commandAliases = {
 
     // Nilai boleh berisi subcommand ("level rank"); messageCreate memecahnya.
-    'help': 'pacil bantuan',
-    'h': 'pacil bantuan',
+    'help': 'panda bantuan',
+    'h': 'panda bantuan',
 
     // Moderasi hanya lewat slash command /mod (lihat docs/ARSITEKTUR.md, Fase 1).
 
@@ -18,7 +18,7 @@ export const commandAliases = {
     'lb': 'level top',
     'top': 'level top',
 
-    // Info member/server ada di subcommand group /pacil info, yang hanya bisa lewat slash.
+    // Info member/server ada di subcommand group /panda info, yang hanya bisa lewat slash.
 
     'bd': 'ultah',
     'bday': 'ultah',

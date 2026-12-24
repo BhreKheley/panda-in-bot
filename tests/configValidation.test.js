@@ -227,7 +227,7 @@ describe('M2 Config Audit & Schema Hardening Test Suite', () => {
           disabledCommands: 'not-an-object',
         });
       }, (err) => {
-        return err.name === 'PacilBotError' && err.message.includes('Invalid guild configuration');
+        return err.name === 'PajriBotError' && err.message.includes('Invalid guild configuration');
       });
     });
   });

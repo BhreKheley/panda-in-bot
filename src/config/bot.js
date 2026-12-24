@@ -17,7 +17,7 @@ export const botConfig = {
     activities: [
       {
         name: "Custom Status",
-        state: "Nemenin anak Pacil ngoding 💻 | /pacil bantuan",
+        state: "Ngantuk, tapi masih buka soal | /panda bantuan",
         type: 4,
       },
     ],
@@ -85,70 +85,57 @@ export const botConfig = {
   // IMPORTANT: This is the SINGLE SOURCE OF TRUTH for all bot colors
   embeds: {
     colors: {
-      // Main brand colors (Kuning Makara UI & Biru Fasilkom Navy).
-      primary: "#f2a900",
-      secondary: "#0d3a73",
-      pacilNavy: "#0d3a73",
-      makaraGold: "#f2a900",
+      // Palet Panda.in (CLAUDE.md). Jangan menambah warna di luar palet ini.
+      primary: "#6763E2",
+      secondary: "#101239",
+      ink: "#101239",
+      brand: "#6763E2",
 
-      // Standard status colors for success/error/warning/info messages.
-      success: "#10B981",
-      error: "#EF4444",
-      warning: "#F59E0B",
-      info: "#0284C7",
+      // Status. Palet tidak punya hijau, jadi sukses memakai ungu dan penanda teks di judul.
+      success: "#6763E2",
+      error: "#D94848",
+      warning: "#F5C443",
+      info: "#C3BFF5",
 
-      // Neutral utility colors.
-      light: "#FFFFFF",
-      dark: "#0F172A",
-      gray: "#94A3B8",
-
-      // Discord-style palette shortcuts.
-      blurple: "#5865F2",
-      green: "#10B981",
-      yellow: "#F59E0B",
-      fuchsia: "#EC4899",
-      red: "#EF4444",
-      black: "#0F172A",
-
-      // Feature-specific colors.
+      // Warna khusus fitur.
       giveaway: {
-        active: "#10B981",
-        ended: "#EF4444",
+        active: "#6763E2",
+        ended: "#D94848",
       },
       ticket: {
-        open: "#10B981",
-        claimed: "#F59E0B",
-        closed: "#EF4444",
-        pending: "#94A3B8",
+        open: "#6763E2",
+        claimed: "#F5C443",
+        closed: "#D94848",
+        pending: "#C3BFF5",
       },
-      birthday: "#EC4899",
-      moderation: "#8B5CF6",
+      birthday: "#C3BFF5",
+      moderation: "#6763E2",
 
-      // Ticket priority color mapping.
+      // Prioritas tiket.
       priority: {
-        none: "#94A3B8",
-        low: "#0284C7",
-        medium: "#10B981",
-        high: "#F59E0B",
-        urgent: "#EF4444",
+        none: "#ECEBFC",
+        low: "#C3BFF5",
+        medium: "#6763E2",
+        high: "#F5C443",
+        urgent: "#D94848",
       },
     },
     footer: {
       // Default footer text used in bot embeds.
-      text: "Pacil Baik • Fasilkom UI",
+      text: "Panda.in",
       // Footer icon URL (null = no icon).
       icon: null,
     },
     // Default thumbnail URL for embeds (null = no thumbnail).
     thumbnail: null,
-    // Logo Makara untuk dashboard (URL gambar). Isi lewat env PACIL_LOGO_URL; kosong = tanpa logo.
-    logo: process.env.PACIL_LOGO_URL || null,
+    // Logo untuk dashboard (URL gambar). Isi lewat env PANDA_LOGO_URL; kosong = tanpa logo.
+    logo: process.env.PANDA_LOGO_URL || null,
     author: {
       // Header seragam di setiap embed (docs/ARSITEKTUR.md bagian 5). Embed yang mengisi
       // author sendiri (mis. log aktivitas dengan nama member) tetap memakai miliknya.
-      name: 'PACIL BAIK · FASILKOM UI',
-      // Ikon header memakai logo komunitas dari env PACIL_LOGO_URL bila diisi.
-      icon: process.env.PACIL_LOGO_URL || null,
+      name: 'PANDA.IN',
+      // Ikon header memakai logo komunitas dari env PANDA_LOGO_URL bila diisi.
+      icon: process.env.PANDA_LOGO_URL || null,
       url: null,
     },
   },
@@ -316,11 +303,11 @@ export const botConfig = {
     // Welcome template posted when a user joins.
     // Placeholders: {user}, {server}, {memberCount}
     defaultWelcomeMessage:
-      "Halo {user}, selamat datang di **{server}**, rumah digital mahasiswa Fakultas Ilmu Komputer Universitas Indonesia!",
+      "Halo {user}. Ini **{server}**, tempat belajar bareng buat pejuang PTN. Gw Pajri. Cari kursi, terus buka soalnya.",
     // Goodbye template posted when a user leaves.
     // Placeholders: {user}, {memberCount}
     defaultGoodbyeMessage:
-      "{user} has left the server. We now have {memberCount} members.",
+      "{user} keluar dari server. Anggota sekarang {memberCount}.",
     // Channel ID for welcome messages.
     defaultWelcomeChannel: null,
     // Channel ID for goodbye messages.
@@ -378,13 +365,13 @@ export const botConfig = {
   // GENERIC BOT MESSAGES
   // =========================
   messages: {
-    noPermission: "Kamu belum punya izin buat jalanin command ini ya! (Coba kontak admin/komti server Pacil Baik) 🔒",
-    cooldownActive: "Sabar dulu ya anak Pacil! Tunggu {time} lagi sebelum pake command ini lagi ⏳",
-    errorOccurred: "Waduh, ada kendala pas jalanin command ini. Tim dev Pacil Baik bakal segera cek! 🛠️",
+    noPermission: "Izin untuk menjalankan command ini belum ada. Hubungi admin server bila seharusnya punya akses.",
+    cooldownActive: "Command ini baru saja dipakai. Coba lagi dalam {time}.",
+    errorOccurred: "Command ini gagal dijalankan. Coba lagi beberapa saat lagi.",
     missingPermissions:
-      "Bot Pacil Baik kekurangan izin untuk mengeksekusi aksi ini di server. 🔒",
-    commandDisabled: "Command ini sedang ditutup/dinonaktifkan sementara di server Pacil Baik 🔴",
-    maintenanceMode: "Bot Pacil Baik lagi dalam mode maintenance / perbaikan berkala 🛠️",
+      "Bot tidak punya izin untuk melakukan tindakan ini di server.",
+    commandDisabled: "Command ini sedang dinonaktifkan di server ini.",
+    maintenanceMode: "Bot sedang dalam pemeliharaan. Coba lagi nanti.",
   },
 
   // =========================

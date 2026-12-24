@@ -4,7 +4,7 @@
 
 /** Top-level commands that cannot be invoked via prefix at all. */
 export const SLASH_ONLY_COMMANDS = new Set([
-  'pacilsetup',
+  'pengaturan',
   // Pengaturan pengurus memakai banyak opsi channel, role, dan tombol konfirmasi.
   'kelola',
   'umumkan',
@@ -22,7 +22,7 @@ export const GLOBAL_BLOCKED_SUBCOMMANDS = new Set([
 
 /** Subcommand groups blocked for every command when invoked via prefix. */
 export const GLOBAL_BLOCKED_SUBCOMMAND_GROUPS = new Set([
-  'pacilsetup',
+  'pengaturan',
 ]);
 
 /** Per-command subcommands that stay slash-only (beyond the global block list). */
@@ -38,7 +38,7 @@ export const COMMAND_BLOCKED_SUBCOMMANDS = {
   ]),
   // Formulir pendaftaran, konfirmasi hapus data, dan panduan bergambar hanya lewat slash.
   // "info" dan "daftar" adalah subcommand group, yang belum didukung parser prefix.
-  pacil: new Set(['bantuan', 'daftar', 'hapus-data', 'lapor', 'info']),
+  panda: new Set(['bantuan', 'daftar', 'hapus-data', 'lapor', 'info']),
 }
 
 function collectSubcommandNames(commandJson) {

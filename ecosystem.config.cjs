@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'pacil-bot',
+      name: 'pajri',
       script: 'src/app.js',
       instances: 1,
       autorestart: true,

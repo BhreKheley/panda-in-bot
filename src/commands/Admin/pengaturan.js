@@ -4,8 +4,8 @@ import { denyIfNoSetupAccess } from '../../utils/setupGuard.js';
 
 export default {
   data: new SlashCommandBuilder()
-    .setName('pacilsetup')
-    .setDescription('Buka pusat pengaturan Pacil Bot (khusus Administrator)')
+    .setName('pengaturan')
+    .setDescription('Buka pusat pengaturan Pajri (khusus Administrator)')
     .setDMPermission(false)
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   category: 'Admin',

@@ -3,7 +3,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import crypto from 'node:crypto';
 import { getGuildConfig } from '../../../services/config/guildConfig.js';
 import { createPrivateCircle, getCircleConfig, circleRequestKey, getUserCircle } from '../../../services/circleService.js';
-import { buildPacilEmbed } from '../../../ui/pacil.js';
+import { buildPandaEmbed } from '../../../ui/panda.js';
 import { logger } from '../../../utils/logger.js';
 
 export default {
@@ -22,7 +22,7 @@ export default {
         const reqId = crypto.randomBytes(5).toString('hex');
         await client.db.set(circleRequestKey(interaction.guildId, reqId), { userId: interaction.user.id, name: circleName, createdAt: Date.now() });
         await review.send({
-          embeds: [buildPacilEmbed({ title: '👥 Permintaan Circle Baru', tone: 'gold', fields: [
+          embeds: [buildPandaEmbed({ title: '👥 Permintaan Circle Baru', tone: 'accent', fields: [
             { name: 'Nama', value: circleName, inline: true },
             { name: 'Pemohon', value: `<@${interaction.user.id}> (\`${interaction.user.id}\`)`, inline: true },
           ] })],
@@ -32,7 +32,7 @@ export default {
           )],
           allowedMentions: { parse: [] },
         });
-        return await interaction.editReply({ embeds: [buildPacilEmbed({ title: '⏳ Menunggu Persetujuan', description: 'Permintaan circle-mu sudah dikirim ke pengurus. Kamu akan dikabari lewat DM setelah diproses.', tone: 'info' })] });
+        return await interaction.editReply({ embeds: [buildPandaEmbed({ title: '⏳ Menunggu Persetujuan', description: 'Permintaan Circle sudah dikirim ke pengurus. Hasilnya dikirim lewat DM setelah diproses.', tone: 'info' })] });
       }
       const result = await createPrivateCircle(
         client,
@@ -41,7 +41,7 @@ export default {
         circleName
       );
 
-      const successEmbed = buildPacilEmbed({
+      const successEmbed = buildPandaEmbed({
         title: '🎉 Private Circle Berhasil Dibuat!',
         description: `Circle **"${result.circle.name}"** telah siap digunakan bersama teman-temanmu!`,
         tone: 'success',
@@ -51,13 +51,13 @@ export default {
           { name: '🎭 Role Circle', value: `<@&${result.role.id}>`, inline: true },
           { name: '💡 Langkah Selanjutnya', value: `Masuk ke channel <#${result.textChannel.id}> dan ajak temanmu dengan command \`/circle add @user\`.`, inline: false },
         ],
-        footer: 'Pacil Baik • Fasilkom UI Circle System',
+        footer: 'Panda.in Circle System',
       });
 
       return await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
       logger.error('Error saat membuat Private Circle:', error);
-      const errorEmbed = buildPacilEmbed({
+      const errorEmbed = buildPandaEmbed({
         title: '❌ Gagal Membuat Circle',
         description: error.message || 'Terjadi kesalahan sistem saat membuat room circle.',
         tone: 'error',

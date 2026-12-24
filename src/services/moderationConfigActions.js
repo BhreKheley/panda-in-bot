@@ -1,4 +1,4 @@
-// Aksi konfigurasi Moderasi dari panel /pacilsetup: setup:moderation:<dm|esc|thresholds> + modal setup:moderation:thresholds.
+// Aksi konfigurasi Moderasi dari panel /pengaturan: setup:moderation:<dm|esc|thresholds> + modal setup:moderation:thresholds.
 import { MessageFlags, TextInputStyle } from 'discord.js';
 import { ESCALATION_LIMITS, getModerationPolicy, saveModerationPolicy } from './moderation/moderationPolicy.js';
 import { renderModerationSubPanel } from '../ui/panels/moderationSubPanel.js';

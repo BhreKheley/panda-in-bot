@@ -5,6 +5,8 @@ npm-debug.log*
 !.env.example
 .git
 .github
+.10x
+.ua
 .cursor
 tests
 backups

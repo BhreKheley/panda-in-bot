@@ -1,5 +1,5 @@
 import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { postBoostHallAppreciation, resolveBoostChannel } from '../../services/boostHallService.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 
@@ -8,7 +8,7 @@ export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('boosthall')
-    .setDescription('Sistem apresiasi Boost Hall of Fame Pacil Fasilkom UI')
+    .setDescription('Daftar Server Booster Panda.in')
     .addSubcommand((sub) =>
       sub
         .setName('view')
@@ -34,10 +34,10 @@ export default {
         ? boosters.map((m) => `• ${m.user.toString()} (sejak <t:${Math.floor(m.premiumSinceTimestamp / 1000)}:R>)`).slice(0, 20).join('\n')
         : '*Belum ada server booster saat ini.*';
 
-      const embed = buildPacilEmbed({
-        title: '💎 PACIL BOOST HALL OF FAME',
-        description: `Berikut adalah ringkasan dukungan Server Boost untuk **${guild.name}**.\n\n${boosterList}`,
-        tone: 'gold',
+      const embed = buildPandaEmbed({
+        title: 'Hall of Fame Booster',
+        description: `Daftar Server Booster **${guild.name}**.\n\n${boosterList}`,
+        tone: 'accent',
         fields: [
           { name: '🚀 Level Boost', value: `Level ${boostTier}`, inline: true },
           { name: '💎 Total Boosts', value: `${totalBoosts} Boosts`, inline: true },

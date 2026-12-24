@@ -5,7 +5,7 @@ import {
   MessageFlags,
   AttachmentBuilder,
 } from 'discord.js';
-import { buildPacilEmbed } from '../ui/pacil.js';
+import { buildPandaEmbed } from '../ui/panda.js';
 import { getGuildConfig, patchGuildConfig } from '../services/config/guildConfig.js';
 import { getConfessionConfig } from '../services/confessionService.js';
 import { guildCirclesListKey, getCircle } from '../services/circleService.js';
@@ -16,6 +16,7 @@ import { getTrackedBotIds } from '../services/musicTrackerService.js';
 import { renderMusicStatusEmbed } from '../ui/panels/musicSubPanel.js';
 import { buildStaffListEmbed } from '../commands/Community/staff.js';
 import { buildCategoryTicketPanel } from './ticket/ticketCategoryPanels.js';
+import { buildVerificationPanelMessage } from '../ui/verificationPanel.js';
 import { buildCustomRolePanel } from './customRoleService.js';
 import { getCachedGuideCard, renderRulesGuideCard } from '../utils/imageGenerator.js';
 
@@ -36,22 +37,22 @@ export async function handleSetupAction(interaction, client, action) {
 
     // 1. Pasang Panel Publik Circle
     if (action === 'deploy_circle_panel') {
-      const panelEmbed = buildPacilEmbed({
-        title: '👥 Pacil Baik Circle Hub',
+      const panelEmbed = buildPandaEmbed({
+        title: 'Panda.in Circle',
         description:
-          'Butuh ruang privat buat nugas kelompok, belajar bareng ujian, atau sekadar tongkrongan circle kamu?\n\n' +
-          'Tekan tombol di bawah untuk meminta pembuatan **Private Circle** otomatis! Kamu akan mendapatkan Role khusus, Kategori privat, Text Channel, dan Voice Channel yang hanya bisa diakses oleh kelompokmu.',
-        tone: 'gold',
+          'Circle adalah ruang privat untuk kelompok belajar.\n\n' +
+          'Tekan tombol di bawah untuk mengajukan **Private Circle**. Kelompok mendapat role, kategori, channel teks, dan channel suara yang hanya bisa diakses anggotanya.',
+        tone: 'accent',
         fields: [
           {
-            name: '✨ Fitur Circle',
+            name: 'Fitur Circle',
             value:
               '• Kategori & Channel 100% Privat\n• Text & Voice Channel eksklusif\n• Bebas undang teman pakai `/circle add @user`',
             inline: false,
           },
           {
-            name: '📌 Catatan',
-            value: 'Setiap mahasiswa hanya dapat memiliki 1 Circle aktif sebagai owner.',
+            name: 'Catatan',
+            value: 'Setiap anggota hanya dapat memiliki satu Circle aktif.',
             inline: false,
           },
         ],
@@ -98,10 +99,10 @@ export async function handleSetupAction(interaction, client, action) {
         }
       }
 
-      const listEmbed = buildPacilEmbed({
+      const listEmbed = buildPandaEmbed({
         title: '📋 Daftar Private Circle Aktif',
         description: `Menampilkan ${fields.length} circle dari total ${circlesList.length} circle:`,
-        tone: 'navy',
+        tone: 'panel',
         fields,
       });
 
@@ -110,25 +111,25 @@ export async function handleSetupAction(interaction, client, action) {
 
     // 3. Pasang Panel Publik Menfess
     if (action === 'deploy_confess_panel') {
-      const panelEmbed = buildPacilEmbed({
-        title: '💌 Pacil Baik Menfess Corner',
+      const panelEmbed = buildPandaEmbed({
+        title: 'Panda.in Menfess',
         description:
-          'Punya keluh kesah, salam, apresiasi, atau curhatan seputar kampus Fasilkom UI? Kirimkan menfess kamu secara terstruktur dan aman (100% anonim dari publik) melalui tombol di bawah!',
-        tone: 'gold',
+          'Kirim salam, apresiasi, atau curhat lewat tombol di bawah. Nama pengirim tidak ditampilkan ke publik, tetapi moderator dapat melihatnya.',
+        tone: 'accent',
         fields: [
           {
-            name: '📝 Format Menfess',
+            name: 'Format Menfess',
             value:
-              '• **From:** Nama samaran / inisial / anonim\n• **To:** Target (Angkatan/Kelas/Individu)\n• **Message:** Isi pesan atau curhatan kamu',
+              '• **From:** Nama samaran / inisial / anonim\n• **To:** Penerima (orang atau kelompok)\n• **Message:** Isi pesan',
             inline: false,
           },
           {
-            name: '💬 Balasan Anonim',
-            value: 'Setiap menfess yang terbit dapat dibalas oleh mahasiswa lain melalui untaian thread anonim!',
+            name: 'Balasan anonim',
+            value: 'Setiap menfess yang terbit dapat dibalas secara anonim lewat thread.',
             inline: false,
           },
           {
-            name: '🛡️ Keamanan & Etika',
+            name: 'Keamanan dan etika',
             value:
               'Harap gunakan bahasa yang sopan. Pesan berisi pelecehan, doxxing, atau ujaran kebencian akan ditindak oleh moderator.',
             inline: false,
@@ -153,30 +154,30 @@ export async function handleSetupAction(interaction, client, action) {
 
     // 8. Pasang Embed Rules
     if (action === 'deploy_rules') {
-      const rulesEmbed = buildPacilEmbed({
-        title: '📜 Tata Tertib & Peraturan Komunitas Pacil Baik',
+      const rulesEmbed = buildPandaEmbed({
+        title: 'Tata Tertib Panda.in',
         description:
-          'Demi kenyamanan dan lingkungan belajar yang suportif bagi seluruh mahasiswa Fasilkom UI, seluruh anggota wajib mematuhi aturan berikut:',
-        tone: 'gold',
+          'Seluruh anggota wajib mematuhi aturan berikut.',
+        tone: 'accent',
         fields: [
           {
-            name: '1️⃣ Community Guidelines (Etika Akademik & Inklusivitas)',
+            name: 'Etika komunitas',
             value:
-              '• **Saling Menghargai:** Jaga sopan santun antar mahasiswa lintas angkatan dan program studi.\n' +
+              '• **Saling Menghargai:** Jaga sopan santun kepada semua anggota.\n' +
               '• **Inklusif & Bebas Diskriminasi:** Dilarang keras melakukan perundungan (cyberbullying), ujaran kebencian, pelecehan, atau provokasi SARA.\n' +
-              '• **Integritas Akademik:** Dilarang membagikan jawaban ujian resmi atau meminta kode tugas akhir secara terang-terangan yang melanggar kode etik Fasilkom UI.',
+              '• **Kejujuran Belajar:** Dilarang membagikan bocoran soal, menawarkan joki, atau memperjualbelikan materi tanpa izin.',
             inline: false,
           },
           {
-            name: '2️⃣ Server Etiquette (Ketertiban Diskusi)',
+            name: 'Ketertiban diskusi',
             value:
-              '• **Gunakan Channel yang Relevan:** Diskusi tugas di `#tugas-diskusi`, santai di `#general`, dan menfess di `#confess-pacil`.\n' +
+              '• **Gunakan Channel yang Relevan:** Bahas soal di channel belajar dan mengobrol di channel santai.\n' +
               '• **Privasi Terjaga:** Dilarang membocorkan data pribadi (*doxxing*) siapa pun tanpa izin.\n' +
               '• **Bebas Spam:** Dilarang spam mention, invite link liar, atau flood pesan/media.',
             inline: false,
           },
         ],
-        footer: 'Makara Fasilkom UI • Dewan Kehormatan Mahasiswa Pacil',
+        footer: 'Tata tertib',
       });
 
       let files = [];
@@ -253,16 +254,16 @@ export async function handleSetupAction(interaction, client, action) {
 
     // 13. Pasang Panel Tiket
     if (action === 'deploy_ticket_panel') {
-      const panelEmbed = buildPacilEmbed({
-        title: '🎫 Pusat Bantuan & Tiket Mahasiswa',
+      const panelEmbed = buildPandaEmbed({
+        title: 'Pusat Bantuan',
         description:
-          'Ada kendala terkait server, bot, akademik, atau butuh bantuan moderator?\n\n' +
-          'Tekan tombol di bawah untuk membuat tiket bantuan privat bersama tim staf Pacil Baik.',
-        tone: 'gold',
+          'Tiket dipakai untuk kendala server, bot, atau hal yang memerlukan moderator.\n\n' +
+          'Tekan tombol di bawah untuk membuat tiket bantuan privat bersama tim staf Panda.in.',
+        tone: 'accent',
         fields: [
           {
-            name: '📌 Ketentuan Tiket',
-            value: '• Jelaskan pertanyaan atau kendala kamu dengan sopan dan rinci.\n• Tiket hanya dapat diakses oleh kamu dan tim staf yang bertugas.',
+            name: 'Ketentuan tiket',
+            value: '• Jelaskan pertanyaan atau kendala dengan sopan dan rinci.\n• Tiket hanya dapat dibuka oleh pembuatnya dan tim staf.',
             inline: false,
           },
         ],
@@ -291,31 +292,7 @@ export async function handleSetupAction(interaction, client, action) {
     // 14. Pasang Panel Verifikasi
     if (action === 'deploy_verify_panel') {
       const config = await getGuildConfig(client, interaction.guildId);
-      const roleMention = config.verification?.roleId ? `<@&${config.verification.roleId}>` : 'Role Mahasiswa';
-      const panelEmbed = buildPacilEmbed({
-        title: '✅ Verifikasi Mahasiswa Fasilkom UI',
-        description:
-          'Selamat datang di server komunitas **Pacil Baik**!\n\n' +
-          'Untuk mendapatkan akses penuh ke seluruh channel akademik, ruang tugas, dan interaksi mahasiswa, silakan verifikasi dirimu dengan menekan tombol di bawah.',
-        tone: 'gold',
-        fields: [
-          {
-            name: '🎓 Benefit Verifikasi',
-            value: `• Membuka channel diskusi dan ruang tugas\n• Mendapatkan peran ${roleMention}\n• Menghindari batasan akun baru`,
-            inline: false,
-          },
-        ],
-      });
-
-      const buttonRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId('verify_user')
-          .setLabel('Verifikasi Sekarang')
-          .setEmoji('✅')
-          .setStyle(ButtonStyle.Success)
-      );
-
-      const sent = await interaction.channel.send({ embeds: [panelEmbed], components: [buttonRow] });
+      const sent = await interaction.channel.send(await buildVerificationPanelMessage(interaction.guild, config.verification));
       await patchGuildConfig(client, interaction.guildId, {
         verification: {
           ...(config.verification || {}),

@@ -16,14 +16,14 @@ import {
   removeMemberFromCircle,
   deleteCircle,
 } from '../../services/circleService.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 
 // Tidak didaftarkan sendiri: dipasang lewat command gabungan (src/config/commands/commandLayout.js).
 export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('circle')
-    .setDescription('Kelola Private Circle (kelompok belajar / ruang tongkrongan mahasiswa)')
+    .setDescription('Kelola Private Circle (ruang privat kelompok belajar)')
     .setDMPermission(false)
     .addSubcommand((sub) =>
       sub
@@ -86,26 +86,26 @@ export default {
         });
       }
 
-      const panelEmbed = buildPacilEmbed({
-        title: '👥 Pacil Baik Circle Hub',
+      const panelEmbed = buildPandaEmbed({
+        title: 'Panda.in Circle',
         description:
-          'Butuh ruang privat buat nugas kelompok, belajar bareng ujian, atau sekadar tongkrongan circle kamu?\n\n' +
-          'Tekan tombol di bawah untuk meminta pembuatan **Private Circle** otomatis! Kamu akan mendapatkan Role khusus, Kategori privat, Text Channel, dan Voice Channel yang hanya bisa diakses oleh kelompokmu.',
-        tone: 'gold',
+          'Circle adalah ruang privat untuk kelompok belajar.\n\n' +
+          'Tekan tombol di bawah untuk mengajukan **Private Circle**. Kelompok mendapat role, kategori, channel teks, dan channel suara yang hanya bisa diakses anggotanya.',
+        tone: 'accent',
         fields: [
           {
-            name: '✨ Fitur Circle',
+            name: 'Fitur Circle',
             value:
               '• Kategori & Channel 100% Privat\n• Text & Voice Channel eksklusif\n• Bebas undang teman pakai `/circle add @user`',
             inline: false,
           },
           {
-            name: '📌 Catatan',
-            value: 'Setiap mahasiswa hanya dapat memiliki 1 Circle aktif sebagai owner.',
+            name: 'Catatan',
+            value: 'Setiap anggota hanya dapat memiliki satu Circle aktif.',
             inline: false,
           },
         ],
-        footer: 'Pacil Baik • Fasilkom UI Circle Automation',
+        footer: 'Panda.in Circle Automation',
       });
 
       const buttonRow = new ActionRowBuilder().addComponents(
@@ -167,9 +167,9 @@ export default {
       }
 
       const isOwner = circle.ownerId === interaction.user.id;
-      const infoEmbed = buildPacilEmbed({
+      const infoEmbed = buildPandaEmbed({
         title: `👥 Informasi Circle: ${circle.name}`,
-        tone: 'navy',
+        tone: 'panel',
         fields: [
           { name: '👑 Owner', value: `<@${circle.ownerId}>`, inline: true },
           { name: '🎭 Role', value: `<@&${circle.roleId}>`, inline: true },
@@ -178,7 +178,7 @@ export default {
           { name: '🔊 Voice Channel', value: `<#${circle.voiceChannelId}>`, inline: true },
           { name: 'Status Kamu', value: isOwner ? '👑 Pemilik Circle' : 'Anggota', inline: true },
         ],
-        footer: 'Pacil Baik • Private Circle System',
+        footer: 'Panda.in • Private Circle System',
       });
 
       return interaction.reply({ embeds: [infoEmbed], flags: MessageFlags.Ephemeral });

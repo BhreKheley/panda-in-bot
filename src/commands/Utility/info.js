@@ -1,5 +1,5 @@
 import { SlashCommandBuilder } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 // Tidak didaftarkan sendiri: dipasang lewat command gabungan (src/config/commands/commandLayout.js).
@@ -7,7 +7,7 @@ export default {
   register: false,
   data: new SlashCommandBuilder()
     .setName('info')
-    .setDescription('Informasi pengguna, server, dan avatar komunitas Pacil')
+    .setDescription('Informasi pengguna, server, dan avatar')
     .addSubcommand((sub) =>
       sub
         .setName('user')
@@ -19,7 +19,7 @@ export default {
     .addSubcommand((sub) =>
       sub
         .setName('server')
-        .setDescription('Lihat statistik dan informasi server Fasilkom UI')
+        .setDescription('Lihat statistik dan informasi server')
     )
     .addSubcommand((sub) =>
       sub
@@ -38,10 +38,10 @@ export default {
       const user = interaction.options.getUser('target') || interaction.user;
       const avatarUrl = user.displayAvatarURL({ size: 2048, dynamic: true });
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: `Avatar • ${user.username}`,
         description: `[Unduh Foto Profil Resolusi Tinggi](${avatarUrl})`,
-        tone: 'gold',
+        tone: 'accent',
         image: avatarUrl,
       });
 
@@ -63,14 +63,14 @@ export default {
             .join(' ')
         : '*Tidak ada role khusus*';
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: `Profil Member • ${user.username}`,
         icon: '👤',
-        tone: 'navy',
+        tone: 'panel',
         thumbnail: user.displayAvatarURL({ size: 256 }),
         fields: [
           { name: 'User ID', value: `\`${user.id}\``, inline: true },
-          { name: 'Tipe Akun', value: user.bot ? '🤖 Bot' : '👨‍🎓 Mahasiswa', inline: true },
+          { name: 'Tipe Akun', value: user.bot ? 'Bot' : 'Anggota', inline: true },
           { name: 'Role Tertinggi', value: member?.roles?.highest?.name || '-', inline: true },
           { name: 'Daftar Discord', value: `<t:${createdTs}:D> (<t:${createdTs}:R>)`, inline: true },
           { name: 'Bergabung di Server', value: joinedTs ? `<t:${joinedTs}:D> (<t:${joinedTs}:R>)` : '-', inline: true },
@@ -85,15 +85,15 @@ export default {
       const guild = interaction.guild;
       const createdTs = Math.floor(guild.createdAt.getTime() / 1000);
 
-      const embed = buildPacilEmbed({
+      const embed = buildPandaEmbed({
         title: `Informasi Server • ${guild.name}`,
         icon: '🏛️',
-        tone: 'gold',
+        tone: 'accent',
         thumbnail: guild.iconURL({ size: 256 }) || undefined,
         fields: [
           { name: 'Server ID', value: `\`${guild.id}\``, inline: true },
           { name: 'Owner Server', value: `<@${guild.ownerId}>`, inline: true },
-          { name: 'Total Warga', value: `**${guild.memberCount}** Mahasiswa`, inline: true },
+          { name: 'Total anggota', value: `**${guild.memberCount}**`, inline: true },
           { name: 'Level Boost', value: `Tier ${guild.premiumTier} (${guild.premiumSubscriptionCount || 0} boosts)`, inline: true },
           { name: 'Total Channel', value: `${guild.channels.cache.size} Channels`, inline: true },
           { name: 'Total Role', value: `${guild.roles.cache.size} Roles`, inline: true },

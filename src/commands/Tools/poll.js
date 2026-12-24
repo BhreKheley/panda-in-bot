@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
-import { buildPacilEmbed } from '../../ui/pacil.js';
+import { buildPandaEmbed } from '../../ui/panda.js';
 import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { PacilBotError, ErrorTypes } from '../../utils/errorHandler.js';
+import { PajriBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { botHasPermission } from '../../utils/permissionGuard.js';
 
 const EMOJIS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
@@ -13,7 +13,7 @@ export default {
     register: false,
     data: new SlashCommandBuilder()
         .setName('poll')
-        .setDescription('Buat polling atau voting cepat untuk warga Pacil')
+        .setDescription('Buat polling cepat')
         .addStringOption(option =>
             option.setName('question')
                 .setDescription('Pertanyaan polling')
@@ -84,7 +84,7 @@ export default {
         }
 
         if (options.length < 2) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Insufficient options',
                 ErrorTypes.USER_INPUT,
                 'Polling memerlukan minimal 2 pilihan opsi.'
@@ -92,7 +92,7 @@ export default {
         }
 
         if (!botHasPermission(interaction.channel, [PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.AddReactions])) {
-            throw new PacilBotError(
+            throw new PajriBotError(
                 'Missing permissions',
                 ErrorTypes.PERMISSION,
                 'Bot membutuhkan izin **Kirim Pesan**, **Sematkan Tautan**, dan **Beri Reaksi** di channel ini.'
@@ -105,15 +105,15 @@ export default {
         });
 
         if (isAnonymous) {
-            description += '\n*Polling ini bersifat anonim untuk menjaga privasi pendapat warga.*';
+            description += '\n*Polling ini anonim.*';
         } else {
             description += '\n*Klik reaksi emoji di bawah untuk memberikan suaramu!*';
         }
 
-        const embed = buildPacilEmbed({
-            title: isAnonymous ? 'Polling Anonim Mahasiswa' : 'Polling Mahasiswa Fasilkom UI',
+        const embed = buildPandaEmbed({
+            title: isAnonymous ? 'Polling anonim' : 'Polling',
             icon: '📊',
-            tone: 'gold',
+            tone: 'accent',
             description,
         });
 

@@ -1,7 +1,7 @@
 // errorHandler.js — the single entry point for all error handling.
 //
 // Rules:
-// 1. Commands/handlers: throw PacilBotError (via createError) or let errors propagate;
+// 1. Commands/handlers: throw PajriBotError (via createError) or let errors propagate;
 //    interactionCreate routes them through handleInteractionError. For expected user-facing
 //    failures (validation, cooldowns), use replyUserError.
 //    Do NOT wrap a command's execute() body in a try/catch whose only purpose is to call
@@ -38,10 +38,10 @@ export const ErrorTypes = {
     UNKNOWN: 'unknown'
 };
 
-export class PacilBotError extends Error {
+export class PajriBotError extends Error {
     constructor(message, type = ErrorTypes.UNKNOWN, userMessage = null, context = {}) {
         super(message);
-        this.name = 'PacilBotError';
+        this.name = 'PajriBotError';
         this.type = type;
         this.userMessage = userMessage;
         this.context = context;
@@ -106,7 +106,7 @@ const USER_FACING_ERROR_HINTS = [
 ];
 
 function isUserFacingPlainError(error) {
-    if (error instanceof PacilBotError) {
+    if (error instanceof PajriBotError) {
         return false;
     }
 
@@ -171,7 +171,7 @@ function inferErrorTypeFromUserMessage(message = '') {
 }
 
 function normalizeInteractionError(error, context = {}) {
-    if (error instanceof PacilBotError) {
+    if (error instanceof PajriBotError) {
         return error;
     }
 
@@ -194,7 +194,7 @@ function normalizeInteractionError(error, context = {}) {
 const DB_CONNECTION_PATTERN = /connection terminated|timeout exceeded when trying to connect|remaining connection slots|pool (is )?(ended|closed)|database connection error|pg connection error/i;
 
 export function categorizeError(error) {
-    if (error instanceof PacilBotError) {
+    if (error instanceof PajriBotError) {
         return error.type;
     }
 
@@ -625,12 +625,12 @@ export function createError(message, type = ErrorTypes.UNKNOWN, userMessage = nu
         errorCode: context?.errorCode || getDefaultErrorCodeByType(type)
     };
 
-    return new PacilBotError(message, type, userMessage, normalizedContext);
+    return new PajriBotError(message, type, userMessage, normalizedContext);
 }
 
 export default {
     ErrorTypes,
-    PacilBotError,
+    PajriBotError,
     categorizeError,
     getUserMessage,
     replyUserError,

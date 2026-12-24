@@ -1,5 +1,6 @@
 import { AttachmentBuilder, Events, PermissionFlagsBits } from 'discord.js';
 import { getGuildConfig } from '../services/config/guildConfig.js';
+import { isModuleEnabled } from '../config/modules.js';
 import { getWelcomeConfig } from '../utils/database.js';
 import { buildWelcomeEmbed } from '../services/welcomeService.js';
 import { renderWelcomeCard } from '../utils/imageGenerator.js';
@@ -82,7 +83,7 @@ export default {
             else await grant();
         }
 
-        if (config?.verification?.enabled || config?.verification?.autoVerify?.enabled) {
+        if (isModuleEnabled(config, 'verification') && (config.verification?.enabled || config.verification?.autoVerify?.enabled)) {
             await handleVerification(member, guild, config.verification, member.client);
         }
 
